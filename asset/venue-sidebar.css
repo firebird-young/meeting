@@ -1,0 +1,204 @@
+/* ============================================================
+   会场详情 · 用户侧公用左侧菜单栏 (venue-sidebar.css)
+   ------------------------------------------------------------
+   - 给实际使用会务系统的用户看到的会场内部功能菜单；
+   - 与最外层「会议功能目录」(admin-sidebar) 是两套独立菜单：
+     外层给开发/产品看页面清单，本菜单给用户做会场内导航；
+   - 会议详情的各个子页面共用这一份样式与脚本。
+   ============================================================ */
+
+.venue-sidebar-slot {
+    flex: 0 0 208px;
+    min-width: 0;
+}
+
+.venue-sidenav {
+    position: sticky;
+    top: 76px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 10px 12px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* 顶部会场身份信息 */
+.venue-sidenav .vs-venue {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 8px 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #f0f1f4;
+}
+.venue-sidenav .vs-venue-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #e8eef5;
+}
+.venue-sidenav .vs-venue-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.venue-sidenav .vs-venue-info { min-width: 0; }
+.venue-sidenav .vs-venue-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1d1d1f;
+    line-height: 1.45;
+    word-break: break-all;
+}
+.venue-sidenav .vs-venue-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    font-size: 11px;
+    color: #1a9f5b;
+    line-height: 1.4;
+}
+.venue-sidenav .vs-venue-status i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #1a9f5b;
+}
+
+/* 菜单 */
+.venue-sidenav .vs-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.venue-sidenav .vs-group-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #a0a4ab;
+    letter-spacing: 0.4px;
+    padding: 12px 10px 6px;
+    line-height: 1.4;
+}
+.venue-sidenav .vs-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #3f424b;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+}
+.venue-sidenav .vs-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: #9aa0a6;
+    transition: color 0.14s;
+}
+.venue-sidenav .vs-item:hover {
+    background: #f5f6f8;
+    color: #1d1d1f;
+}
+.venue-sidenav .vs-item:hover svg { color: #0066cc; }
+.venue-sidenav .vs-item.active {
+    background: rgba(0, 102, 204, 0.08);
+    color: #0066cc;
+    font-weight: 600;
+}
+.venue-sidenav .vs-item.active svg { color: #0066cc; }
+
+/* 二级子版块 */
+.venue-sidenav .vs-sub {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 7px 10px 7px 35px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: #6b7078;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+}
+.venue-sidenav .vs-sub::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #cfd4db;
+    transform: translateY(-50%);
+    transition: background 0.14s;
+}
+.venue-sidenav .vs-sub:hover {
+    color: #0066cc;
+    background: #f5f9ff;
+}
+.venue-sidenav .vs-sub:hover::before { background: #0066cc; }
+.venue-sidenav .vs-sub.active {
+    color: #0066cc;
+    font-weight: 600;
+    background: rgba(0, 102, 204, 0.06);
+}
+.venue-sidenav .vs-sub.active::before { background: #0066cc; }
+
+/* 占位提示（子页面待制作） */
+.vs-toast {
+    position: fixed;
+    top: 26px;
+    left: 50%;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 40px);
+    padding: 11px 18px 11px 14px;
+    background: #1d1d1f;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.5;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -16px);
+    transition: opacity 0.24s ease, transform 0.24s ease;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+.vs-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.vs-toast .vs-t-ico {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #34c759;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 窄屏：菜单移到内容上方，横向排列 */
+@media (max-width: 900px) {
+    .venue-sidebar-slot { flex: none; width: 100%; }
+    .venue-sidenav { position: static; }
+    .venue-sidenav .vs-venue { display: none; }
+    .venue-sidenav .vs-menu { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .venue-sidenav .vs-group-title { width: 100%; padding: 8px 4px 3px; }
+    .venue-sidenav .vs-item { padding: 7px 10px; }
+    .venue-sidenav .vs-sub { padding-left: 12px; }
+    .venue-sidenav .vs-sub::before { display: none; }
+}
