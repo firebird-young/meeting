@@ -27,6 +27,13 @@
                 { name: '工作人员管理', href: '../organizer/工作人员管理.html' },
                 { name: '报名管理',   href: '../organizer/报名管理.html' }
             ]
+        },
+        {
+            group: '参会用户端',
+            items: [
+                { name: '会议详情',   href: '../guest/会议详情.html' },
+                { name: '会议报名',   href: '../guest/报名.html' }
+            ]
         }
     ];
     /* ↑↑↑ MENU 配置到此为止 ↑↑↑ */

@@ -125,7 +125,17 @@
         }
         .tag.blue { background: var(--accent-soft); color: var(--accent); }
         .tag.green { background: rgba(26, 159, 91, 0.1); color: var(--success); }
-        .tag.green i { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+        .tag.amber { background: rgba(217, 119, 6, 0.1); color: var(--warning); }
+        .uc-plan { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .uc-plan-label { font-size: 12.5px; color: var(--ink-subtle); }
+        .uc-plan-desc { font-size: 12.5px; color: var(--ink-subtle); }
+        .plan-btn {
+            display: inline-flex; align-items: center; height: 28px; padding: 0 12px;
+            border: 1px dashed #c8d2e0; border-radius: 999px; background: #fbfcfe;
+            color: var(--accent); font-size: 12px; font-family: inherit; cursor: pointer;
+            transition: all 0.16s;
+        }
+        .plan-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
         .uc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--ink-subtle); }
         .uc-meta em { font-style: normal; color: var(--ink-muted); font-weight: 500; }
         .uc-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #cfd3d9; }
@@ -319,7 +329,6 @@
                     <div class="uc-title">
                         <h2>艺海科技</h2>
                         <span class="tag blue">企业</span>
-                        <span class="tag green"><i></i>已认证</span>
                     </div>
                     <div class="uc-meta">
                         <span>登录手机号 <em>138****8888</em></span>
@@ -327,6 +336,12 @@
                         <span>入驻时间 <em>2026-01-12</em></span>
                         <span class="dot"></span>
                         <span>账号状态 <em>正常</em></span>
+                    </div>
+                    <div class="uc-plan">
+                        <span class="uc-plan-label">当前版本</span>
+                        <span class="tag amber" id="planTag">体验版</span>
+                        <span class="uc-plan-desc" id="planDesc">升级基础版后可使用「会议主页配置」</span>
+                        <button type="button" class="plan-btn" id="planBtn" onclick="togglePlanMock()">模拟后台升级为基础版</button>
                     </div>
                 </div>
             </div>
@@ -402,7 +417,8 @@
                 </ul>
                 <h4>二、当前用户卡片</h4>
                 <ul>
-                    <li><strong>账号信息</strong>：展示当前登录主办方的头像、名称、账号类型（企业）、认证状态（已认证）、登录手机号、入驻时间及账号状态。</li>
+                    <li><strong>账号信息</strong>：展示当前登录主办方的头像、名称、账号类型（企业）、登录手机号、入驻时间及账号状态。</li>
+                    <li><strong>版本与权限</strong>：展示当前账号版本，默认为「体验版」；体验版不可使用「会议主页配置」，需升级为「基础版」后才能使用（基础版权限由后台配置）。点击「模拟后台升级为基础版」可模拟后台配置基础版权限，版本标识变为「基础版」；再次点击可模拟恢复为「体验版」。版本状态在同一浏览器内各页面共享。</li>
                     <li><strong>会议总数</strong>：卡片右侧展示当前主办方名下的会议数量，与下方会议列表数量一致。</li>
                 </ul>
                 <h4>三、会议列表</h4>
@@ -456,6 +472,35 @@
         function newVenue() {
             location.href = '新建会议.html';
         }
+
+        /* ── 版本权限（默认体验版，基础版可使用会议主页配置） ── */
+        var PLAN_KEY = 'xxhy_plan_version';
+        function getAccountPlan() {
+            try { return localStorage.getItem(PLAN_KEY) === 'basic' ? 'basic' : 'trial'; } catch (err) { return 'trial'; }
+        }
+        function setAccountPlan(plan) {
+            try { localStorage.setItem(PLAN_KEY, plan === 'basic' ? 'basic' : 'trial'); } catch (err) {}
+        }
+        function renderPlanState() {
+            var basic = getAccountPlan() === 'basic';
+            var tag = document.getElementById('planTag');
+            var desc = document.getElementById('planDesc');
+            var btn = document.getElementById('planBtn');
+            if (!tag) return;
+            tag.textContent = basic ? '基础版' : '体验版';
+            tag.className = 'tag ' + (basic ? 'green' : 'amber');
+            desc.textContent = basic ? '已开通「会议主页配置」等基础版功能' : '升级基础版后可使用「会议主页配置」';
+            btn.textContent = basic ? '模拟后台恢复为体验版' : '模拟后台升级为基础版';
+        }
+        function togglePlanMock() {
+            var basic = getAccountPlan() === 'basic';
+            setAccountPlan(basic ? 'trial' : 'basic');
+            renderPlanState();
+            showToast(basic ? '已模拟后台配置：当前版本恢复为体验版' : '已模拟后台配置：当前版本升级为基础版');
+        }
+        renderPlanState();
+        window.addEventListener('pageshow', renderPlanState);
+        window.addEventListener('storage', renderPlanState);
     </script>
     <script src="../asset/admin-sidebar.js"></script>
 </body>

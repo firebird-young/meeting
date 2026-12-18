@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>会议详情 - 2026 未来科技峰会</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
     <style>
         :root {
             --accent: #0066cc;
@@ -261,6 +262,37 @@
         .intro-html p:last-child { margin-bottom: 0; }
         .intro-html strong { color: var(--ink); font-weight: 600; }
         .intro-empty { padding: 10px 0 2px; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+        /* 会议资料 */
+        .mat-list { display: flex; flex-direction: column; gap: 8px; }
+        .mat-item {
+            display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+            border: 1px solid #eef0f4; border-radius: 11px; background: #fafbfc;
+        }
+        .mat-badge {
+            width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #8a919c; color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px;
+        }
+        .mat-badge.pdf { background: #e5484d; }
+        .mat-badge.ppt { background: #e06c1f; }
+        .mat-badge.doc { background: #1e6fd9; }
+        .mat-badge.xls { background: #1a8f4c; }
+        .mat-badge.zip { background: #7c5cd6; }
+        .mat-info { flex: 1; min-width: 0; }
+        .mat-name { font-size: 12.5px; font-weight: 500; color: var(--ink); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mat-size { margin-top: 2px; font-size: 10.5px; color: var(--ink-3); line-height: 1.4; }
+        .mat-dl {
+            flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
+            height: 28px; padding: 0 10px; border-radius: 999px;
+            border: 1px solid rgba(0, 102, 204, 0.35); background: rgba(0, 102, 204, 0.06);
+            color: var(--accent); font-size: 11px; font-weight: 500; line-height: 1;
+            cursor: pointer; white-space: nowrap; transition: background 0.14s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mat-dl:hover { background: rgba(0, 102, 204, 0.12); }
+        .mat-dl:active { transform: scale(0.96); }
+        .mat-dl svg { width: 12px; height: 12px; flex-shrink: 0; }
 
         /* 子环节时间轴 */
         .timeline { display: flex; flex-direction: column; }
@@ -678,6 +710,10 @@
                 { name: '圆桌对话：会展数字化转型', time: '2026-03-18T14:00', guests: ['g2', 'g3', 'g6'] }
             ],
             introHtml: '<p><strong>议程环节介绍：</strong>主论坛围绕数字会展、智慧场馆与会务协同展开，邀请行业专家与企业代表分享趋势与实践。</p>',
+            materials: [
+                { name: '主论坛议程安排.pdf', size: 2457600, ext: 'pdf' },
+                { name: '2026 峰会主题演讲.pptx', size: 8650752, ext: 'pptx' }
+            ],
             guests: ['g1', 'g2', 'g3', 'g4', 'g6']
         },
         {
@@ -713,6 +749,49 @@
             if (AGENDAS[i].id === id) return AGENDAS[i];
         }
         return null;
+    }
+
+    /* ── 会议资料 ── */
+    function materialExt(name) {
+        var m = /\.([^.]+)$/.exec(String(name || ''));
+        return m ? m[1].toLowerCase() : '';
+    }
+    function materialBadgeCls(ext) {
+        var map = { pdf: 'pdf', ppt: 'ppt', pptx: 'ppt', doc: 'doc', docx: 'doc', xls: 'xls', xlsx: 'xls', zip: 'zip', rar: 'zip' };
+        return map[ext] || 'file';
+    }
+    function formatFileSize(bytes) {
+        var n = Number(bytes) || 0;
+        if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + ' MB';
+        if (n >= 1024) return Math.round(n / 1024) + ' KB';
+        return n + ' B';
+    }
+    function downloadAgendaMaterial(agendaId, index) {
+        var a = findAgenda(agendaId);
+        if (!a || !a.materials || !a.materials[index]) return;
+        var m = a.materials[index];
+        var content = [
+            '会议资料（原型演示文件）',
+            '==============================',
+            '资料名称：' + m.name,
+            '所属议程：' + a.name,
+            '活动时间：' + fmtRange(a.start, a.end),
+            '活动地点：' + (a.place || '地点待定'),
+            '文件大小：' + formatFileSize(m.size),
+            '',
+            '说明：本文件为原型演示生成的示例文件，用于演示会议资料下载功能。'
+        ].join('\r\n');
+        var blob = new Blob([content], { type: 'application/octet-stream' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = m.name;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        showToast('开始下载「' + m.name + '」');
     }
 
     /* ── 议程列表渲染 ── */
@@ -778,6 +857,29 @@
             ? '<div class="intro-html">' + a.introHtml + '</div>'
             : '<div class="intro-empty">暂无议程环节介绍</div>';
 
+        var mats = a.materials || [];
+        var matHtml = '';
+        if (mats.length) {
+            matHtml = '<div class="card">'
+                + '<div class="card-head"><span class="card-title">会议资料</span><span class="card-sub">共 ' + mats.length + ' 份</span></div>'
+                + '<div class="mat-list">' + mats.map(function (m, i) {
+                    var ext = String(m.ext || materialExt(m.name) || '').toLowerCase();
+                    var label = ext ? ext.toUpperCase() : 'FILE';
+                    return '<div class="mat-item">'
+                        + '<span class="mat-badge ' + materialBadgeCls(ext) + '">' + esc(label) + '</span>'
+                        + '<div class="mat-info">'
+                            + '<div class="mat-name" title="' + esc(m.name) + '">' + esc(m.name) + '</div>'
+                            + '<div class="mat-size">' + formatFileSize(m.size) + '</div>'
+                        + '</div>'
+                        + '<button type="button" class="mat-dl" onclick="downloadAgendaMaterial(\'' + esc(a.id) + '\', ' + i + ')" aria-label="下载 ' + esc(m.name) + '">'
+                            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>'
+                            + '<span>下载</span>'
+                        + '</button>'
+                        + '</div>';
+                }).join('') + '</div>'
+                + '</div>';
+        }
+
         var coverHtml = a.cover
             ? '<img src="' + esc(a.cover) + '" alt="' + esc(a.name) + ' 封面">'
             : '';
@@ -803,6 +905,7 @@
             +   '<div class="card-head"><span class="card-title">议程环节介绍</span></div>'
             +   introHtml
             + '</div>'
+            + matHtml
             + '<div class="card">'
             +   '<div class="card-head"><span class="card-title">子环节安排</span><span class="card-sub">共 ' + subs.length + ' 个</span></div>'
             +   '<div class="timeline">' + timelineHtml + '</div>'
@@ -853,5 +956,6 @@
     renderList();
     applyRoute();
 </script>
+<script src="../asset/admin-sidebar.js"></script>
 </body>
 </html>

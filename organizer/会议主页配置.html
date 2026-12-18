@@ -281,6 +281,13 @@
         }
         .sm-tool svg { width: 12px; height: 12px; }
         .sm-tool.del:hover { border-color: #f2c4c6; background: #fef2f2; color: var(--danger); }
+        .sm-tool.drag { cursor: grab; }
+        .sm-tool.drag:hover { border-color: #b9cbe6; color: var(--accent); }
+        .sm-tool.drag:active { cursor: grabbing; }
+        .stage-module.dragging {
+            opacity: 0.55; border-color: var(--accent); border-style: dashed; background: #f6faff;
+        }
+        .stage-module.dragging .sm-tools { opacity: 1; pointer-events: none; }
         .stage-more {
             margin-top: 10px; padding: 12px; text-align: center;
             border: 1.5px dashed #dfe3ea; border-radius: 10px;
@@ -858,6 +865,39 @@
             .func-panel { display: none; }
             .main, .breadcrumb { margin-right: 0; }
         }
+
+        /* ===== 版本权限拦截（体验版不可使用会议主页配置） ===== */
+        .main > .plan-lock { display: none; }
+        body.plan-locked .main > :not(.plan-lock) { display: none !important; }
+        body.plan-locked .main > .plan-lock { display: flex; }
+        .plan-lock {
+            flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            min-height: 460px; padding: 48px 24px;
+            background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+        }
+        .plan-lock-ico {
+            width: 64px; height: 64px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(217, 119, 6, 0.1); color: #d97706;
+        }
+        .plan-lock-ico svg { width: 30px; height: 30px; }
+        .plan-lock h2 { margin-top: 18px; font-size: 19px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .plan-lock p { margin-top: 10px; max-width: 440px; font-size: 13px; color: var(--ink-subtle); line-height: 1.75; }
+        .plan-lock-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+        .plan-lock-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 36px; padding: 0 18px; border-radius: 8px;
+            border: 1px solid #c9d6e8; background: #fff; color: var(--accent);
+            font-size: 13px; font-weight: 500; font-family: inherit;
+            text-decoration: none; cursor: pointer; transition: all 0.16s;
+        }
+        .plan-lock-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .plan-lock-btn.primary {
+            border-color: var(--accent); background: var(--accent); color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+        }
+        .plan-lock-btn.primary:hover { background: var(--accent-hover); }
+        .plan-lock-tip { margin-top: 14px; font-size: 12px; color: var(--ink-subtle); }
     </style>
 </head>
 <body>
@@ -1308,6 +1348,7 @@
                 <h4>一、页面入口与顶部栏</h4>
                 <ul>
                     <li><strong>页面入口</strong>：从会议概览「会议配置向导 › 会议主页配置 › 去配置」或左侧「会议配置向导 › 会议主页配置」进入本页；也可从外层「会议功能目录 › 会议主页配置」进入。</li>
+                    <li><strong>版本限制</strong>：本页面需「基础版」及以上版本才能使用。账号默认为「体验版」，此时会议概览与左侧菜单中的「会议主页配置」置灰不可点击，直接打开本页也会显示升级提示而非编辑器；可点击「模拟后台升级为基础版」（或在会议管理页点击「模拟后台升级为基础版」）模拟后台配置基础版权限，升级后即可正常配置。</li>
                     <li><strong>顶部栏</strong>：左侧展示 xxx会展云 logo 与顶部导航「会议管理」（点击返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
                     <li><strong>面包屑</strong>：首页 › 会议管理 › 会议概览 › 会议主页配置，其中「会议管理」「会议概览」可点击跳转。</li>
                     <li><strong>保存配置</strong>：页面右上角「保存配置」按钮用于保存当前页面配置，未添加任何模块时会提示先添加模块。</li>
@@ -1318,10 +1359,11 @@
                     <li><strong>中间页面展示</strong>：模拟会议展示页实时预览（顶部仅展示 logo 与「首页 / 报名」导航，不展示会议名称与时间）；面板顶部提供「桌面版 / 移动版」切换：桌面版页面铺满预览区域，移动版以手机宽度（375px）居中展示。</li>
                     <li><strong>右侧参数设置</strong>：展示当前选中模块的参数配置项；未添加或未选择模块时显示空状态提示。</li>
                 </ul>
-                <h4>三、模块添加、选中与删除</h4>
+                <h4>三、模块添加、选中、排序与删除</h4>
                 <ul>
                     <li><strong>添加模块</strong>：点击左侧「海报轮播」「会议介绍」「会议议程」「嘉宾阵容」「合作伙伴」或「主承办信息」，模块按添加顺序依次出现在中间页面中（页面顶部到下方排列），左侧对应模块标记为「已添加」，右侧同时展示该模块的参数配置。</li>
                     <li><strong>选中与高亮</strong>：点击页面中的任意已添加模块可选中它，选中时模块外框高亮，右侧参数设置同步切换为该模块的配置项。</li>
+                    <li><strong>拖动排序</strong>：鼠标悬停或选中模块时右上角显示「拖动排序」手柄，按住手柄或模块区域上下拖动即可调整模块在页面中的展示顺序；拖动时模块半透明并实时移动到目标位置，松开后保存新顺序并提示「模块顺序已调整」，各模块已配置的参数和选中状态保持不变；拖拽取消或释放在预览区外则恢复原顺序。</li>
                     <li><strong>删除模块</strong>：鼠标悬停或选中模块时右上角显示「删除模块」按钮，点击并二次确认后将该模块从页面移除；若删除的是当前选中模块，右侧参数设置恢复为空状态，左侧模块列表恢复为「添加」可重新添加。</li>
                 </ul>
                 <h4>四、海报轮播模块</h4>
@@ -1380,7 +1422,7 @@
                 <ul>
                     <li><strong>页面入口</strong>：报名页顶部导航菜单「会议详情」或直接打开 guest/会议详情.html；顶部同样提供导航菜单按钮与右侧个人信息（登录手机号 / 登录按钮）。</li>
                     <li><strong>议程列表</strong>：顶部展示会议封面与名称，下方展示取自「议程管理」的议程列表（封面图、子环节数量、议程名称、活动时间、活动地点、嘉宾标签），点击任一议程可查看详情。</li>
-                    <li><strong>议程详情</strong>：点击议程后在同一页面切换为议程详情视图，展示议程封面与名称、活动时间 / 地点 / 议程安排、议程环节介绍、子环节时间轴（时间、子环节名称、嘉宾）以及参会嘉宾列表；顶部返回按钮与「返回议程列表」均可回到议程列表。</li>
+                    <li><strong>议程详情</strong>：点击议程后在同一页面切换为议程详情视图，展示议程封面与名称、活动时间 / 地点 / 议程安排、议程环节介绍、会议资料（该议程在议程管理中上传的资料列表，展示文件类型标识、文件名与大小，点击「下载」可下载资料，原型为生成的演示文件；无资料时不展示该卡片）、子环节时间轴（时间、子环节名称、嘉宾）以及参会嘉宾列表；顶部返回按钮与「返回议程列表」均可回到议程列表。</li>
                 </ul>
                 <h4>十三、参数设置（海报轮播）</h4>
                 <ul>
@@ -1770,6 +1812,10 @@
         /* ── 中间页面展示渲染 ── */
         function moduleToolsHtml(type) {
             return '<div class="sm-tools">'
+                + '<span class="sm-tool drag" title="按住拖动调整模块顺序">'
+                +   '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>'
+                +   '<span>拖动排序</span>'
+                + '</span>'
                 + '<button type="button" class="sm-tool del" title="从页面删除该模块" onclick="event.stopPropagation(); removeModule(\'' + type + '\')">'
                 +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>'
                 +   '<span>删除模块</span>'
@@ -1796,7 +1842,7 @@
                     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
                 : '';
             var selected = selectedModule === 'carousel' ? ' selected' : '';
-            return '<div class="stage-module' + selected + '" id="stageCarousel" onclick="selectModule(\'carousel\')">'
+            return '<div class="stage-module' + selected + '" id="stageCarousel" data-module="carousel" draggable="true" onclick="selectModule(\'carousel\')">'
                 + moduleToolsHtml('carousel')
                 + '<div class="carousel spec-' + c.spec + '">'
                 +   '<div class="car-track">' + slides + '</div>'
@@ -1819,7 +1865,7 @@
                 inner = '<div class="intro-empty">请在右侧「参数设置」中填写标题与描述</div>';
             }
             var selected = selectedModule === 'intro' ? ' selected' : '';
-            return '<div class="stage-module' + selected + '" id="stageIntro" onclick="selectModule(\'intro\')">'
+            return '<div class="stage-module' + selected + '" id="stageIntro" data-module="intro" draggable="true" onclick="selectModule(\'intro\')">'
                 + moduleToolsHtml('intro')
                 + '<div class="intro-card">'
                 +   '<img class="intro-bg" src="' + esc(preset.src) + '" alt="">'
@@ -1852,7 +1898,7 @@
                     + '</div>';
             }).join('');
             var selected = selectedModule === 'agenda' ? ' selected' : '';
-            return '<div class="stage-module' + selected + '" id="stageAgenda" onclick="selectModule(\'agenda\')">'
+            return '<div class="stage-module' + selected + '" id="stageAgenda" data-module="agenda" draggable="true" onclick="selectModule(\'agenda\')">'
                 + moduleToolsHtml('agenda')
                 + '<div class="agenda-wrap">'
                 +   '<img class="agenda-bg" src="' + esc(preset.src) + '" alt="">'
@@ -1880,7 +1926,7 @@
                     + '</div>';
             }).join('');
             var selected = selectedModule === 'guest' ? ' selected' : '';
-            return '<div class="stage-module' + selected + '" id="stageGuest" onclick="selectModule(\'guest\')">'
+            return '<div class="stage-module' + selected + '" id="stageGuest" data-module="guest" draggable="true" onclick="selectModule(\'guest\')">'
                 + moduleToolsHtml('guest')
                 + '<div class="guest-wrap">'
                 +   '<img class="guest-bg" src="' + esc(preset.src) + '" alt="">'
@@ -1903,7 +1949,7 @@
                 body = '<div class="partner-empty">暂无合作机构 logo，请在右侧「参数设置」中添加</div>';
             }
             var selected = selectedModule === 'partner' ? ' selected' : '';
-            return '<div class="stage-module' + selected + '" id="stagePartner" onclick="selectModule(\'partner\')">'
+            return '<div class="stage-module' + selected + '" id="stagePartner" data-module="partner" draggable="true" onclick="selectModule(\'partner\')">'
                 + moduleToolsHtml('partner')
                 + '<div class="partner-wrap">'
                 +   titleHtml
@@ -1946,7 +1992,7 @@
                 ? '<div class="host-cols">' + cols + '</div>'
                 : '<div class="host-empty">暂无主承办信息，请在右侧「参数设置」中添加栏目</div>';
             var selected = selectedModule === 'hostinfo' ? ' selected' : '';
-            return '<div class="stage-module' + selected + '" id="stageHostinfo" onclick="selectModule(\'hostinfo\')">'
+            return '<div class="stage-module' + selected + '" id="stageHostinfo" data-module="hostinfo" draggable="true" onclick="selectModule(\'hostinfo\')">'
                 + moduleToolsHtml('hostinfo')
                 + '<div class="host-wrap"' + wrapStyle + '>' + inner + '</div>'
                 + '</div>';
@@ -1973,6 +2019,7 @@
             }).join('');
             html += '<div class="stage-more">从左侧模块列表继续添加模块，丰富会议展示页面</div>';
             canvas.innerHTML = html;
+            canvas.querySelectorAll('.stage-module img').forEach(function (im) { im.setAttribute('draggable', 'false'); });
             updateCarouselPosition();
             restartAuto();
         }
@@ -2004,6 +2051,80 @@
             var c = pageState.carousel;
             if (!c.added || !c.auto || c.images.length < 2) return;
             autoTimer = setInterval(function () { stepSlide(1); }, c.interval * 1000);
+        }
+
+        /* ── 模块拖拽排序 ── */
+        var dragModuleType = null;
+        var dragStartOrder = null;
+        function resetModuleDrag() {
+            var dragging = document.querySelector('#stageCanvas .stage-module.dragging');
+            if (dragging) dragging.classList.remove('dragging');
+            dragModuleType = null;
+            dragStartOrder = null;
+        }
+        function onCanvasDragStart(e) {
+            var mod = e.target && e.target.closest ? e.target.closest('#stageCanvas .stage-module') : null;
+            if (!mod) return;
+            var type = mod.getAttribute('data-module');
+            if (!type) return;
+            dragModuleType = type;
+            dragStartOrder = moduleOrder.slice();
+            mod.classList.add('dragging');
+            if (e.dataTransfer) {
+                try {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', type);
+                } catch (err) {}
+            }
+        }
+        function onCanvasDragOver(e) {
+            if (!dragModuleType) return;
+            var canvas = $('stageCanvas');
+            var dragging = canvas.querySelector('.stage-module.dragging');
+            if (!dragging) return;
+            e.preventDefault();
+            if (e.dataTransfer) {
+                try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+            }
+            var others = Array.prototype.slice.call(canvas.querySelectorAll('.stage-module')).filter(function (m) { return m !== dragging; });
+            if (!others.length) return;
+            var nearest = null, nearestRect = null, best = Infinity;
+            for (var i = 0; i < others.length; i++) {
+                var r = others[i].getBoundingClientRect();
+                var d = e.clientY < r.top ? r.top - e.clientY : (e.clientY > r.bottom ? e.clientY - r.bottom : 0);
+                if (d < best) { best = d; nearest = others[i]; nearestRect = r; }
+            }
+            if (!nearest) return;
+            var after = e.clientY > nearestRect.top + nearestRect.height / 2;
+            if (after) {
+                if (dragging.previousSibling !== nearest) canvas.insertBefore(dragging, nearest.nextSibling);
+            } else {
+                if (dragging.nextSibling !== nearest) canvas.insertBefore(dragging, nearest);
+            }
+        }
+        function commitModuleDrag() {
+            var canvas = $('stageCanvas');
+            var order = Array.prototype.map.call(canvas.querySelectorAll('.stage-module'), function (m) {
+                return m.getAttribute('data-module');
+            }).filter(function (t) { return !!t; });
+            var changed = dragStartOrder && order.join('|') !== dragStartOrder.join('|');
+            resetModuleDrag();
+            if (!changed) return;
+            moduleOrder = order;
+            renderCanvas();
+            syncModuleItem();
+            syncSettings();
+            showToast('模块顺序已调整');
+        }
+        function onCanvasDrop(e) {
+            if (!dragModuleType) return;
+            e.preventDefault();
+            commitModuleDrag();
+        }
+        function onCanvasDragEnd() {
+            if (!dragModuleType) return; // drop 已处理
+            resetModuleDrag();
+            renderCanvas();
         }
 
         /* ── 右侧参数设置 ── */
@@ -2525,9 +2646,46 @@
             if (savedPhone && /^1[3-9]\d{9}$/.test(savedPhone)) stageUser = { phone: savedPhone };
         } catch (err) {}
         renderStageAuth();
+        var stageCanvasEl = $('stageCanvas');
+        stageCanvasEl.addEventListener('dragstart', onCanvasDragStart);
+        stageCanvasEl.addEventListener('dragover', onCanvasDragOver);
+        stageCanvasEl.addEventListener('drop', onCanvasDrop);
+        document.addEventListener('dragend', onCanvasDragEnd);
         syncModuleItem();
         renderCanvas();
         syncSettings();
+    </script>
+    <script>
+        /* ── 版本权限：会议主页配置需基础版，体验版拦截并引导升级 ── */
+        (function () {
+            var PLAN_KEY = 'xxhy_plan_version';
+            var plan = 'trial';
+            try { plan = localStorage.getItem(PLAN_KEY) === 'basic' ? 'basic' : 'trial'; } catch (err) {}
+            if (plan === 'basic') return;
+
+            document.body.classList.add('plan-locked');
+            var main = document.querySelector('.main');
+            if (!main) return;
+
+            window.mockUpgradePlan = function () {
+                try { localStorage.setItem(PLAN_KEY, 'basic'); } catch (err) {}
+                showToast('已模拟后台配置：当前版本升级为基础版');
+                setTimeout(function () { location.reload(); }, 500);
+            };
+
+            var lock = document.createElement('section');
+            lock.className = 'plan-lock';
+            lock.id = 'planLock';
+            lock.innerHTML = '<div class="plan-lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg></div>'
+                + '<h2>会议主页配置需升级基础版</h2>'
+                + '<p>当前账号版本为「体验版」，「会议主页配置」需升级至「基础版」后才能使用。基础版权限由后台配置，原型中可点击下方按钮模拟。</p>'
+                + '<div class="plan-lock-actions">'
+                + '<button type="button" class="plan-lock-btn primary" onclick="mockUpgradePlan()">模拟后台升级为基础版</button>'
+                + '<a class="plan-lock-btn" href="会议管理.html">返回会议管理</a>'
+                + '</div>'
+                + '<div class="plan-lock-tip">升级后会议主页配置将自动解锁</div>';
+            main.insertBefore(lock, main.firstChild);
+        })();
     </script>
     <script src="../asset/admin-sidebar.js"></script>
 </body>

@@ -314,6 +314,49 @@
         .up-btn.danger { color: var(--danger); }
         .up-btn.danger:hover { background: #fff; color: var(--danger); }
 
+        /* ===== 会议资料上传 ===== */
+        .mat-upload {
+            display: flex; align-items: center; gap: 12px; width: 100%; max-width: 520px;
+            padding: 12px 14px; border: 1.5px dashed #c8d2e0; border-radius: 10px;
+            background: #fbfcfe; cursor: pointer; text-align: left; font-family: inherit;
+            transition: border-color 0.18s, background 0.18s;
+        }
+        .mat-upload:hover { border-color: var(--accent); background: #f4f9ff; }
+        .mat-up-ico {
+            width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent);
+        }
+        .mat-up-ico svg { width: 18px; height: 18px; }
+        .mat-up-text { flex: 1; min-width: 0; }
+        .mat-up-title { display: block; font-size: 13px; font-weight: 600; color: var(--ink-muted); line-height: 1.5; }
+        .mat-upload:hover .mat-up-title { color: var(--accent); }
+        .mat-up-sub { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-subtle); line-height: 1.55; }
+        .mat-list { display: none; flex-direction: column; gap: 8px; margin-top: 10px; max-width: 520px; }
+        .mat-item {
+            display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+            border: 1px solid #e8ebf0; border-radius: 10px; background: #fff;
+        }
+        .mat-badge {
+            width: 38px; height: 38px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #8a919c; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.2px;
+        }
+        .mat-badge.pdf { background: #e5484d; }
+        .mat-badge.ppt { background: #e06c1f; }
+        .mat-badge.doc { background: #1e6fd9; }
+        .mat-badge.xls { background: #1a8f4c; }
+        .mat-badge.zip { background: #7c5cd6; }
+        .mat-info { flex: 1; min-width: 0; }
+        .mat-name { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mat-size { margin-top: 2px; font-size: 11.5px; color: var(--ink-subtle); line-height: 1.4; }
+        .mat-del {
+            width: 26px; height: 26px; border: none; border-radius: 50%; background: transparent;
+            color: #b0b4bb; font-size: 16px; line-height: 1; cursor: pointer; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center; transition: all 0.14s;
+        }
+        .mat-del:hover { background: #fef2f2; color: var(--danger); }
+
         /* ===== 子环节 ===== */
         .mini-add {
             height: 28px; padding: 0 11px; border: 1px solid #c9d6e8; border-radius: 7px;
@@ -643,6 +686,25 @@
                         </div>
                     </div>
 
+                    <div class="field" id="fieldAgendaMaterials">
+                        <div class="field-label-row">
+                            <label>会议资料</label>
+                            <span class="hint" id="agendaMaterialCount">0 / 10</span>
+                        </div>
+                        <input type="file" id="agendaFileInput" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar" multiple hidden onchange="handleAgendaFiles(this)">
+                        <button type="button" class="mat-upload" onclick="document.getElementById('agendaFileInput').click()">
+                            <span class="mat-up-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+                            </span>
+                            <span class="mat-up-text">
+                                <span class="mat-up-title">点击上传会议资料</span>
+                                <span class="mat-up-sub">支持 PDF / PPT / Word / Excel / 压缩包等文件，单个不超过 20MB，最多 10 个</span>
+                            </span>
+                        </button>
+                        <div class="mat-list" id="agendaMaterialList"></div>
+                        <div class="field-hint">可一次选择多个文件；已上传的资料会随议程一起保存，编辑议程时可查看或移除</div>
+                    </div>
+
                     <div class="field" id="fieldAgendaGuests">
                         <label>嘉宾</label>
                         <div class="guest-picker" id="agendaGuestPicker">
@@ -727,7 +789,7 @@
                 </ul>
                 <h4>二、议程列表</h4>
                 <ul>
-                    <li><strong>列表展示</strong>：卡片展示已设置的议程，包含封面图、子环节数量、议程名称、活动时间、活动地点、嘉宾完整姓名与子环节名称（子环节单独一行，超出单行宽度以省略号截断，悬停可看完整名称）；无数据时显示空状态，列表上方显示议程总数。</li>
+                    <li><strong>列表展示</strong>：卡片展示已设置的议程，包含封面图、子环节数量、议程名称、活动时间、活动地点、嘉宾完整姓名、子环节名称（子环节单独一行，超出单行宽度以省略号截断，悬停可看完整名称）以及会议资料名称（若已上传，同理单行省略）；无数据时显示空状态，列表上方显示议程总数。</li>
                     <li><strong>编辑</strong>：点击卡片右侧「编辑」打开弹窗并回填该议程全部信息，保存后更新列表。</li>
                     <li><strong>删除</strong>：点击「删除」二次确认后从列表移除（原型演示，仅当前页面数据）。</li>
                 </ul>
@@ -740,6 +802,7 @@
                     <li><strong>子环节</strong>：可添加多个；点击右上角「＋ 添加子环节」或点击已添加的子环节均可打开子环节弹窗进行新增 / 修改；列表项右侧「×」可删除该子环节。</li>
                     <li><strong>子环节弹窗</strong>：包含子议程名称（必填）、时间、嘉宾（可多选，从已添加的嘉宾列表中选择）；点击「确定」校验后保存到表单。</li>
                     <li><strong>议程环节介绍</strong>：富文本编辑器，支持加粗、斜体、下划线、无序/有序列表以及插入图片（图片不超过 5MB）。</li>
+                    <li><strong>会议资料</strong>：选填，点击「点击上传会议资料」区域选择文件上传，支持 PDF / PPT / PPTX / Word / Excel / TXT / ZIP / RAR 等格式，单个文件不超过 20MB，最多 10 个，可一次选择多个；已上传资料以文件类型标识、文件名与文件大小展示，点击右侧「×」可移除；编辑议程时回填已上传的资料列表，保存后随议程一并保存并在列表卡片「资料」行展示名称。</li>
                     <li><strong>嘉宾</strong>：多选下拉，点击展开已添加的嘉宾列表（姓名 + 头衔），勾选后以标签形式展示，标签上的「×」可移除。</li>
                 </ul>
                 <h4>四、保存与校验</h4>
@@ -854,6 +917,10 @@
                     { name: '圆桌对话：会展数字化转型', time: '2026-03-18T14:00', guests: ['g2', 'g3', 'g6'] }
                 ],
                 introHtml: '<p><strong>议程环节介绍：</strong>主论坛围绕数字会展、智慧场馆与会务协同展开，邀请行业专家与企业代表分享趋势与实践。</p>',
+                materials: [
+                    { name: '主论坛议程安排.pdf', size: 2457600, ext: 'pdf' },
+                    { name: '2026 峰会主题演讲.pptx', size: 8650752, ext: 'pptx' }
+                ],
                 guests: ['g1', 'g2', 'g3', 'g4', 'g6']
             },
             {
@@ -909,6 +976,11 @@
                 var subHtml = subs.length
                     ? '<div class="ac-row"><span class="ac-label">子环节</span><div class="ac-sub-line" title="' + esc(subNames) + '">' + esc(subNames) + '</div></div>'
                     : '';
+                var mats = a.materials || [];
+                var matNames = mats.map(function (m) { return m.name; }).join(' / ');
+                var matHtml = mats.length
+                    ? '<div class="ac-row"><span class="ac-label">资料</span><div class="ac-sub-line" title="' + esc(matNames) + '">' + esc(matNames) + '</div></div>'
+                    : '';
 
                 return '<div class="agenda-card">'
                     + '<div class="ac-cover">' + coverHtml + '<span class="ac-sub-count">' + subs.length + ' 个子环节</span></div>'
@@ -921,6 +993,7 @@
                         + '<div class="ac-foot">'
                             + '<div class="ac-row"><span class="ac-label">嘉宾</span><div class="ac-guests">' + guestHtml + '</div></div>'
                             + subHtml
+                            + matHtml
                         + '</div>'
                     + '</div>'
                     + '<div class="ac-ops">'
@@ -997,6 +1070,7 @@
         var subEditingIndex = -1;
         var tempCover = '';
         var tempSubs = [];
+        var tempMaterials = [];
         function updateBodyLock() {
             var open = $('agendaMask').classList.contains('show') || $('subMask').classList.contains('show');
             document.body.style.overflow = open ? 'hidden' : '';
@@ -1021,6 +1095,9 @@
                 tempSubs = (a.subs || []).map(function (s) {
                     return { name: s.name, time: s.time || '', guests: (s.guests || []).slice() };
                 });
+                tempMaterials = (a.materials || []).map(function (m) {
+                    return { name: m.name, size: m.size || 0, ext: m.ext || materialExt(m.name) };
+                });
                 setGuestChecks('agendaGuestPicker', a.guests || []);
                 $('introEditor').innerHTML = a.introHtml || '';
             } else {
@@ -1031,12 +1108,14 @@
                 $('agendaPlace').value = '';
                 tempCover = '';
                 tempSubs = [];
+                tempMaterials = [];
                 setGuestChecks('agendaGuestPicker', []);
                 $('introEditor').innerHTML = '';
             }
             updateAgendaNameCount();
             renderAgendaCover();
             renderSubList();
+            renderAgendaMaterials();
             savedRange = null;
 
             $('agendaMask').classList.add('show');
@@ -1090,6 +1169,81 @@
             tempCover = '';
             $('agendaCoverInput').value = '';
             renderAgendaCover();
+        }
+
+        /* ── 会议资料上传 ── */
+        var MATERIAL_MAX_COUNT = 10;
+        var MATERIAL_MAX_SIZE = 20 * 1024 * 1024;
+        var MATERIAL_EXTS = {
+            pdf: 'pdf',
+            ppt: 'ppt', pptx: 'ppt',
+            doc: 'doc', docx: 'doc',
+            xls: 'xls', xlsx: 'xls',
+            zip: 'zip', rar: 'zip',
+            txt: 'txt'
+        };
+        function materialExt(name) {
+            var m = /\.([^.]+)$/.exec(String(name || ''));
+            return m ? m[1].toLowerCase() : '';
+        }
+        function formatFileSize(bytes) {
+            var n = Number(bytes) || 0;
+            if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + ' MB';
+            if (n >= 1024) return Math.round(n / 1024) + ' KB';
+            return n + ' B';
+        }
+        function renderAgendaMaterials() {
+            $('agendaMaterialCount').textContent = tempMaterials.length + ' / ' + MATERIAL_MAX_COUNT;
+            var box = $('agendaMaterialList');
+            if (!tempMaterials.length) {
+                box.innerHTML = '';
+                box.style.display = 'none';
+                return;
+            }
+            box.style.display = 'flex';
+            box.innerHTML = tempMaterials.map(function (m, i) {
+                var cls = MATERIAL_EXTS[m.ext] || 'file';
+                return '<div class="mat-item">'
+                    + '<span class="mat-badge ' + cls + '">' + esc(String(m.ext || '').toUpperCase()) + '</span>'
+                    + '<div class="mat-info">'
+                        + '<div class="mat-name" title="' + esc(m.name) + '">' + esc(m.name) + '</div>'
+                        + '<div class="mat-size">' + formatFileSize(m.size) + '</div>'
+                    + '</div>'
+                    + '<button type="button" class="mat-del" title="移除资料" onclick="removeAgendaMaterial(' + i + ')">×</button>'
+                    + '</div>';
+            }).join('');
+        }
+        function handleAgendaFiles(input) {
+            var files = Array.prototype.slice.call((input && input.files) || []);
+            if (!files.length) return;
+            var added = 0, skippedType = 0, skippedSize = 0, skippedOverflow = 0;
+            for (var i = 0; i < files.length; i++) {
+                var f = files[i];
+                var ext = materialExt(f.name);
+                if (!MATERIAL_EXTS[ext]) { skippedType++; continue; }
+                if (f.size > MATERIAL_MAX_SIZE) { skippedSize++; continue; }
+                if (tempMaterials.length >= MATERIAL_MAX_COUNT) { skippedOverflow++; continue; }
+                tempMaterials.push({ name: f.name, size: f.size, ext: ext });
+                added++;
+            }
+            if (input) input.value = '';
+            renderAgendaMaterials();
+            if (!added) {
+                if (skippedType) showToast('仅支持 PDF / PPT / Word / Excel / 压缩包等资料文件');
+                else if (skippedSize) showToast('单个资料文件大小不能超过 20MB');
+                else showToast('会议资料最多上传 ' + MATERIAL_MAX_COUNT + ' 个');
+                return;
+            }
+            var msg = '已上传 ' + added + ' 个会议资料';
+            var ignored = skippedType + skippedSize + skippedOverflow;
+            if (ignored) msg += '，' + ignored + ' 个未添加';
+            showToast(msg);
+        }
+        function removeAgendaMaterial(index) {
+            if (!tempMaterials[index]) return;
+            tempMaterials.splice(index, 1);
+            renderAgendaMaterials();
+            showToast('会议资料已移除');
         }
 
         /* ── 子环节列表与子环节弹窗 ── */
@@ -1269,6 +1423,9 @@
                     return { name: s.name, time: s.time || '', guests: (s.guests || []).slice() };
                 }),
                 introHtml: introHtml,
+                materials: tempMaterials.map(function (m) {
+                    return { name: m.name, size: m.size, ext: m.ext };
+                }),
                 guests: getCheckedIds('agendaGuestPicker')
             };
             if (isEdit) {

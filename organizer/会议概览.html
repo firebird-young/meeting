@@ -119,14 +119,6 @@
             border-radius: 12px; overflow: hidden; background: #e8eef5;
         }
         .vp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .vp-status {
-            position: absolute; top: 8px; right: 8px;
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; line-height: 1.5;
-            color: var(--success); background: rgba(255, 255, 255, 0.94);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-        }
-        .vp-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
         .vp-info { flex: 1; min-width: 220px; }
         .vp-info h2 { font-size: 18px; font-weight: 600; color: var(--ink); line-height: 1.45; }
         .vp-owner { margin-top: 10px; font-size: 12.5px; color: var(--ink-subtle); }
@@ -184,6 +176,17 @@
             cursor: pointer; white-space: nowrap; transition: all 0.16s;
         }
         .step-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+        /* 版本限制：体验版不可使用会议主页配置 */
+        .sub-pill.is-locked, .sub-pill.is-locked:hover,
+        .step-btn.is-locked, .step-btn.is-locked:hover {
+            border-color: #e3e7ee; background: #f7f8fa; color: #a0a4ab; cursor: not-allowed;
+        }
+        .plan-need {
+            display: none; align-items: center; padding: 2px 8px; border-radius: 999px;
+            background: rgba(217, 119, 6, 0.1); color: #d97706;
+            font-size: 11px; line-height: 1.6; white-space: nowrap;
+        }
+        .plan-need.show { display: inline-flex; }
 
         /* ===== 轻提示 ===== */
         .toast {
@@ -317,7 +320,6 @@
                 <section class="venue-profile">
                     <div class="vp-cover">
                         <img src="../asset/covers/cover-1.svg" alt="艺海国际会议中心 · 主会议 封面">
-                        <span class="vp-status"><i></i>已启用</span>
                     </div>
                     <div class="vp-info">
                         <h2>艺海国际会议中心 · 主会议</h2>
@@ -344,10 +346,11 @@
                             </div>
                             <p class="step-desc">设置会议主页的显示内容，及网站导航、主题、海报等视觉元素</p>
                             <div class="step-subs">
-                                <a class="sub-pill" href="会议主页配置.html">会议主页配置</a>
+                                <a class="sub-pill" href="会议主页配置.html" data-plan-entry onclick="return onHomeConfigClick(event)">会议主页配置</a>
+                                <span class="plan-need" id="homeConfigNeed">需升级基础版</span>
                             </div>
                         </div>
-                        <a class="step-btn" href="会议主页配置.html">去配置 →</a>
+                        <a class="step-btn" href="会议主页配置.html" data-plan-entry onclick="return onHomeConfigClick(event)">去配置 →</a>
                     </div>
 
                     <div class="wizard-step">
@@ -408,15 +411,15 @@
                 <h4>二、会议概览菜单与入口说明</h4>
                 <ul>
                     <li><strong>当前页高亮</strong>：左侧菜单第一项「会议概览」为当前页并高亮；在会议管理页点击任意会议卡片进入本页。</li>
-                    <li><strong>会议配置向导菜单</strong>：菜单下方分组包含「会议主页配置」「活动流程配置」（子版块：议程管理）、「人员管理」（子版块：嘉宾管理、工作人员管理、报名管理）；「会议主页配置」「议程管理」「嘉宾管理」「工作人员管理」「报名管理」均可点击进入对应页面，其余子页面待制作，点击以轻提示占位。</li>
+                    <li><strong>会议配置向导菜单</strong>：菜单下方分组包含「会议主页配置」「活动流程配置」（子版块：议程管理）、「人员管理」（子版块：嘉宾管理、工作人员管理、报名管理）；「议程管理」「嘉宾管理」「工作人员管理」「报名管理」均可点击进入对应页面，其余子页面待制作，点击以轻提示占位。「会议主页配置」受版本限制：当前账号为「体验版」时置灰不可点击并标注「基础版」，点击提示需升级基础版，升级为「基础版」后恢复可点击（版本由会议管理页的模拟按钮控制）。</li>
                 </ul>
                 <h4>三、会议卡片</h4>
                 <ul>
-                    <li><strong>会议信息</strong>：展示当前会议封面图、启用状态、会议名称及所属主办方。</li>
+                    <li><strong>会议信息</strong>：展示当前会议封面图、会议名称及所属主办方。</li>
                 </ul>
                 <h4>四、会议配置向导</h4>
                 <ul>
-                    <li><strong>步骤一 会议主页配置</strong>：通过模块化低代码编辑器配置会议展示页面（海报轮播等模块）；子版块「会议主页配置」与「去配置」均可点击进入会议主页配置页。</li>
+                    <li><strong>步骤一 会议主页配置</strong>：通过模块化低代码编辑器配置会议展示页面（海报轮播等模块）；子版块「会议主页配置」与「去配置」在「基础版」下均可点击进入会议主页配置页，在「体验版」下置灰不可点击，并在子版块旁显示「需升级基础版」标识，点击提示需升级基础版。</li>
                     <li><strong>步骤二 活动流程配置</strong>：编排活动流程与时间节点；子版块「议程管理」可点击进入议程管理页。</li>
                     <li><strong>步骤三 人员管理</strong>：管理与会人员；包含子版块「嘉宾管理」「工作人员管理」「报名管理」，均可点击进入对应页面。</li>
                 </ul>
@@ -461,6 +464,32 @@
         function openTodo(name) {
             showToast('原型演示：' + name + '页面待制作');
         }
+
+        /* ── 版本权限：会议主页配置需基础版，体验版不可点击 ── */
+        var PLAN_KEY = 'xxhy_plan_version';
+        function getAccountPlan() {
+            try { return localStorage.getItem(PLAN_KEY) === 'basic' ? 'basic' : 'trial'; } catch (err) { return 'trial'; }
+        }
+        function onHomeConfigClick(e) {
+            if (getAccountPlan() === 'basic') return true;
+            if (e) e.preventDefault();
+            if (e) e.stopPropagation();
+            showToast('「会议主页配置」需升级基础版后使用');
+            return false;
+        }
+        function syncPlanGate() {
+            var basic = getAccountPlan() === 'basic';
+            document.querySelectorAll('[data-plan-entry]').forEach(function (el) {
+                el.classList.toggle('is-locked', !basic);
+                el.setAttribute('aria-disabled', basic ? 'false' : 'true');
+                el.title = basic ? '' : '升级基础版后可使用';
+            });
+            var need = document.getElementById('homeConfigNeed');
+            if (need) need.classList.toggle('show', !basic);
+        }
+        syncPlanGate();
+        window.addEventListener('pageshow', syncPlanGate);
+        window.addEventListener('storage', syncPlanGate);
     </script>
     <script src="../asset/venue-sidebar.js"></script>
     <script src="../asset/admin-sidebar.js"></script>
