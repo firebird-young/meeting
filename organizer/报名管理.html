@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报名管理 - xxx会展云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/venue-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --danger: #e5484d;
+            --success: #1a9f5b;
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #dcdfe6;
+            --border-light: #eef0f4;
+            --radius-card: 18px;
+            --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(20, 30, 60, 0.05);
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+
+        /* ===== 顶部栏 ===== */
+        .topbar {
+            position: sticky; top: 0; z-index: 60; height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; background: #fff; border-bottom: 1px solid #e8eaee;
+        }
+        .tb-left { display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0; }
+        .tb-brand { display: flex; align-items: center; gap: 9px; }
+        .tb-logo {
+            width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #0075e6, #0052a3);
+            box-shadow: 0 3px 8px rgba(0, 102, 204, 0.26);
+        }
+        .tb-logo svg { width: 17px; height: 17px; color: #fff; }
+        .tb-name { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; color: var(--ink); }
+        .tb-nav { display: flex; align-items: center; height: 100%; gap: 6px; }
+        .tb-nav-item {
+            position: relative; display: inline-flex; align-items: center; height: 100%;
+            padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--ink-muted);
+            white-space: nowrap; transition: color 0.16s;
+        }
+        .tb-nav-item:hover { color: var(--accent); }
+        .tb-nav-item.active { color: var(--accent); font-weight: 600; }
+        .tb-nav-item.active::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+            height: 2px; border-radius: 2px 2px 0 0; background: var(--accent);
+        }
+
+        .user-menu { position: relative; }
+        .user-trigger {
+            display: flex; align-items: center; gap: 8px; height: 40px;
+            padding: 4px 10px 4px 4px; border: none; border-radius: 999px;
+            background: transparent; cursor: pointer; font-family: inherit; transition: background 0.16s;
+        }
+        .user-trigger:hover { background: #f5f6f8; }
+        .user-avatar {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff;
+            font-size: 13px; font-weight: 600;
+        }
+        .user-name { font-size: 13.5px; font-weight: 500; color: var(--ink); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-caret { width: 14px; height: 14px; color: var(--ink-subtle); transition: transform 0.18s; }
+        .user-menu.open .user-caret { transform: rotate(180deg); }
+        .user-dropdown {
+            position: absolute; right: 0; top: calc(100% + 8px); width: 200px;
+            padding: 6px; background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 10px 32px rgba(20, 30, 60, 0.14);
+            display: none; animation: ddIn 0.16s ease;
+        }
+        .user-menu.open .user-dropdown { display: block; }
+        @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .ud-head { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 10px; border-bottom: 1px solid #f2f3f5; margin-bottom: 4px; }
+        .ud-head strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .ud-head span { font-size: 12px; color: var(--ink-subtle); }
+        .ud-item { display: block; padding: 9px 10px; border-radius: 7px; font-size: 13px; color: var(--ink-muted); transition: all 0.14s; }
+        .ud-item:hover { background: #f5f6f8; color: var(--ink); }
+        .ud-item.danger { color: var(--danger); }
+        .ud-item.danger:hover { background: #fef2f2; color: var(--danger); }
+
+        /* ===== 面包屑与内容区 ===== */
+        .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb a { color: var(--ink-subtle); }
+        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+        .main { padding: 16px 24px 40px; }
+        .detail-layout { display: flex; align-items: flex-start; gap: 16px; }
+        .detail-content { flex: 1; min-width: 0; }
+
+        /* ===== 页面标题 ===== */
+        .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+        .page-head h2 { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .page-head p { margin-top: 5px; font-size: 13px; color: var(--ink-subtle); line-height: 1.6; }
+        .btn-primary svg { width: 15px; height: 15px; }
+        .btn-primary { gap: 6px; }
+
+        /* ===== 设置卡片 ===== */
+        .card {
+            background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+            padding: 20px 22px; margin-bottom: 16px;
+        }
+        .card-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .card h3 { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .card-sub { margin-top: 5px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.6; }
+        .sub-block { margin-top: 16px; padding-top: 16px; border-top: 1px solid #f0f1f4; }
+
+        .block-label { font-size: 13px; font-weight: 500; color: var(--ink-muted); line-height: 1.5; }
+        .block-desc { margin-top: 3px; font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
+        .req { color: var(--danger); margin-left: 2px; }
+
+        /* 复选框 */
+        .chk {
+            appearance: none; -webkit-appearance: none; width: 16px; height: 16px; flex-shrink: 0;
+            border: 1px solid #c9ccd4; border-radius: 4px; background: #fff; cursor: pointer;
+            position: relative; transition: all 0.15s; margin: 0;
+        }
+        .chk:hover { border-color: var(--accent); }
+        .chk:checked { background: var(--accent); border-color: var(--accent); }
+        .chk:checked::after {
+            content: ''; position: absolute; left: 4px; top: 1px; width: 5px; height: 8px;
+            border: solid #fff; border-width: 0 1.8px 1.8px 0; transform: rotate(40deg);
+        }
+
+        /* 报名主体卡片 */
+        .reg-type-card {
+            display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+            border: 1px solid var(--border); border-radius: 10px; background: #fff;
+            cursor: pointer; transition: all 0.16s;
+        }
+        .reg-type-card:hover { border-color: #b9c7db; }
+        .reg-type-card.active { border-color: var(--accent); background: #f4f9ff; box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.08); }
+        .reg-type-card .chk { margin-top: 3px; }
+        .rt-ico {
+            width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent);
+        }
+        .rt-ico svg { width: 17px; height: 17px; }
+        .rt-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .rt-info strong { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .rt-info em { font-style: normal; font-size: 12px; color: var(--ink-subtle); line-height: 1.55; }
+
+        /* 开关 */
+        .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; cursor: pointer; }
+        .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .switch .slider {
+            position: absolute; inset: 0; background: #cfd5de; border-radius: 999px; transition: background 0.18s;
+        }
+        .switch .slider::before {
+            content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+            border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            transition: transform 0.18s;
+        }
+        .switch input:checked + .slider { background: var(--accent); }
+        .switch input:checked + .slider::before { transform: translateX(16px); }
+        .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.2); }
+        .switch.sm { width: 32px; height: 18px; }
+        .switch.sm .slider::before { width: 12px; height: 12px; left: 3px; top: 3px; }
+        .switch.sm input:checked + .slider::before { transform: translateX(14px); }
+
+        .multi-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .multi-row {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+            margin-top: 12px; padding: 12px; border-radius: 10px; background: #f8fafc;
+        }
+        .multi-row.hide { display: none; }
+        .mr-label { font-size: 12.5px; color: var(--ink-muted); }
+        .num-wrap { display: inline-flex; align-items: center; gap: 6px; }
+        .num-wrap input {
+            width: 72px; height: 34px; padding: 0 8px; text-align: center;
+            border: 1px solid var(--border); border-radius: 8px; background: #fff;
+            font-size: 13px; font-family: inherit; color: var(--ink); outline: none; transition: all 0.16s;
+        }
+        .num-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .num-wrap.invalid input { border-color: var(--danger); }
+        .num-wrap span { font-size: 12.5px; color: var(--ink-subtle); }
+
+        .inline-err { display: none; margin-top: 6px; font-size: 12px; color: var(--danger); line-height: 1.5; }
+        .inline-err.show { display: block; }
+
+        /* 字段配置表 */
+        .mini-add {
+            flex-shrink: 0; height: 32px; padding: 0 12px; border: 1px solid #c9d6e8; border-radius: 8px;
+            background: #fff; color: var(--accent); font-size: 12.5px; font-weight: 500;
+            font-family: inherit; cursor: pointer; white-space: nowrap; transition: all 0.16s;
+        }
+        .mini-add:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .field-table { margin-top: 14px; overflow-x: auto; }
+        .ft-head, .ft-row {
+            display: grid; grid-template-columns: minmax(140px, 1fr) 78px 46px 46px 96px;
+            align-items: center; gap: 6px; min-width: 430px; padding: 0 6px;
+        }
+        .ft-head {
+            padding-top: 9px; padding-bottom: 9px; border-bottom: 1px solid var(--border-light);
+            font-size: 12px; font-weight: 500; color: var(--ink-subtle);
+        }
+        .ft-head .ft-switch { text-align: center; }
+        .ft-head .ft-ops { text-align: right; }
+        .ft-row { padding-top: 9px; padding-bottom: 9px; border-bottom: 1px solid #f5f6f8; transition: background 0.14s; }
+        .ft-row:last-child { border-bottom: none; }
+        .ft-row:hover { background: #fafbff; }
+        .ft-row.off .ft-name-text, .ft-row.off .type-pill { opacity: 0.45; }
+        .ft-switch { display: flex; justify-content: center; }
+        .ft-name-text { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+        .type-pill {
+            display: inline-block; padding: 2px 7px; border-radius: 6px;
+            background: #f5f6f8; font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; line-height: 1.6;
+        }
+        .ft-ops { display: flex; justify-content: flex-end; gap: 6px; }
+        .op-btn {
+            height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid transparent;
+            background: #fff; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer;
+            white-space: nowrap; transition: all 0.16s;
+        }
+        .op-btn.edit { border-color: #c9d6e8; color: var(--accent); }
+        .op-btn.edit:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .op-btn.del { border-color: #f2c4c6; color: var(--danger); }
+        .op-btn.del:hover { border-color: var(--danger); background: #fef2f2; }
+        .ft-empty { padding: 26px 10px; text-align: center; font-size: 12.5px; color: var(--ink-subtle); }
+        .field-foot { margin-top: 8px; font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
+        .field-foot strong { color: var(--accent); font-weight: 600; }
+
+        /* 底部操作 */
+        .action-bar { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 38px; padding: 0 22px; border: none; border-radius: 8px;
+            background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2); transition: all 0.18s;
+        }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-plain {
+            height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; color: var(--ink-muted); font-size: 13.5px; font-weight: 500;
+            font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .btn-plain:hover { border-color: #c5cad3; background: #fafbfc; color: var(--ink); }
+
+        /* ===== 报名设置摘要 ===== */
+        .set-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .sm-chip {
+            display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+            border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
+            font-size: 12.5px; color: var(--ink-muted); line-height: 1.5;
+        }
+        .sm-chip em { font-style: normal; color: var(--ink-subtle); }
+        .sm-chip strong { font-weight: 600; color: var(--ink); }
+
+        /* ===== 状态页签 ===== */
+        .tabs {
+            display: flex; align-items: center; gap: 22px; overflow-x: auto;
+            border-bottom: 1px solid #e8eaee; margin-bottom: 14px;
+        }
+        .tab {
+            position: relative; display: inline-flex; align-items: center; gap: 6px;
+            border: none; background: transparent; padding: 8px 2px 11px;
+            font-family: inherit; font-size: 13.5px; color: var(--ink-muted);
+            cursor: pointer; white-space: nowrap; transition: color 0.16s;
+        }
+        .tab:hover { color: var(--accent); }
+        .tab.active { color: var(--accent); font-weight: 600; }
+        .tab.active::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+            background: var(--accent); border-radius: 2px 2px 0 0;
+        }
+        .tab-num {
+            min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+            background: #eef0f4; font-size: 11px; font-weight: 500; color: var(--ink-muted);
+            line-height: 18px; text-align: center;
+        }
+        .tab.active .tab-num { background: var(--accent-soft); color: var(--accent); }
+
+        /* ===== 搜索与筛选 ===== */
+        .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .search-box { position: relative; flex: 1; min-width: 180px; max-width: 300px; }
+        .search-box svg {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 15px; height: 15px; color: #9aa0a6; pointer-events: none;
+        }
+        .search-box input {
+            width: 100%; height: 38px; padding: 0 12px 0 34px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 13px; font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: all 0.16s;
+        }
+        .search-box input::placeholder { color: #b3b7bf; }
+        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .filter-select { position: relative; }
+        .filter-select select {
+            height: 38px; min-width: 140px; padding: 0 32px 0 12px;
+            border: 1px solid var(--border); border-radius: 8px;
+            background: #fff; font-size: 13px; font-family: inherit; color: var(--ink);
+            appearance: none; -webkit-appearance: none; cursor: pointer; outline: none; transition: all 0.16s;
+        }
+        .filter-select select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .filter-select::after {
+            content: ''; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px;
+            border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
+            transform: translateY(-70%) rotate(45deg); pointer-events: none;
+        }
+        .list-bar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+        .list-bar h3 { font-size: 15px; font-weight: 600; color: var(--ink); display: inline; }
+        .sh-count { margin-left: 8px; font-size: 12.5px; color: var(--ink-subtle); }
+        .sh-count strong { color: var(--ink-muted); font-weight: 600; }
+
+        /* ===== 报名列表 ===== */
+        .list-card { padding: 0; overflow: hidden; }
+        .table-wrap { overflow-x: auto; }
+        .reg-table { width: 100%; min-width: 900px; border-collapse: collapse; }
+        .reg-table th {
+            text-align: left; padding: 12px 14px; white-space: nowrap;
+            background: #fafbfc; border-bottom: 1px solid var(--border-light);
+            font-size: 12px; font-weight: 500; color: var(--ink-subtle);
+        }
+        .reg-table td {
+            padding: 12px 14px; vertical-align: middle;
+            border-bottom: 1px solid #f3f4f6; font-size: 13px; color: var(--ink-muted); line-height: 1.5;
+        }
+        .reg-table tbody tr:last-child td { border-bottom: none; }
+        .reg-table tbody tr:hover { background: #fafbff; }
+        .rt-main { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.5; word-break: break-all; }
+        .rt-sub { margin-top: 2px; font-size: 12px; color: var(--ink-subtle); line-height: 1.5; }
+        .rt-phone { font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
+        .rt-time { font-size: 12.5px; color: var(--ink-subtle); white-space: nowrap; }
+        .biz-pill {
+            display: inline-block; padding: 2px 8px; border-radius: 6px;
+            font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1.7;
+        }
+        .biz-pill.company { background: #eaf3ff; color: var(--accent); }
+        .biz-pill.personal { background: #e9f7f1; color: #17865a; }
+        .enter-pill {
+            display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+            border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1.7;
+        }
+        .enter-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .enter-pill.in { background: #eaf3ff; color: var(--accent); }
+        .enter-pill.out { background: #f3f4f6; color: #6b7280; }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+            border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1.7;
+        }
+        .status-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .status-pill.pending { background: #fff4e5; color: #b25e09; }
+        .status-pill.approved { background: #e8f7ee; color: #1a7f37; }
+        .status-pill.rejected { background: #fef2f2; color: #d13438; }
+        .row-ops { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .op-btn.ok { border-color: #b7e0c6; color: var(--success); }
+        .op-btn.ok:hover { border-color: var(--success); background: #f0faf4; }
+        .op-btn.view { border-color: #dfe2e8; color: var(--ink-muted); }
+        .op-btn.view:hover { border-color: #c5cad3; background: #f7f8fa; color: var(--ink); }
+        .op-btn.reject { border-color: #f2c4c6; color: var(--danger); }
+        .op-btn.reject:hover { border-color: var(--danger); background: #fef2f2; }
+        .reg-empty { padding: 46px 16px; text-align: center; font-size: 13px; color: var(--ink-subtle); line-height: 1.8; }
+        .reg-empty strong { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+        .btn-danger-plain {
+            height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid #f2c4c6;
+            background: #fff; color: var(--danger); font-size: 13.5px; font-weight: 500;
+            font-family: inherit; cursor: pointer; white-space: nowrap; transition: all 0.16s;
+        }
+        .btn-danger-plain:hover { border-color: var(--danger); background: #fef2f2; }
+
+        /* ===== 弹窗 ===== */
+        .modal-mask {
+            position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.5);
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-mask.show { display: flex; }
+        #settingsMask { z-index: 940; }
+        #detailMask { z-index: 950; }
+        #rejectMask { z-index: 960; }
+        #fieldMask { z-index: 970; }
+        .modal.modal-lg { width: 760px; }
+        .modal.modal-md { width: 600px; }
+        .modal.modal-sm { width: 440px; }
+        .set-sec + .set-sec { margin-top: 18px; padding-top: 18px; border-top: 1px solid #f0f1f4; padding-bottom: 6px; }
+        .set-sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .set-sec h4 { font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .modal-foot .mf-left { display: flex; gap: 10px; }
+        .modal-foot.has-left { justify-content: space-between; }
+        .modal-foot .mf-right { display: flex; gap: 10px; }
+
+        /* 报名详情 */
+        .detail-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+        .dg-item { min-width: 0; }
+        .dg-item.full { grid-column: 1 / -1; }
+        .dg-item em { display: block; font-style: normal; font-size: 12px; color: var(--ink-subtle); margin-bottom: 3px; }
+        .dg-item span { display: block; font-size: 13.5px; color: var(--ink); line-height: 1.7; word-break: break-word; white-space: pre-wrap; }
+        .dg-item span.muted { color: #b3b7bf; }
+        .reject-box {
+            margin-top: 14px; padding: 11px 13px; border-radius: 10px;
+            background: #fef2f2; border: 1px solid #fbd5d7;
+        }
+        .reject-box em { display: block; font-style: normal; font-size: 12px; color: #b33a3e; margin-bottom: 3px; }
+        .reject-box span { display: block; font-size: 13px; color: #8f2b2f; line-height: 1.7; word-break: break-word; }
+        .review-meta { margin-top: 14px; font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
+
+        /* 报名方式设置（弹窗内） */
+        .reg-types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .modal {
+            width: 520px; max-width: 100%; max-height: 90vh; background: #fff;
+            border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 17px 22px; border-bottom: 1px solid var(--border-light); flex-shrink: 0;
+        }
+        .modal-head h3 { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .modal-close {
+            width: 28px; height: 28px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-subtle); font-size: 16px; line-height: 1; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.16s;
+        }
+        .modal-close:hover { background: #ececf0; color: var(--ink); }
+        .modal-body { flex: 1; overflow-y: auto; padding: 18px 22px 6px; }
+        .modal-body::-webkit-scrollbar { width: 5px; }
+        .modal-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .modal-foot {
+            display: flex; justify-content: flex-end; gap: 10px;
+            padding: 13px 22px; border-top: 1px solid var(--border-light); flex-shrink: 0; background: #fff;
+        }
+        .modal-foot .btn-primary, .modal-foot .btn-plain { height: 38px; font-size: 13.5px; }
+        .modal-foot .btn-primary { min-width: 96px; padding: 0 18px; }
+
+        /* ===== 表单字段 ===== */
+        .field { margin-bottom: 16px; }
+        .field > label, .field-label-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-bottom: 7px;
+        }
+        .hint { font-size: 12px; font-weight: 400; color: var(--ink-subtle); }
+        .control { position: relative; }
+        .control input, .control select, .field textarea {
+            width: 100%; border: 1px solid var(--border); border-radius: 8px;
+            font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .control input { height: 44px; padding: 0 14px; font-size: 14px; }
+        .control input::placeholder, .field textarea::placeholder { color: #b3b7bf; }
+        .control input:hover, .control select:hover, .field textarea:hover { border-color: #c5cad3; }
+        .control input:focus, .control select:focus, .field textarea:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+        }
+        .select-wrap select {
+            height: 44px; padding: 0 36px 0 14px; font-size: 14px;
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+        }
+        .select-wrap select.placeholder { color: #b3b7bf; }
+        .select-wrap select option { color: var(--ink); }
+        .select-wrap::after {
+            content: ''; position: absolute; right: 17px; top: 50%; width: 7px; height: 7px;
+            border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
+            transform: translateY(-72%) rotate(45deg); pointer-events: none;
+        }
+        .field textarea { min-height: 86px; padding: 10px 12px; font-size: 13.5px; line-height: 1.7; resize: vertical; }
+        .options-block { display: none; }
+        .options-block.show { display: block; }
+        .check-line { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-muted); cursor: pointer; line-height: 1.7; }
+        .check-line .chk { margin-top: 3px; }
+        .check-line em { display: block; font-style: normal; font-size: 12px; color: var(--ink-subtle); }
+        .err { display: none; margin-top: 5px; font-size: 12px; color: var(--danger); line-height: 1.5; }
+        .field.invalid .err { display: block; }
+        .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--danger); }
+        .field.invalid input:focus, .field.invalid select:focus, .field.invalid textarea:focus {
+            box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12);
+        }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 1100;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 11px 18px 11px 14px;
+            background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (min-width: 1024px) {
+            body.has-sidenav .topbar { margin-left: 232px; }
+            .topbar { margin-right: 340px; }
+            body.fp-collapsed .topbar { margin-right: 40px; }
+        }
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .breadcrumb { padding: 14px 16px 0; }
+            .main { padding: 14px 16px 32px; }
+            .card { padding: 18px 16px; }
+            .reg-types { grid-template-columns: 1fr; }
+            .search-box { max-width: none; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .modal-mask { padding: 12px; }
+            .modal-head { padding: 15px 16px; }
+            .modal-body { padding: 16px 16px 4px; }
+            .modal-foot { padding: 12px 16px; }
+        }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20, 30, 60, 0.04);
+            display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright;
+            font-size: 13px; font-weight: 600; letter-spacing: 6px; color: var(--ink-subtle);
+            align-items: center; justify-content: center; font-family: inherit; transition: all 0.2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部栏 -->
+    <header class="topbar">
+        <div class="tb-left">
+            <div class="tb-brand">
+                <span class="tb-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+                <span class="tb-name">xxx会展云</span>
+            </div>
+            <nav class="tb-nav">
+                <a class="tb-nav-item active" href="会议管理.html">会议管理</a>
+            </nav>
+        </div>
+
+        <div class="user-menu" id="userMenu">
+            <button type="button" class="user-trigger" onclick="toggleUserMenu(event)">
+                <span class="user-avatar">艺</span>
+                <span class="user-name">艺海科技</span>
+                <svg class="user-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="user-dropdown">
+                <div class="ud-head">
+                    <strong>艺海科技</strong>
+                    <span>138****8888</span>
+                </div>
+                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
+                <a class="ud-item danger" href="登录.html">退出登录</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><a href="会议管理.html">会议管理</a><span class="sep">&gt;</span><span class="current">报名管理</span>
+    </div>
+
+    <div class="main">
+        <div class="detail-layout">
+            <div id="venueSidebar" class="venue-sidebar-slot"></div>
+
+            <div class="detail-content">
+                <div class="page-head">
+                    <div>
+                        <h2>报名管理</h2>
+                        <p>查看并审核参会报名信息，可点击右上角「报名设置」配置报名方式与报名表单字段</p>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="openSettingsModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        报名设置
+                    </button>
+                </div>
+
+                <div class="set-summary" id="setSummary">
+                    <span class="sm-chip"><em>报名主体</em><strong id="sumTypes">企业报名、个人报名</strong></span>
+                    <span class="sm-chip"><em>多人报名</em><strong id="sumMulti">支持，最多 10 人/次</strong></span>
+                    <span class="sm-chip"><em>报名表单</em><strong id="sumFields">启用 7 个字段</strong></span>
+                </div>
+
+                <div class="tabs" id="statusTabs">
+                    <button type="button" class="tab active" onclick="switchTab(this, '')">全部<span class="tab-num" id="numAll">0</span></button>
+                    <button type="button" class="tab" onclick="switchTab(this, 'pending')">待审核<span class="tab-num" id="numPending">0</span></button>
+                    <button type="button" class="tab" onclick="switchTab(this, 'approved')">已通过<span class="tab-num" id="numApproved">0</span></button>
+                    <button type="button" class="tab" onclick="switchTab(this, 'rejected')">已驳回<span class="tab-num" id="numRejected">0</span></button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                        <input type="text" id="searchInput" placeholder="搜索报名人、公司名称或手机号" oninput="applyFilter()">
+                    </div>
+                    <div class="filter-select">
+                        <select id="typeFilter" aria-label="按报名主体筛选" onchange="applyFilter()">
+                            <option value="">全部报名主体</option>
+                            <option value="company">企业报名</option>
+                            <option value="personal">个人报名</option>
+                        </select>
+                    </div>
+                    <div class="filter-select">
+                        <select id="enterFilter" aria-label="按入场状态筛选" onchange="applyFilter()">
+                            <option value="">全部入场状态</option>
+                            <option value="in">已入场</option>
+                            <option value="out">未入场</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="list-bar">
+                    <div><h3>报名列表</h3><span class="sh-count">当前展示 <strong id="regCount">0</strong> 条</span></div>
+                </div>
+
+                <section class="card list-card">
+                    <div class="table-wrap">
+                        <table class="reg-table">
+                            <thead>
+                                <tr>
+                                    <th>报名主体</th>
+                                    <th>报名人 / 单位</th>
+                                    <th>联系方式</th>
+                                    <th>报名人数</th>
+                                    <th>入场状态</th>
+                                    <th>提交时间</th>
+                                    <th>审核状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="regTbody"></tbody>
+                        </table>
+                        <div class="reg-empty" id="regEmpty" style="display:none;">
+                            <strong>暂无符合条件的报名记录</strong>
+                            可调整状态筛选或搜索关键词查看其他报名信息
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- 报名设置弹窗 -->
+    <div class="modal-mask" id="settingsMask" onclick="if (event.target === this) closeSettingsModal()">
+        <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+            <div class="modal-head">
+                <h3 id="settingsModalTitle">报名设置</h3>
+                <button type="button" class="modal-close" onclick="closeSettingsModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="set-sec">
+                    <h4>报名方式设置</h4>
+                    <p class="card-sub">报名人可以是企业也可以是个人，请先设置开放的报名主体及多人报名规则</p>
+
+                    <div class="sub-block">
+                        <div class="block-label">报名主体 <span class="req">*</span></div>
+                        <div class="reg-types">
+                            <label class="reg-type-card active" id="cardCompany">
+                                <input type="checkbox" class="chk" id="typeCompany" checked onchange="syncTypeCards()">
+                                <span class="rt-ico">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>
+                                </span>
+                                <span class="rt-info">
+                                    <strong>企业报名</strong>
+                                    <em>以企业名义报名，支持一次性为多位参会人员报名</em>
+                                </span>
+                            </label>
+                            <label class="reg-type-card active" id="cardPersonal">
+                                <input type="checkbox" class="chk" id="typePersonal" checked onchange="syncTypeCards()">
+                                <span class="rt-ico">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
+                                </span>
+                                <span class="rt-info">
+                                    <strong>个人报名</strong>
+                                    <em>个人自主报名，同样支持一次性为多位参会人员报名</em>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="inline-err" id="typeErr">请至少选择一种报名主体（企业报名 / 个人报名）</div>
+                    </div>
+
+                    <div class="sub-block">
+                        <div class="multi-head">
+                            <div>
+                                <div class="block-label">一次性报名多人</div>
+                                <div class="block-desc">企业报名与个人报名均适用；开启后，报名时可一次性添加多位参会人信息并统一提交报名</div>
+                            </div>
+                            <label class="switch" title="开启/关闭一次性报名多人">
+                                <input type="checkbox" id="multiToggle" checked onchange="toggleMulti()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="multi-row" id="multiRow">
+                            <span class="mr-label">单次最多可报名人数</span>
+                            <div class="num-wrap" id="numWrap">
+                                <input type="number" id="maxCount" min="2" max="100" step="1" value="10" oninput="clearCountErr()">
+                                <span>人</span>
+                            </div>
+                            <div class="inline-err" id="countErr" style="width:100%;margin-top:0;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="set-sec">
+                    <div class="set-sec-head">
+                        <div>
+                            <h4>报名信息字段</h4>
+                            <p class="card-sub">自定义报名时需要填写的信息，可设置是否启用及是否必填</p>
+                        </div>
+                        <button type="button" class="mini-add" onclick="openFieldModal(-1)">＋ 添加字段</button>
+                    </div>
+
+                    <div class="field-table">
+                        <div class="ft-head">
+                            <span class="ft-name">字段名称</span>
+                            <span class="ft-type">类型</span>
+                            <span class="ft-switch">启用</span>
+                            <span class="ft-switch">必填</span>
+                            <span class="ft-ops">操作</span>
+                        </div>
+                        <div id="fieldRows"></div>
+                    </div>
+                    <div class="field-foot">已启用 <strong id="enabledCount">0</strong> / <span id="totalCount">0</span> 个字段，启用的字段将展示在报名表单中；必填字段需报名人填写后才能提交。</div>
+                </div>
+            </div>
+            <div class="modal-foot has-left">
+                <div class="mf-left">
+                    <button type="button" class="btn-plain" onclick="resetSettings()">恢复默认</button>
+                </div>
+                <div class="mf-right">
+                    <button type="button" class="btn-plain" onclick="closeSettingsModal()">取消</button>
+                    <button type="button" class="btn-primary" onclick="saveSettings()">保存设置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 报名详情弹窗 -->
+    <div class="modal-mask" id="detailMask" onclick="if (event.target === this) closeDetailModal()">
+        <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+            <div class="modal-head">
+                <h3 id="detailModalTitle">报名详情</h3>
+                <button type="button" class="modal-close" onclick="closeDetailModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body" id="detailBody"></div>
+            <div class="modal-foot" id="detailFoot"></div>
+        </div>
+    </div>
+
+    <!-- 驳回原因弹窗 -->
+    <div class="modal-mask" id="rejectMask" onclick="if (event.target === this) closeRejectModal()">
+        <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+            <div class="modal-head">
+                <h3 id="rejectModalTitle">驳回报名</h3>
+                <button type="button" class="modal-close" onclick="closeRejectModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="field" id="rejectField" style="margin-bottom:12px;">
+                    <div class="field-label-row">
+                        <label for="rejectReason">驳回原因 <span class="req">*</span></label>
+                        <span class="hint" id="rejectCount">0 / 100</span>
+                    </div>
+                    <textarea id="rejectReason" maxlength="100" placeholder="请填写驳回原因，如：报名信息不完整、不符合参会要求等" oninput="updateRejectCount(); clearErr('rejectField')"></textarea>
+                    <div class="err"></div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-plain" onclick="closeRejectModal()">取消</button>
+                <button type="button" class="btn-danger-plain" onclick="confirmReject()">确认驳回</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加 / 编辑字段弹窗 -->
+    <div class="modal-mask" id="fieldMask" onclick="if (event.target === this) closeFieldModal()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fieldModalTitle">
+            <div class="modal-head">
+                <h3 id="fieldModalTitle">添加报名字段</h3>
+                <button type="button" class="modal-close" onclick="closeFieldModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="fieldForm" novalidate onsubmit="submitField(event)">
+                    <div class="field" id="fieldName">
+                        <div class="field-label-row">
+                            <label for="fieldNameInput">字段名称 <span class="req">*</span></label>
+                            <span class="hint" id="fieldNameCount">0 / 20</span>
+                        </div>
+                        <div class="control">
+                            <input type="text" id="fieldNameInput" maxlength="20" autocomplete="off" placeholder="如：姓名、年龄、所属公司、职位、行业" oninput="updateFieldNameCount(); clearErr('fieldName')">
+                        </div>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field" id="fieldType">
+                        <label for="fieldTypeSelect">字段类型 <span class="req">*</span></label>
+                        <div class="control select-wrap">
+                            <select id="fieldTypeSelect" class="placeholder" onchange="this.classList.toggle('placeholder', !this.value); syncFieldTypeUI(); clearErr('fieldType')">
+                                <option value="" selected>请选择字段类型</option>
+                                <option value="单行文本">单行文本</option>
+                                <option value="多行文本">多行文本</option>
+                                <option value="数字">数字</option>
+                                <option value="下拉选择">下拉选择</option>
+                            </select>
+                        </div>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field options-block" id="optionsBlock">
+                        <div class="field-label-row">
+                            <label for="fieldOptions">下拉选项 <span class="req">*</span></label>
+                            <span class="hint">每行填写一个选项</span>
+                        </div>
+                        <div class="control">
+                            <textarea id="fieldOptions" placeholder="例如：&#10;互联网/科技&#10;金融&#10;教育"></textarea>
+                        </div>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label class="check-line">
+                            <input type="checkbox" class="chk" id="fieldRequired" style="margin-top:3px;">
+                            <span>设为必填字段
+                                <em>报名人必须填写该字段后才能提交报名</em>
+                            </span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-plain" onclick="closeFieldModal()">取消</button>
+                <button type="button" class="btn-primary" onclick="submitField()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="t-ico">✓</span><span id="toastText"></span>
+    </div>
+
+    <!-- 右侧功能说明面板 -->
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、页面入口与顶部栏</h4>
+                <ul>
+                    <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 人员管理 › 报名管理」或外层「会议功能目录 › 报名管理」进入本页。</li>
+                    <li><strong>顶部栏</strong>：左侧展示 xxx会展云 logo 与顶部导航「会议管理」（点击返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
+                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 报名管理」；「会议概览」「议程管理」「嘉宾管理」「工作人员管理」均可点击跳转。</li>
+                    <li><strong>页面布局</strong>：页面默认展示当前报名记录列表；右上角提供「报名设置」按钮，点击后以弹窗形式展示并编辑报名方式设置与报名信息字段。</li>
+                </ul>
+                <h4>二、报名列表与筛选</h4>
+                <ul>
+                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括报名主体（企业 / 个人）、报名人 / 单位、联系方式（手机号脱敏展示）、报名人数、入场状态（已入场 / 未入场）、提交时间、审核状态及操作。</li>
+                    <li><strong>状态页签</strong>：顶部页签按「全部 / 待审核 / 已通过 / 已驳回」筛选，页签数字实时统计各状态数量；审核操作后数量与状态同步更新。</li>
+                    <li><strong>搜索与筛选</strong>：支持按报名人姓名、公司名称、手机号搜索，并按报名主体（企业报名 / 个人报名）、入场状态（已入场 / 未入场）筛选，可与状态页签组合生效；无匹配时展示空状态提示。</li>
+                    <li><strong>设置摘要</strong>：标题下方展示当前生效的报名设置摘要（报名主体、多人报名规则、启用字段数），保存报名设置后同步更新。</li>
+                </ul>
+                <h4>三、报名审核</h4>
+                <ul>
+                    <li><strong>查看详情</strong>：点击「详情」查看报名人填写的完整表单信息（姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍等）及审核记录。</li>
+                    <li><strong>通过</strong>：待审核的报名可在列表操作列或详情弹窗中点击「通过」，状态变为「已通过」并记录审核时间。</li>
+                    <li><strong>驳回</strong>：点击「驳回」弹出驳回原因弹窗，驳回原因必填（最多 100 字），确认后状态变为「已驳回」，驳回原因展示在详情中。</li>
+                    <li><strong>入场状态</strong>：列表与详情展示报名人的入场情况（已入场 / 未入场），通过审核的报名可现场核验入场。</li>
+                    <li><strong>原型说明</strong>：审核结果仅保存在当前页面内，刷新后恢复初始示例数据。</li>
+                </ul>
+                <h4>四、报名设置弹窗</h4>
+                <ul>
+                    <li><strong>入口</strong>：点击页面标题右侧「报名设置」按钮打开设置弹窗，点击取消、关闭按钮、遮罩或按 Esc 关闭且不保存本次修改。</li>
+                    <li><strong>报名方式设置</strong>：报名主体支持「企业报名」「个人报名」，至少选择一种，且两种报名主体均支持一次性报名多人；「一次性报名多人」开关开启后可设置「单次最多可报名人数」（2-100 整数）。</li>
+                    <li><strong>报名信息字段</strong>：默认包含姓名（必填）、年龄、所属公司、职位、行业（下拉选择）、公司介绍、个人介绍；可切换启用 / 必填、编辑、删除，或点击「＋ 添加字段」新增字段（名称 2-20 字且不重名，类型支持单行文本、多行文本、数字、下拉选择，选下拉时可填写选项）。</li>
+                    <li><strong>保存与恢复默认</strong>：保存设置时校验报名主体、人数上限与至少一个启用字段，保存成功后关闭弹窗并提示「报名设置已保存」；「恢复默认」二次确认后恢复默认报名方式与默认字段列表。</li>
+                </ul>
+            </div>
+        </div>
+        <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+    </aside>
+
+    <script>
+        /* ── 右侧功能说明面板：收起 / 展开 ── */
+        function toggleFuncPanel() {
+            document.body.classList.toggle('fp-collapsed');
+        }
+
+        /* ── 基础工具 ── */
+        var toastTimer = null;
+        function $(id) { return document.getElementById(id); }
+        function val(id) { return $(id).value.trim(); }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function showToast(msg) {
+            $('toastText').textContent = msg;
+            $('toast').classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+        }
+        function setErr(fieldId, msg) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.add('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = msg;
+        }
+        function clearErr(fieldId) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.remove('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = '';
+        }
+        function clearFormErrors(formId) {
+            var form = $(formId);
+            if (!form) return;
+            form.querySelectorAll('.invalid').forEach(function (f) { f.classList.remove('invalid'); });
+            form.querySelectorAll('.err').forEach(function (e) { e.textContent = ''; });
+        }
+
+        /* ── 顶部用户下拉菜单 ── */
+        function toggleUserMenu(e) {
+            if (e) e.stopPropagation();
+            $('userMenu').classList.toggle('open');
+        }
+        function closeUserMenu() { $('userMenu').classList.remove('open'); }
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('#userMenu')) closeUserMenu();
+        });
+
+        /* ── 默认数据 ── */
+        function defaultFields() {
+            return [
+                { id: 'f1', name: '姓名', type: '单行文本', enabled: true, required: true, options: [] },
+                { id: 'f2', name: '年龄', type: '数字', enabled: true, required: false, options: [] },
+                { id: 'f3', name: '所属公司', type: '单行文本', enabled: true, required: false, options: [] },
+                { id: 'f4', name: '职位', type: '单行文本', enabled: true, required: false, options: [] },
+                { id: 'f5', name: '行业', type: '下拉选择', enabled: true, required: false, options: ['互联网/科技', '金融', '医疗健康', '教育', '制造业', '文化传媒', '会展服务', '其他'] },
+                { id: 'f6', name: '公司介绍', type: '多行文本', enabled: true, required: false, options: [] },
+                { id: 'f7', name: '个人介绍', type: '多行文本', enabled: true, required: false, options: [] }
+            ];
+        }
+        function cloneFields(list) {
+            return list.map(function (f) {
+                return { id: f.id, name: f.name, type: f.type, enabled: f.enabled, required: f.required, options: (f.options || []).slice() };
+            });
+        }
+        var FIELDS = defaultFields();          // 已保存的报名信息字段
+        var DRAFT_FIELDS = [];                 // 报名设置弹窗中正在编辑的字段草稿
+        var SETTINGS = { company: true, personal: true, multi: true, maxCount: 10 }; // 已保存的报名方式
+
+        /* ── 报名记录示例数据 ── */
+        var REGS = [
+            {
+                id: 'r1', type: 'company', name: '陈志远', company: '星河智能科技有限公司',
+                position: '市场总监', industry: '互联网/科技', phone: '13812342210', email: 'chenzy@xinghe-tech.cn',
+                count: 3, checkedIn: false, time: '2026-12-16 09:42', status: 'pending', reviewTime: '', rejectReason: '',
+                values: [
+                    { k: '姓名', v: '陈志远' }, { k: '年龄', v: '36' }, { k: '所属公司', v: '星河智能科技有限公司' },
+                    { k: '职位', v: '市场总监' }, { k: '行业', v: '互联网/科技' },
+                    { k: '公司介绍', v: '星河智能科技专注企业级 AI 与数据智能解决方案，服务超过 300 家制造与零售企业。', full: true },
+                    { k: '个人介绍', v: '10 年 B2B 市场与品牌管理经验，负责公司年度行业峰会与生态合作。', full: true }
+                ]
+            },
+            {
+                id: 'r2', type: 'personal', name: '林雅琪', company: '安和医疗科技有限公司',
+                position: '产品经理', industry: '医疗健康', phone: '13956787765', email: 'linyq@anhe-med.cn',
+                count: 2, checkedIn: false, time: '2026-12-16 09:15', status: 'pending', reviewTime: '', rejectReason: '',
+                values: [
+                    { k: '姓名', v: '林雅琪' }, { k: '年龄', v: '29' }, { k: '所属公司', v: '安和医疗科技有限公司' },
+                    { k: '职位', v: '产品经理' }, { k: '行业', v: '医疗健康' },
+                    { k: '公司介绍', v: '专注院内外慢病管理与数字化健康服务。', full: true },
+                    { k: '个人介绍', v: '负责互联网医院产品规划与落地，关注数字医疗与健康管理方向。', full: true }
+                ]
+            },
+            {
+                id: 'r3', type: 'company', name: '王建国', company: '恒泰金融服务有限公司',
+                position: '运营经理', industry: '金融', phone: '13688223301', email: 'wangjg@hengtai-fin.cn',
+                count: 2, checkedIn: true, time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
+                values: [
+                    { k: '姓名', v: '王建国' }, { k: '年龄', v: '41' }, { k: '所属公司', v: '恒泰金融服务有限公司' },
+                    { k: '职位', v: '运营经理' }, { k: '行业', v: '金融' },
+                    { k: '公司介绍', v: '区域性综合金融服务机构，业务涵盖财富管理与中小企业融资服务。', full: true },
+                    { k: '个人介绍', v: '负责客户运营与大型活动组织工作。', full: true }
+                ]
+            },
+            {
+                id: 'r4', type: 'personal', name: '赵子涵', company: '自由职业',
+                position: '独立设计师', industry: '文化传媒', phone: '13799001128', email: 'zhaozh@design.me',
+                count: 1, checkedIn: false, time: '2026-12-16 08:50', status: 'pending', reviewTime: '', rejectReason: '',
+                values: [
+                    { k: '姓名', v: '赵子涵' }, { k: '年龄', v: '27' }, { k: '所属公司', v: '自由职业' },
+                    { k: '职位', v: '独立设计师' }, { k: '行业', v: '文化传媒' },
+                    { k: '公司介绍', v: '', full: true },
+                    { k: '个人介绍', v: '品牌视觉与空间展陈设计师，希望了解会展行业的新趋势与新工具。', full: true }
+                ]
+            },
+            {
+                id: 'r5', type: 'company', name: '刘思雨', company: '博远教育集团',
+                position: '培训主管', industry: '教育', phone: '13566120084', email: 'liusy@boyuan-edu.cn',
+                count: 5, checkedIn: false, time: '2026-12-15 14:30', status: 'pending', reviewTime: '', rejectReason: '',
+                values: [
+                    { k: '姓名', v: '刘思雨' }, { k: '年龄', v: '33' }, { k: '所属公司', v: '博远教育集团' },
+                    { k: '职位', v: '培训主管' }, { k: '行业', v: '教育' },
+                    { k: '公司介绍', v: '覆盖 K12 素质教育与职业教育培训的综合性教育集团。', full: true },
+                    { k: '个人介绍', v: '负责集团年度师资培训与行业交流活动。', full: true }
+                ]
+            },
+            {
+                id: 'r6', type: 'personal', name: '周文博', company: '',
+                position: '', industry: '制造业', phone: '13012345678', email: '',
+                count: 1, checkedIn: false, time: '2026-12-14 19:26', status: 'rejected', reviewTime: '2026-12-15 10:02', rejectReason: '报名信息不完整，请补充所属公司与职位后重新提交。',
+                values: [
+                    { k: '姓名', v: '周文博' }, { k: '年龄', v: '31' }, { k: '所属公司', v: '' },
+                    { k: '职位', v: '' }, { k: '行业', v: '制造业' },
+                    { k: '公司介绍', v: '', full: true },
+                    { k: '个人介绍', v: '', full: true }
+                ]
+            },
+            {
+                id: 'r7', type: 'company', name: '孙丽娜', company: '云帆会展服务有限公司',
+                position: '项目经理', industry: '会展服务', phone: '13177889900', email: 'sunln@yunfan-expo.cn',
+                count: 4, checkedIn: true, time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
+                values: [
+                    { k: '姓名', v: '孙丽娜' }, { k: '年龄', v: '38' }, { k: '所属公司', v: '云帆会展服务有限公司' },
+                    { k: '职位', v: '项目经理' }, { k: '行业', v: '会展服务' },
+                    { k: '公司介绍', v: '提供大型会议策划、执行与主场运营一站式服务。', full: true },
+                    { k: '个人介绍', v: '8 年会展项目管理经验，主导过多场千人级行业峰会。', full: true }
+                ]
+            },
+            {
+                id: 'r8', type: 'personal', name: '吴晓彤', company: '浙东师范大学',
+                position: '会展专业学生', industry: '教育', phone: '15822114477', email: 'wuxiaotong@zdnu.edu.cn',
+                count: 1, checkedIn: false, time: '2026-12-13 15:40', status: 'pending', reviewTime: '', rejectReason: '',
+                values: [
+                    { k: '姓名', v: '吴晓彤' }, { k: '年龄', v: '21' }, { k: '所属公司', v: '浙东师范大学' },
+                    { k: '职位', v: '会展专业学生' }, { k: '行业', v: '教育' },
+                    { k: '公司介绍', v: '', full: true },
+                    { k: '个人介绍', v: '会展经济与管理专业大三学生，希望到现场学习交流。', full: true }
+                ]
+            }
+        ];
+        var activeStatus = '';
+        var detailId = null;
+        var rejectingId = null;
+
+        /* ── 报名主体与多人报名 ── */
+        function syncTypeCards() {
+            $('cardCompany').classList.toggle('active', $('typeCompany').checked);
+            $('cardPersonal').classList.toggle('active', $('typePersonal').checked);
+            if ($('typeCompany').checked || $('typePersonal').checked) {
+                $('typeErr').classList.remove('show');
+            }
+        }
+        function toggleMulti() {
+            $('multiRow').classList.toggle('hide', !$('multiToggle').checked);
+            if ($('multiToggle').checked) clearCountErr();
+        }
+        function clearCountErr() {
+            $('numWrap').classList.remove('invalid');
+            $('countErr').classList.remove('show');
+        }
+
+        /* ── 字段列表渲染 ── */
+        function renderFields() {
+            var box = $('fieldRows');
+            var enabledCount = 0;
+            DRAFT_FIELDS.forEach(function (f) { if (f.enabled) enabledCount++; });
+            $('enabledCount').textContent = enabledCount;
+            $('totalCount').textContent = DRAFT_FIELDS.length;
+
+            if (!DRAFT_FIELDS.length) {
+                box.innerHTML = '<div class="ft-empty">暂未添加报名信息字段，点击右上角「＋ 添加字段」添加</div>';
+                return;
+            }
+            box.innerHTML = DRAFT_FIELDS.map(function (f, i) {
+                return '<div class="ft-row' + (f.enabled ? '' : ' off') + '">'
+                    + '<span class="ft-name-text" title="' + esc(f.name) + '">' + esc(f.name) + '</span>'
+                    + '<span class="ft-type"><span class="type-pill">' + esc(f.type) + '</span></span>'
+                    + '<span class="ft-switch"><label class="switch sm" title="启用/停用该字段">'
+                        + '<input type="checkbox" ' + (f.enabled ? 'checked' : '') + ' onchange="toggleFieldEnabled(' + i + ', this.checked)">'
+                        + '<span class="slider"></span></label></span>'
+                    + '<span class="ft-switch"><label class="switch sm" title="设为必填/选填">'
+                        + '<input type="checkbox" ' + (f.required ? 'checked' : '') + ' onchange="toggleFieldRequired(' + i + ', this.checked)">'
+                        + '<span class="slider"></span></label></span>'
+                    + '<span class="ft-ops">'
+                        + '<button type="button" class="op-btn edit" onclick="openFieldModal(' + i + ')">编辑</button>'
+                        + '<button type="button" class="op-btn del" onclick="removeField(' + i + ')">删除</button>'
+                    + '</span>'
+                + '</div>';
+            }).join('');
+        }
+        function toggleFieldEnabled(index, checked) {
+            var f = DRAFT_FIELDS[index];
+            if (!f) return;
+            f.enabled = checked;
+            if (!checked) f.required = false;
+            renderFields();
+        }
+        function toggleFieldRequired(index, checked) {
+            var f = DRAFT_FIELDS[index];
+            if (!f) return;
+            f.required = checked;
+            if (checked) f.enabled = true;
+            renderFields();
+        }
+        function removeField(index) {
+            var f = DRAFT_FIELDS[index];
+            if (!f) return;
+            if (!confirm('确定删除报名字段「' + f.name + '」吗？')) return;
+            DRAFT_FIELDS.splice(index, 1);
+            renderFields();
+            showToast('字段已删除（点击「保存设置」后生效）');
+        }
+
+        /* ── 添加 / 编辑字段弹窗 ── */
+        var editingFieldIndex = -1;
+        function openFieldModal(index) {
+            closeUserMenu();
+            editingFieldIndex = index;
+            clearFormErrors('fieldForm');
+            if (index >= 0) {
+                var f = DRAFT_FIELDS[index];
+                $('fieldModalTitle').textContent = '编辑报名字段';
+                $('fieldNameInput').value = f.name;
+                $('fieldTypeSelect').value = f.type || '';
+                $('fieldOptions').value = (f.options || []).join('\n');
+                $('fieldRequired').checked = !!f.required;
+            } else {
+                $('fieldModalTitle').textContent = '添加报名字段';
+                $('fieldForm').reset();
+                $('fieldTypeSelect').value = '';
+                $('fieldRequired').checked = false;
+            }
+            $('fieldTypeSelect').classList.toggle('placeholder', !$('fieldTypeSelect').value);
+            updateFieldNameCount();
+            syncFieldTypeUI();
+            $('fieldMask').classList.add('show');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('fieldNameInput').focus(); }, 60);
+        }
+        function closeFieldModal() {
+            $('fieldMask').classList.remove('show');
+            lockBody();
+        }
+        function updateFieldNameCount() {
+            $('fieldNameCount').textContent = $('fieldNameInput').value.length + ' / 20';
+        }
+        function syncFieldTypeUI() {
+            $('optionsBlock').classList.toggle('show', $('fieldTypeSelect').value === '下拉选择');
+        }
+        function submitField(e) {
+            if (e) e.preventDefault();
+            clearFormErrors('fieldForm');
+            var name = val('fieldNameInput');
+            var type = $('fieldTypeSelect').value;
+            var optionsText = $('fieldOptions').value;
+            var required = $('fieldRequired').checked;
+            var ok = true;
+
+            if (!name) {
+                setErr('fieldName', '请输入字段名称');
+                ok = false;
+            } else if (name.length < 2 || name.length > 20) {
+                setErr('fieldName', '字段名称长度需为 2-20 个字符');
+                ok = false;
+            } else {
+                var duplicate = DRAFT_FIELDS.some(function (f, i) {
+                    return i !== editingFieldIndex && f.name === name;
+                });
+                if (duplicate) {
+                    setErr('fieldName', '已存在同名字段，请更换字段名称');
+                    ok = false;
+                }
+            }
+            if (!type) {
+                setErr('fieldType', '请选择字段类型');
+                ok = false;
+            }
+            var options = [];
+            if (type === '下拉选择') {
+                options = optionsText.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+                if (!options.length) {
+                    setErr('optionsBlock', '请填写下拉选项（每行一个）');
+                    ok = false;
+                }
+            }
+            if (!ok) return;
+
+            var isEdit = editingFieldIndex >= 0;
+            var obj = {
+                id: isEdit ? DRAFT_FIELDS[editingFieldIndex].id : 'f' + Date.now(),
+                name: name,
+                type: type,
+                enabled: isEdit ? DRAFT_FIELDS[editingFieldIndex].enabled : true,
+                required: required,
+                options: options
+            };
+            if (isEdit) {
+                DRAFT_FIELDS[editingFieldIndex] = obj;
+            } else {
+                DRAFT_FIELDS.push(obj);
+            }
+            closeFieldModal();
+            renderFields();
+            showToast(isEdit ? '字段已更新（点击「保存设置」后生效）' : '字段已添加（点击「保存设置」后生效）');
+        }
+
+        /* ── 报名列表与审核 ── */
+        function maskPhone(p) {
+            return p && p.length === 11 ? p.slice(0, 3) + '****' + p.slice(7) : (p || '');
+        }
+        function statusText(s) {
+            return { pending: '待审核', approved: '已通过', rejected: '已驳回' }[s] || s;
+        }
+        function nowText() {
+            var d = new Date();
+            function p(n) { return n < 10 ? '0' + n : '' + n; }
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+        }
+        function findReg(id) {
+            for (var i = 0; i < REGS.length; i++) if (REGS[i].id === id) return REGS[i];
+            return null;
+        }
+        function lockBody() {
+            var anyOpen = ['settingsMask', 'detailMask', 'rejectMask', 'fieldMask'].some(function (id) {
+                return $(id).classList.contains('show');
+            });
+            document.body.style.overflow = anyOpen ? 'hidden' : '';
+        }
+        function renderCounts() {
+            var c = { all: REGS.length, pending: 0, approved: 0, rejected: 0 };
+            REGS.forEach(function (r) { if (c[r.status] != null) c[r.status]++; });
+            $('numAll').textContent = c.all;
+            $('numPending').textContent = c.pending;
+            $('numApproved').textContent = c.approved;
+            $('numRejected').textContent = c.rejected;
+        }
+        function switchTab(el, status) {
+            activeStatus = status;
+            document.querySelectorAll('#statusTabs .tab').forEach(function (t) { t.classList.remove('active'); });
+            el.classList.add('active');
+            renderList();
+        }
+        function applyFilter() { renderList(); }
+        function renderList() {
+            renderCounts();
+            var kw = val('searchInput').toLowerCase();
+            var type = $('typeFilter').value;
+            var enter = $('enterFilter').value;
+            var list = REGS.filter(function (r) {
+                if (activeStatus && r.status !== activeStatus) return false;
+                if (type && r.type !== type) return false;
+                if (enter === 'in' && !r.checkedIn) return false;
+                if (enter === 'out' && r.checkedIn) return false;
+                if (kw) {
+                    var hay = (r.name + ' ' + r.company + ' ' + r.phone).toLowerCase();
+                    if (hay.indexOf(kw) === -1) return false;
+                }
+                return true;
+            });
+            $('regCount').textContent = list.length;
+            var body = $('regTbody');
+            $('regEmpty').style.display = list.length ? 'none' : 'block';
+            if (!list.length) { body.innerHTML = ''; return; }
+            body.innerHTML = list.map(function (r) {
+                var main = r.type === 'company' ? r.company : r.name;
+                var sub;
+                if (r.type === 'company') {
+                    sub = '联系人：' + r.name + (r.position ? ' · ' + r.position : '');
+                } else {
+                    sub = [r.position, r.company].filter(Boolean).join(' · ') || '个人报名';
+                }
+                var ops = '';
+                if (r.status === 'pending') {
+                    ops += '<button type="button" class="op-btn ok" onclick="approveReg(\'' + r.id + '\')">通过</button>'
+                        + '<button type="button" class="op-btn reject" onclick="openRejectModal(\'' + r.id + '\')">驳回</button>';
+                }
+                ops += '<button type="button" class="op-btn view" onclick="openDetail(\'' + r.id + '\')">详情</button>';
+                return '<tr>'
+                    + '<td><span class="biz-pill ' + r.type + '">' + (r.type === 'company' ? '企业报名' : '个人报名') + '</span></td>'
+                    + '<td><div class="rt-main">' + esc(main) + '</div><div class="rt-sub">' + esc(sub) + '</div></td>'
+                    + '<td><div class="rt-phone">' + esc(maskPhone(r.phone)) + '</div></td>'
+                    + '<td>' + r.count + ' 人</td>'
+                    + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已入场' : '未入场') + '</span></td>'
+                    + '<td><span class="rt-time">' + esc(r.time) + '</span></td>'
+                    + '<td><span class="status-pill ' + r.status + '">' + statusText(r.status) + '</span></td>'
+                    + '<td><div class="row-ops">' + ops + '</div></td>'
+                    + '</tr>';
+            }).join('');
+        }
+        function openDetail(id) {
+            detailId = id;
+            renderDetail();
+            $('detailMask').classList.add('show');
+            lockBody();
+        }
+        function closeDetailModal() {
+            $('detailMask').classList.remove('show');
+            detailId = null;
+            lockBody();
+        }
+        function renderDetail() {
+            var r = findReg(detailId);
+            if (!r) return;
+            var items = r.values.map(function (v) { return { k: v.k, v: v.v, full: !!v.full }; });
+            items.push({ k: '手机号', v: r.phone });
+            items.push({ k: '邮箱', v: r.email });
+            items.push({ k: '报名人数', v: r.count + ' 人' });
+            items.push({ k: '入场状态', v: r.checkedIn ? '已入场' : '未入场' });
+            items.push({ k: '提交时间', v: r.time });
+
+            var html = '<div class="detail-top">'
+                + '<span class="biz-pill ' + r.type + '">' + (r.type === 'company' ? '企业报名' : '个人报名') + '</span>'
+                + '<span class="status-pill ' + r.status + '">' + statusText(r.status) + '</span>'
+                + '</div><div class="detail-grid">'
+                + items.map(function (it) {
+                    return '<div class="dg-item' + (it.full ? ' full' : '') + '">'
+                        + '<em>' + esc(it.k) + '</em>'
+                        + '<span' + (it.v ? '' : ' class="muted"') + '>' + esc(it.v || '未填写') + '</span>'
+                        + '</div>';
+                }).join('')
+                + '</div>';
+            if (r.status === 'rejected' && r.rejectReason) {
+                html += '<div class="reject-box"><em>驳回原因</em><span>' + esc(r.rejectReason) + '</span></div>';
+            }
+            if (r.reviewTime) {
+                html += '<div class="review-meta">' + (r.status === 'approved' ? '审核通过时间：' : '驳回时间：') + esc(r.reviewTime) + '</div>';
+            }
+            $('detailBody').innerHTML = html;
+
+            var foot = $('detailFoot');
+            if (r.status === 'pending') {
+                foot.classList.add('has-left');
+                foot.innerHTML = '<button type="button" class="btn-plain" onclick="closeDetailModal()">关闭</button>'
+                    + '<div class="mf-right">'
+                    + '<button type="button" class="btn-danger-plain" onclick="openRejectModal(\'' + r.id + '\')">驳回</button>'
+                    + '<button type="button" class="btn-primary" onclick="approveReg(\'' + r.id + '\')">通过</button>'
+                    + '</div>';
+            } else {
+                foot.classList.remove('has-left');
+                foot.innerHTML = '<button type="button" class="btn-plain" onclick="closeDetailModal()">关闭</button>';
+            }
+        }
+        function approveReg(id) {
+            var r = findReg(id);
+            if (!r || r.status !== 'pending') return;
+            r.status = 'approved';
+            r.reviewTime = nowText();
+            r.rejectReason = '';
+            renderList();
+            if (detailId === id) renderDetail();
+            showToast('已通过「' + r.name + '」的报名审核');
+        }
+        function openRejectModal(id) {
+            var r = findReg(id);
+            if (!r) return;
+            rejectingId = id;
+            $('rejectReason').value = '';
+            updateRejectCount();
+            clearErr('rejectField');
+            $('rejectModalTitle').textContent = '驳回报名 · ' + r.name;
+            $('rejectMask').classList.add('show');
+            lockBody();
+            setTimeout(function () { $('rejectReason').focus(); }, 60);
+        }
+        function closeRejectModal() {
+            $('rejectMask').classList.remove('show');
+            rejectingId = null;
+            lockBody();
+        }
+        function updateRejectCount() {
+            $('rejectCount').textContent = $('rejectReason').value.length + ' / 100';
+        }
+        function confirmReject() {
+            var r = findReg(rejectingId);
+            if (!r) return;
+            var reason = val('rejectReason');
+            if (!reason) {
+                setErr('rejectField', '请填写驳回原因');
+                return;
+            }
+            if (reason.length > 100) {
+                setErr('rejectField', '驳回原因最多 100 个字');
+                return;
+            }
+            clearErr('rejectField');
+            r.status = 'rejected';
+            r.rejectReason = reason;
+            r.reviewTime = nowText();
+            var id = r.id;
+            closeRejectModal();
+            renderList();
+            if (detailId === id) renderDetail();
+            showToast('已驳回「' + r.name + '」的报名');
+        }
+
+        /* ── 报名设置弹窗 ── */
+        function renderSummary() {
+            var types = [];
+            if (SETTINGS.company) types.push('企业报名');
+            if (SETTINGS.personal) types.push('个人报名');
+            $('sumTypes').textContent = types.length ? types.join('、') : '未开放';
+            $('sumMulti').textContent = SETTINGS.multi ? ('支持，最多 ' + SETTINGS.maxCount + ' 人/次') : '仅支持单人报名';
+            var n = FIELDS.filter(function (f) { return f.enabled; }).length;
+            $('sumFields').textContent = '启用 ' + n + ' 个字段';
+        }
+        function syncSettingsUI() {
+            $('typeCompany').checked = !!SETTINGS.company;
+            $('typePersonal').checked = !!SETTINGS.personal;
+            $('multiToggle').checked = !!SETTINGS.multi;
+            $('maxCount').value = SETTINGS.maxCount;
+            $('typeErr').classList.remove('show');
+            clearCountErr();
+            syncTypeCards();
+            toggleMulti();
+        }
+        function openSettingsModal() {
+            closeUserMenu();
+            DRAFT_FIELDS = cloneFields(FIELDS);
+            syncSettingsUI();
+            renderFields();
+            $('settingsMask').classList.add('show');
+            lockBody();
+        }
+        function closeSettingsModal() {
+            $('settingsMask').classList.remove('show');
+            DRAFT_FIELDS = [];
+            lockBody();
+        }
+        function saveSettings() {
+            var company = $('typeCompany').checked;
+            var personal = $('typePersonal').checked;
+            if (!company && !personal) {
+                $('typeErr').classList.add('show');
+                return;
+            }
+            $('typeErr').classList.remove('show');
+
+            var multi = $('multiToggle').checked;
+            var maxCount = 1;
+            if (multi) {
+                var n = Number($('maxCount').value);
+                if (!Number.isInteger(n) || n < 2 || n > 100) {
+                    $('numWrap').classList.add('invalid');
+                    $('countErr').textContent = '请输入 2-100 之间的整数';
+                    $('countErr').classList.add('show');
+                    return;
+                }
+                clearCountErr();
+                maxCount = n;
+            }
+            var enabledFields = DRAFT_FIELDS.filter(function (f) { return f.enabled; });
+            if (!enabledFields.length) {
+                showToast('请至少启用一个报名信息字段');
+                return;
+            }
+            SETTINGS = { company: company, personal: personal, multi: multi, maxCount: maxCount };
+            FIELDS = cloneFields(DRAFT_FIELDS);
+            closeSettingsModal();
+            renderSummary();
+            showToast('报名设置已保存');
+        }
+        function resetSettings() {
+            if (!confirm('确定恢复默认报名设置吗？已修改的报名方式与字段将恢复为默认值。')) return;
+            DRAFT_FIELDS = defaultFields();
+            $('typeCompany').checked = true;
+            $('typePersonal').checked = true;
+            $('multiToggle').checked = true;
+            $('maxCount').value = 10;
+            clearCountErr();
+            $('typeErr').classList.remove('show');
+            syncTypeCards();
+            toggleMulti();
+            renderFields();
+            showToast('已恢复默认配置，点击「保存设置」后生效');
+        }
+
+        /* ── 全局 Esc 关闭 ── */
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if ($('fieldMask').classList.contains('show')) {
+                closeFieldModal();
+            } else if ($('rejectMask').classList.contains('show')) {
+                closeRejectModal();
+            } else if ($('detailMask').classList.contains('show')) {
+                closeDetailModal();
+            } else if ($('settingsMask').classList.contains('show')) {
+                closeSettingsModal();
+            } else {
+                closeUserMenu();
+            }
+        });
+
+        /* ── 初始化 ── */
+        renderSummary();
+        renderFields();
+        renderList();
+    </script>
+    <script src="../asset/venue-sidebar.js"></script>
+    <script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

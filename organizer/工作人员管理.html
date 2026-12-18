@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作人员管理 - xxx会展云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/venue-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --danger: #e5484d;
+            --success: #1a9f5b;
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #dcdfe6;
+            --border-light: #eef0f4;
+            --radius-card: 18px;
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+
+        /* ===== 顶部栏 ===== */
+        .topbar {
+            position: sticky; top: 0; z-index: 60; height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; background: #fff; border-bottom: 1px solid #e8eaee;
+        }
+        .tb-left { display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0; }
+        .tb-brand { display: flex; align-items: center; gap: 9px; }
+        .tb-logo {
+            width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #0075e6, #0052a3);
+            box-shadow: 0 3px 8px rgba(0, 102, 204, 0.26);
+        }
+        .tb-logo svg { width: 17px; height: 17px; color: #fff; }
+        .tb-name { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; color: var(--ink); }
+        .tb-nav { display: flex; align-items: center; height: 100%; gap: 6px; }
+        .tb-nav-item {
+            position: relative; display: inline-flex; align-items: center; height: 100%;
+            padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--ink-muted);
+            white-space: nowrap; transition: color 0.16s;
+        }
+        .tb-nav-item:hover { color: var(--accent); }
+        .tb-nav-item.active { color: var(--accent); font-weight: 600; }
+        .tb-nav-item.active::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+            height: 2px; border-radius: 2px 2px 0 0; background: var(--accent);
+        }
+
+        .user-menu { position: relative; }
+        .user-trigger {
+            display: flex; align-items: center; gap: 8px; height: 40px;
+            padding: 4px 10px 4px 4px; border: none; border-radius: 999px;
+            background: transparent; cursor: pointer; font-family: inherit; transition: background 0.16s;
+        }
+        .user-trigger:hover { background: #f5f6f8; }
+        .user-avatar {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff;
+            font-size: 13px; font-weight: 600;
+        }
+        .user-name { font-size: 13.5px; font-weight: 500; color: var(--ink); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-caret { width: 14px; height: 14px; color: var(--ink-subtle); transition: transform 0.18s; }
+        .user-menu.open .user-caret { transform: rotate(180deg); }
+        .user-dropdown {
+            position: absolute; right: 0; top: calc(100% + 8px); width: 200px;
+            padding: 6px; background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 10px 32px rgba(20, 30, 60, 0.14);
+            display: none; animation: ddIn 0.16s ease;
+        }
+        .user-menu.open .user-dropdown { display: block; }
+        @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .ud-head { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 10px; border-bottom: 1px solid #f2f3f5; margin-bottom: 4px; }
+        .ud-head strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .ud-head span { font-size: 12px; color: var(--ink-subtle); }
+        .ud-item { display: block; padding: 9px 10px; border-radius: 7px; font-size: 13px; color: var(--ink-muted); transition: all 0.14s; }
+        .ud-item:hover { background: #f5f6f8; color: var(--ink); }
+        .ud-item.danger { color: var(--danger); }
+        .ud-item.danger:hover { background: #fef2f2; color: var(--danger); }
+
+        /* ===== 面包屑与内容区 ===== */
+        .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb a { color: var(--ink-subtle); }
+        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+        .main { padding: 16px 24px 40px; }
+        .detail-layout { display: flex; align-items: flex-start; gap: 16px; }
+        .detail-content { flex: 1; min-width: 0; }
+
+        /* ===== 页面标题 ===== */
+        .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+        .page-head h2 { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .page-head p { margin-top: 5px; font-size: 13px; color: var(--ink-subtle); line-height: 1.6; }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            height: 38px; padding: 0 18px; border: none; border-radius: 8px;
+            background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap; text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2); transition: all 0.18s;
+        }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* ===== 搜索与筛选 ===== */
+        .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .search-box { position: relative; flex: 1; min-width: 180px; max-width: 300px; }
+        .search-box svg {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 15px; height: 15px; color: #9aa0a6; pointer-events: none;
+        }
+        .search-box input {
+            width: 100%; height: 38px; padding: 0 12px 0 34px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 13px; font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: all 0.16s;
+        }
+        .search-box input::placeholder { color: #b3b7bf; }
+        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .filter-select { position: relative; }
+        .filter-select select {
+            height: 38px; min-width: 140px; padding: 0 32px 0 12px;
+            border: 1px solid var(--border); border-radius: 8px;
+            background: #fff; font-size: 13px; font-family: inherit; color: var(--ink);
+            appearance: none; -webkit-appearance: none; cursor: pointer; outline: none; transition: all 0.16s;
+        }
+        .filter-select select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .filter-select::after {
+            content: ''; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px;
+            border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
+            transform: translateY(-70%) rotate(45deg); pointer-events: none;
+        }
+        .list-bar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+        .list-bar h3 { font-size: 15px; font-weight: 600; color: var(--ink); display: inline; }
+        .sh-count { margin-left: 8px; font-size: 12.5px; color: var(--ink-subtle); }
+        .sh-count strong { color: var(--ink-muted); font-weight: 600; }
+
+        /* ===== 工作人员卡片 ===== */
+        .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+        .staff-card {
+            display: flex; flex-direction: column; padding: 16px;
+            background: #fff; border-radius: 16px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .staff-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.14), 0 12px 26px rgba(20, 30, 60, 0.09);
+        }
+        .sc-head { display: flex; align-items: center; gap: 11px; }
+        .sc-avatar {
+            width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 16px; font-weight: 600;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc);
+        }
+        .sc-avatar.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
+        .sc-avatar.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
+        .sc-avatar.av3 { background: linear-gradient(150deg, #fbbf24, #d97706); }
+        .sc-avatar.av4 { background: linear-gradient(150deg, #f472b6, #db2777); }
+        .sc-info { min-width: 0; flex: 1; }
+        .sc-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .sc-name { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .role-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; line-height: 1.6; white-space: nowrap; }
+        .role-tag.check { background: rgba(0, 102, 204, 0.08); color: #0066cc; }
+        .role-tag.guide { background: #ccfbf1; color: #0f766e; }
+        .role-tag.recept { background: #f3e8ff; color: #7c3aed; }
+        .role-tag.tech { background: #fef3c7; color: #b45309; }
+        .role-tag.sec { background: #fee2e2; color: #b91c1c; }
+        .role-tag.flex { background: #dcfce7; color: #15803d; }
+        .sc-group { margin-top: 3px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sc-contact { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #f0f1f4; }
+        .sc-contact span {
+            display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.5;
+            min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .sc-contact svg { width: 13px; height: 13px; flex-shrink: 0; color: #9aa0a6; }
+        .sc-contact .none { color: #b0b4bb; }
+        .sc-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f1f4; }
+        .op-btn {
+            height: 28px; padding: 0 11px; border-radius: 7px; border: 1px solid transparent;
+            background: #fff; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer;
+            white-space: nowrap; transition: all 0.16s;
+        }
+        .op-btn.edit { border-color: #c9d6e8; color: var(--accent); }
+        .op-btn.edit:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .op-btn.del { border-color: #f2c4c6; color: var(--danger); }
+        .op-btn.del:hover { border-color: var(--danger); background: #fef2f2; }
+        .empty-state {
+            grid-column: 1 / -1;
+            background: #fff; border-radius: 16px; padding: 42px 20px; text-align: center;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
+            color: var(--ink-subtle); font-size: 13px; line-height: 1.8;
+        }
+
+        /* ===== 弹窗 ===== */
+        .modal-mask {
+            position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.5);
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-mask.show { display: flex; }
+        .modal {
+            width: 560px; max-width: 100%; max-height: 90vh; background: #fff;
+            border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 17px 22px; border-bottom: 1px solid var(--border-light); flex-shrink: 0;
+        }
+        .modal-head h3 { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .modal-close {
+            width: 28px; height: 28px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-subtle); font-size: 16px; line-height: 1; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.16s;
+        }
+        .modal-close:hover { background: #ececf0; color: var(--ink); }
+        .modal-body { flex: 1; overflow-y: auto; padding: 18px 22px 6px; }
+        .modal-body::-webkit-scrollbar { width: 5px; }
+        .modal-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .modal-foot {
+            display: flex; justify-content: flex-end; gap: 10px;
+            padding: 13px 22px; border-top: 1px solid var(--border-light); flex-shrink: 0; background: #fff;
+        }
+        .btn-plain {
+            height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; color: var(--ink-muted); font-size: 13.5px; font-weight: 500;
+            font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .btn-plain:hover { border-color: #c5cad3; background: #fafbfc; color: var(--ink); }
+        .modal-foot .btn-primary { height: 38px; min-width: 96px; font-size: 13.5px; }
+
+        /* ===== 表单字段 ===== */
+        .field { margin-bottom: 16px; }
+        .field > label, .field-label-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-bottom: 7px;
+        }
+        .req { color: var(--danger); margin-left: 2px; }
+        .hint { font-size: 12px; font-weight: 400; color: var(--ink-subtle); }
+        .control { position: relative; }
+        .control .ico {
+            position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+            width: 16px; height: 16px; color: #9aa0a6; pointer-events: none;
+        }
+        .control input, .control select, .field textarea {
+            width: 100%; border: 1px solid var(--border); border-radius: 8px;
+            font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .control input { height: 44px; padding: 0 14px 0 40px; font-size: 14px; }
+        .control input::placeholder, .field textarea::placeholder { color: #b3b7bf; }
+        .control input:hover, .control select:hover, .field textarea:hover { border-color: #c5cad3; }
+        .control input:focus, .control select:focus, .field textarea:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+        }
+        .select-wrap select {
+            height: 44px; padding: 0 36px 0 14px; font-size: 14px;
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+        }
+        .select-wrap select.placeholder { color: #b3b7bf; }
+        .select-wrap select option { color: var(--ink); }
+        .select-wrap::after {
+            content: ''; position: absolute; right: 17px; top: 50%; width: 7px; height: 7px;
+            border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
+            transform: translateY(-72%) rotate(45deg); pointer-events: none;
+        }
+        .field textarea { min-height: 84px; padding: 10px 12px; font-size: 13.5px; line-height: 1.7; resize: vertical; }
+        .err { display: none; margin-top: 5px; font-size: 12px; color: var(--danger); line-height: 1.5; }
+        .field.invalid .err { display: block; }
+        .field.invalid input, .field.invalid select { border-color: var(--danger); }
+        .field.invalid input:focus, .field.invalid select:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12); }
+        .field.invalid .ico { color: var(--danger); }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 1100;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 11px 18px 11px 14px;
+            background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (min-width: 1024px) {
+            body.has-sidenav .topbar { margin-left: 232px; }
+            .topbar { margin-right: 340px; }
+            body.fp-collapsed .topbar { margin-right: 40px; }
+        }
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .breadcrumb { padding: 14px 16px 0; }
+            .main { padding: 14px 16px 32px; }
+            .modal-mask { padding: 12px; }
+            .modal-head { padding: 15px 16px; }
+            .modal-body { padding: 16px 16px 4px; }
+            .modal-foot { padding: 12px 16px; }
+            .search-box { max-width: none; }
+        }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20, 30, 60, 0.04);
+            display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright;
+            font-size: 13px; font-weight: 600; letter-spacing: 6px; color: var(--ink-subtle);
+            align-items: center; justify-content: center; font-family: inherit; transition: all 0.2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部栏 -->
+    <header class="topbar">
+        <div class="tb-left">
+            <div class="tb-brand">
+                <span class="tb-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+                <span class="tb-name">xxx会展云</span>
+            </div>
+            <nav class="tb-nav">
+                <a class="tb-nav-item active" href="会议管理.html">会议管理</a>
+            </nav>
+        </div>
+
+        <div class="user-menu" id="userMenu">
+            <button type="button" class="user-trigger" onclick="toggleUserMenu(event)">
+                <span class="user-avatar">艺</span>
+                <span class="user-name">艺海科技</span>
+                <svg class="user-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="user-dropdown">
+                <div class="ud-head">
+                    <strong>艺海科技</strong>
+                    <span>138****8888</span>
+                </div>
+                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
+                <a class="ud-item danger" href="登录.html">退出登录</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><a href="会议管理.html">会议管理</a><span class="sep">&gt;</span><span class="current">工作人员管理</span>
+    </div>
+
+    <div class="main">
+        <div class="detail-layout">
+            <div id="venueSidebar" class="venue-sidebar-slot"></div>
+
+            <div class="detail-content">
+                <div class="page-head">
+                    <div>
+                        <h2>工作人员管理</h2>
+                        <p>管理会议工作人员信息与岗位分工，保障现场执行有序进行</p>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="openStaffModal(-1)">＋ 添加工作人员</button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                        <input type="text" id="searchInput" placeholder="搜索姓名、岗位、分组或手机号" oninput="applyFilter()">
+                    </div>
+                    <div class="filter-select">
+                        <select id="roleFilter" aria-label="按岗位筛选" onchange="applyFilter()">
+                            <option value="">全部岗位</option>
+                            <option value="签到核验">签到核验</option>
+                            <option value="现场引导">现场引导</option>
+                            <option value="会务接待">会务接待</option>
+                            <option value="设备保障">设备保障</option>
+                            <option value="安保人员">安保人员</option>
+                            <option value="机动支持">机动支持</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="list-bar">
+                    <div><h3>工作人员列表</h3><span class="sh-count">共 <strong id="staffCount">0</strong> 位</span></div>
+                </div>
+                <div class="staff-grid" id="staffGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加 / 编辑工作人员弹窗 -->
+    <div class="modal-mask" id="staffMask" onclick="if (event.target === this) closeStaffModal()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+            <div class="modal-head">
+                <h3 id="staffModalTitle">添加工作人员</h3>
+                <button type="button" class="modal-close" onclick="closeStaffModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="staffForm" novalidate onsubmit="submitStaff(event)">
+                    <div class="field" id="fieldStaffName">
+                        <label for="staffName">姓名 <span class="req">*</span></label>
+                        <div class="control">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
+                            <input type="text" id="staffName" maxlength="20" autocomplete="off" placeholder="请输入工作人员姓名" oninput="clearErr('fieldStaffName')">
+                        </div>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field" id="fieldStaffRole">
+                        <label for="staffRole">岗位 <span class="req">*</span></label>
+                        <div class="control select-wrap">
+                            <select id="staffRole" class="placeholder" onchange="this.classList.toggle('placeholder', !this.value); clearErr('fieldStaffRole')">
+                                <option value="" selected>请选择岗位</option>
+                                <option value="签到核验">签到核验</option>
+                                <option value="现场引导">现场引导</option>
+                                <option value="会务接待">会务接待</option>
+                                <option value="设备保障">设备保障</option>
+                                <option value="安保人员">安保人员</option>
+                                <option value="机动支持">机动支持</option>
+                            </select>
+                        </div>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label for="staffGroup">所属分组/部门</label>
+                        <div class="control">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <input type="text" id="staffGroup" maxlength="20" autocomplete="off" placeholder="例如：签到处 / 会务组">
+                        </div>
+                    </div>
+                    <div class="field" id="fieldStaffPhone">
+                        <label for="staffPhone">手机号</label>
+                        <div class="control">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+                            <input type="tel" id="staffPhone" maxlength="11" autocomplete="off" placeholder="请输入 11 位手机号" oninput="clearErr('fieldStaffPhone')">
+                        </div>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <div class="field-label-row">
+                            <label for="staffRemark">备注</label>
+                            <span class="hint" id="remarkCount">0 / 100</span>
+                        </div>
+                        <textarea id="staffRemark" maxlength="100" placeholder="填写工作职责或排班说明（选填）" oninput="updateRemarkCount()"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-plain" onclick="closeStaffModal()">取消</button>
+                <button type="button" class="btn-primary" onclick="submitStaff()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="t-ico">✓</span><span id="toastText"></span>
+    </div>
+
+    <!-- 右侧功能说明面板 -->
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、页面入口与顶部栏</h4>
+                <ul>
+                    <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 人员管理 › 工作人员管理」或外层「会议功能目录 › 工作人员管理」进入本页。</li>
+                    <li><strong>顶部栏</strong>：左侧展示 xxx会展云 logo 与顶部导航「会议管理」（点击返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
+                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 工作人员管理」；点击「会议概览」「议程管理」「嘉宾管理」「报名管理」可跳转对应页面，其余待制作子页面点击以轻提示占位。</li>
+                </ul>
+                <h4>二、工作人员列表</h4>
+                <ul>
+                    <li><strong>卡片展示</strong>：展示已添加的工作人员，包含姓名首字头像、姓名、岗位标签、所属分组/部门、手机号与备注摘要；顶部显示当前数量。</li>
+                    <li><strong>岗位标识</strong>：签到核验、现场引导、会务接待、设备保障、安保人员、机动支持，不同岗位使用不同颜色标签区分。</li>
+                    <li><strong>搜索与筛选</strong>：支持按姓名、岗位、分组、手机号关键词搜索，并按岗位筛选，结果实时更新；无结果或暂无数据时显示空状态。</li>
+                    <li><strong>编辑与删除</strong>：编辑回填弹窗修改；删除二次确认后移除（原型演示，仅当前页面数据）。</li>
+                </ul>
+                <h4>三、添加 / 编辑工作人员弹窗</h4>
+                <ul>
+                    <li><strong>姓名</strong>：必填，2-20 个字符。</li>
+                    <li><strong>岗位</strong>：必选，支持签到核验、现场引导、会务接待、设备保障、安保人员、机动支持。</li>
+                    <li><strong>所属分组/部门</strong>：选填，用于区分工作组，如签到处、会务组。</li>
+                    <li><strong>手机号</strong>：选填，填写时校验 11 位手机号格式，列表中脱敏展示。</li>
+                    <li><strong>备注</strong>：选填，最多 100 字，实时显示字数统计。</li>
+                </ul>
+                <h4>四、保存与说明</h4>
+                <ul>
+                    <li><strong>保存工作人员</strong>：校验通过后新增或更新并提示成功；取消 / 关闭弹窗不保存本次修改；校验失败字段下方红字提示并标红。</li>
+                    <li><strong>原型说明</strong>：数据仅保存在当前页面内，刷新后恢复示例数据。</li>
+                </ul>
+            </div>
+        </div>
+        <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+    </aside>
+
+    <script>
+        /* ── 右侧功能说明面板：收起 / 展开 ── */
+        function toggleFuncPanel() {
+            document.body.classList.toggle('fp-collapsed');
+        }
+
+        /* ── 基础工具 ── */
+        var toastTimer = null;
+        function $(id) { return document.getElementById(id); }
+        function val(id) { return $(id).value.trim(); }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function showToast(msg) {
+            $('toastText').textContent = msg;
+            $('toast').classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+        }
+        function setErr(fieldId, msg) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.add('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = msg;
+        }
+        function clearErr(fieldId) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.remove('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = '';
+        }
+        function clearFormErrors(formId) {
+            var form = $(formId);
+            if (!form) return;
+            form.querySelectorAll('.invalid').forEach(function (f) { f.classList.remove('invalid'); });
+            form.querySelectorAll('.err').forEach(function (e) { e.textContent = ''; });
+        }
+
+        /* ── 顶部用户下拉菜单 ── */
+        function toggleUserMenu(e) {
+            if (e) e.stopPropagation();
+            $('userMenu').classList.toggle('open');
+        }
+        function closeUserMenu() { $('userMenu').classList.remove('open'); }
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('#userMenu')) closeUserMenu();
+        });
+
+        function maskPhone(p) {
+            if (!p) return '';
+            return p.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+        }
+        function roleClass(role) {
+            if (role === '签到核验') return 'check';
+            if (role === '现场引导') return 'guide';
+            if (role === '会务接待') return 'recept';
+            if (role === '设备保障') return 'tech';
+            if (role === '安保人员') return 'sec';
+            return 'flex';
+        }
+
+        /* ── 工作人员示例数据 ── */
+        var STAFF = [
+            { id: 's1', name: '王芳', role: '签到核验', group: '签到处', phone: '13600001111', remark: '负责主会议入口签到与证件核验' },
+            { id: 's2', name: '李强', role: '现场引导', group: '引导组', phone: '13800002222', remark: '负责会议动线引导与座位指引' },
+            { id: 's3', name: '周敏', role: '会务接待', group: '会务组', phone: '13900003333', remark: '负责嘉宾接待与物料发放' },
+            { id: 's4', name: '吴磊', role: '设备保障', group: '技术组', phone: '13700004444', remark: '负责音响、灯光及大屏设备保障' },
+            { id: 's5', name: '徐静', role: '签到核验', group: '签到处', phone: '13500005555', remark: '负责分会议签到与入场核验' },
+            { id: 's6', name: '孙涛', role: '安保人员', group: '安保组', phone: '13300006666', remark: '负责现场秩序维护与应急处置' }
+        ];
+
+        /* ── 列表渲染与筛选 ── */
+        function renderStaffList() {
+            var keyword = val('searchInput').toLowerCase();
+            var role = $('roleFilter').value;
+            var items = STAFF.map(function (s, i) { return { s: s, i: i }; }).filter(function (item) {
+                var s = item.s;
+                if (role && s.role !== role) return false;
+                if (!keyword) return true;
+                var text = [s.name, s.role, s.group, s.phone].join(' ').toLowerCase();
+                return text.indexOf(keyword) > -1;
+            });
+            $('staffCount').textContent = items.length;
+
+            var grid = $('staffGrid');
+            if (!items.length) {
+                grid.innerHTML = '<div class="empty-state">'
+                    + (STAFF.length ? '未找到符合条件的工作人员，请调整搜索或筛选条件' : '暂无工作人员，点击右上角「＋ 添加工作人员」添加第一位工作人员')
+                    + '</div>';
+                return;
+            }
+            grid.innerHTML = items.map(function (item) {
+                var s = item.s;
+                var i = item.i;
+                var phoneHtml = s.phone
+                    ? '<span title="' + esc(s.phone) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>' + esc(maskPhone(s.phone)) + '</span>'
+                    : '<span class="none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>未填写手机号</span>';
+                var remarkHtml = s.remark
+                    ? '<span title="' + esc(s.remark) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h10"/></svg>' + esc(s.remark) + '</span>'
+                    : '';
+
+                return '<div class="staff-card">'
+                    + '<div class="sc-head">'
+                        + '<div class="sc-avatar av' + (i % 5) + '">' + esc(s.name.charAt(0)) + '</div>'
+                        + '<div class="sc-info">'
+                            + '<div class="sc-name-row">'
+                                + '<span class="sc-name">' + esc(s.name) + '</span>'
+                                + '<span class="role-tag ' + roleClass(s.role) + '">' + esc(s.role) + '</span>'
+                            + '</div>'
+                            + '<div class="sc-group" title="' + esc(s.group || '未填写分组/部门') + '">' + esc(s.group || '未填写分组/部门') + '</div>'
+                        + '</div>'
+                    + '</div>'
+                    + '<div class="sc-contact">' + phoneHtml + remarkHtml + '</div>'
+                    + '<div class="sc-foot">'
+                        + '<button type="button" class="op-btn edit" onclick="openStaffModal(' + i + ')">编辑</button>'
+                        + '<button type="button" class="op-btn del" onclick="removeStaff(' + i + ')">删除</button>'
+                    + '</div>'
+                + '</div>';
+            }).join('');
+        }
+        function applyFilter() { renderStaffList(); }
+
+        function removeStaff(index) {
+            var s = STAFF[index];
+            if (!s) return;
+            if (!confirm('确定删除工作人员「' + s.name + '」吗？')) return;
+            STAFF.splice(index, 1);
+            renderStaffList();
+            showToast('工作人员已删除');
+        }
+
+        /* ── 添加 / 编辑工作人员弹窗 ── */
+        var editingIndex = -1;
+        function openStaffModal(index) {
+            closeUserMenu();
+            editingIndex = index;
+            clearFormErrors('staffForm');
+            if (index >= 0) {
+                var s = STAFF[index];
+                $('staffModalTitle').textContent = '编辑工作人员';
+                $('staffName').value = s.name;
+                $('staffRole').value = s.role || '';
+                $('staffGroup').value = s.group || '';
+                $('staffPhone').value = s.phone || '';
+                $('staffRemark').value = s.remark || '';
+            } else {
+                $('staffModalTitle').textContent = '添加工作人员';
+                $('staffForm').reset();
+                $('staffRole').value = '';
+            }
+            $('staffRole').classList.toggle('placeholder', !$('staffRole').value);
+            updateRemarkCount();
+            $('staffMask').classList.add('show');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('staffName').focus(); }, 60);
+        }
+        function closeStaffModal() {
+            $('staffMask').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        function updateRemarkCount() {
+            $('remarkCount').textContent = $('staffRemark').value.length + ' / 100';
+        }
+
+        function submitStaff(e) {
+            if (e) e.preventDefault();
+            clearFormErrors('staffForm');
+            var name = val('staffName');
+            var role = $('staffRole').value;
+            var phone = val('staffPhone');
+            var ok = true;
+
+            if (!name) {
+                setErr('fieldStaffName', '请输入工作人员姓名');
+                ok = false;
+            } else if (name.length < 2 || name.length > 20) {
+                setErr('fieldStaffName', '姓名长度需为 2-20 个字符');
+                ok = false;
+            }
+            if (!role) {
+                setErr('fieldStaffRole', '请选择岗位');
+                ok = false;
+            }
+            if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+                setErr('fieldStaffPhone', '请输入正确的 11 位手机号');
+                ok = false;
+            }
+            if (!ok) return;
+
+            var isEdit = editingIndex >= 0;
+            var obj = {
+                id: isEdit ? STAFF[editingIndex].id : 's' + Date.now(),
+                name: name,
+                role: role,
+                group: val('staffGroup'),
+                phone: phone,
+                remark: val('staffRemark')
+            };
+            if (isEdit) {
+                STAFF[editingIndex] = obj;
+            } else {
+                STAFF.push(obj);
+            }
+            closeStaffModal();
+            renderStaffList();
+            showToast(isEdit ? '工作人员信息已更新' : '工作人员已添加');
+        }
+
+        /* ── 全局 Esc 关闭 ── */
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if ($('staffMask').classList.contains('show')) {
+                closeStaffModal();
+            } else {
+                closeUserMenu();
+            }
+        });
+
+        /* ── 初始化 ── */
+        renderStaffList();
+    </script>
+    <script src="../asset/venue-sidebar.js"></script>
+    <script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

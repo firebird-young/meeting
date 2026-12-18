@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80">
+  <defs>
+    <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="14" width="52" height="52" rx="15" fill="url(#lg2)"/>
+  <path d="M36 23L40.5 33.5L51 38L40.5 42.5L36 53L31.5 42.5L21 38L31.5 33.5Z" fill="#ffffff"/>
+  <circle cx="49" cy="27" r="2.4" fill="#ffffff" opacity=".85"/>
+  <text x="74" y="43" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="20" font-weight="700" fill="#1d1d1f">星辰传媒</text>
+  <text x="74" y="60" font-family="Arial, sans-serif" font-size="9.5" letter-spacing="1.6" fill="#8a919c">STAR MEDIA</text>
+</svg>

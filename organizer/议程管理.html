@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>议程管理 - xxx会展云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/venue-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --danger: #e5484d;
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #dcdfe6;
+            --border-light: #eef0f4;
+            --radius-card: 18px;
+            --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(20, 30, 60, 0.05);
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+
+        /* ===== 顶部栏 ===== */
+        .topbar {
+            position: sticky; top: 0; z-index: 60; height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; background: #fff; border-bottom: 1px solid #e8eaee;
+        }
+        .tb-left { display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0; }
+        .tb-brand { display: flex; align-items: center; gap: 9px; }
+        .tb-logo {
+            width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #0075e6, #0052a3);
+            box-shadow: 0 3px 8px rgba(0, 102, 204, 0.26);
+        }
+        .tb-logo svg { width: 17px; height: 17px; color: #fff; }
+        .tb-name { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; color: var(--ink); }
+        .tb-nav { display: flex; align-items: center; height: 100%; gap: 6px; }
+        .tb-nav-item {
+            position: relative; display: inline-flex; align-items: center; height: 100%;
+            padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--ink-muted);
+            white-space: nowrap; transition: color 0.16s;
+        }
+        .tb-nav-item:hover { color: var(--accent); }
+        .tb-nav-item.active { color: var(--accent); font-weight: 600; }
+        .tb-nav-item.active::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+            height: 2px; border-radius: 2px 2px 0 0; background: var(--accent);
+        }
+
+        .user-menu { position: relative; }
+        .user-trigger {
+            display: flex; align-items: center; gap: 8px; height: 40px;
+            padding: 4px 10px 4px 4px; border: none; border-radius: 999px;
+            background: transparent; cursor: pointer; font-family: inherit; transition: background 0.16s;
+        }
+        .user-trigger:hover { background: #f5f6f8; }
+        .user-avatar {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff;
+            font-size: 13px; font-weight: 600;
+        }
+        .user-name { font-size: 13.5px; font-weight: 500; color: var(--ink); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-caret { width: 14px; height: 14px; color: var(--ink-subtle); transition: transform 0.18s; }
+        .user-menu.open .user-caret { transform: rotate(180deg); }
+        .user-dropdown {
+            position: absolute; right: 0; top: calc(100% + 8px); width: 200px;
+            padding: 6px; background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 10px 32px rgba(20, 30, 60, 0.14);
+            display: none; animation: ddIn 0.16s ease;
+        }
+        .user-menu.open .user-dropdown { display: block; }
+        @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .ud-head { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 10px; border-bottom: 1px solid #f2f3f5; margin-bottom: 4px; }
+        .ud-head strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .ud-head span { font-size: 12px; color: var(--ink-subtle); }
+        .ud-item {
+            display: block; padding: 9px 10px; border-radius: 7px;
+            font-size: 13px; color: var(--ink-muted); transition: all 0.14s;
+        }
+        .ud-item:hover { background: #f5f6f8; color: var(--ink); }
+        .ud-item.danger { color: var(--danger); }
+        .ud-item.danger:hover { background: #fef2f2; color: var(--danger); }
+
+        /* ===== 面包屑与内容区 ===== */
+        .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb a { color: var(--ink-subtle); }
+        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+        .main { padding: 16px 24px 40px; }
+
+        /* ===== 详情布局：用户侧会议菜单 + 内容 ===== */
+        .detail-layout { display: flex; align-items: flex-start; gap: 16px; }
+        .detail-content { flex: 1; min-width: 0; }
+
+        /* ===== 页面标题与列表头 ===== */
+        .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+        .page-head h2 { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .page-head p { margin-top: 5px; font-size: 13px; color: var(--ink-subtle); line-height: 1.6; }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            height: 38px; padding: 0 18px; border: none; border-radius: 8px;
+            background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap; text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2); transition: all 0.18s;
+        }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .btn-primary:active { transform: scale(0.98); }
+        .list-bar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+        .list-bar h3 { font-size: 15px; font-weight: 600; color: var(--ink); display: inline; }
+        .sh-count { margin-left: 8px; font-size: 12.5px; color: var(--ink-subtle); }
+        .sh-count strong { color: var(--ink-muted); font-weight: 600; }
+
+        /* ===== 议程列表 ===== */
+        .agenda-list { display: flex; flex-direction: column; gap: 12px; }
+        .agenda-card {
+            display: flex; gap: 16px; padding: 14px;
+            background: #fff; border-radius: 16px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .agenda-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.14), 0 12px 26px rgba(20, 30, 60, 0.09);
+        }
+        .ac-cover {
+            position: relative; flex: 0 0 152px; border-radius: 10px; overflow: hidden;
+            background: #e8eef5; min-height: 108px;
+        }
+        .ac-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ac-cover-empty {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 5px;
+            color: #98a2b3; font-size: 11.5px;
+            background: linear-gradient(150deg, #eef3fb, #e3ecf7);
+        }
+        .ac-cover-empty svg { width: 22px; height: 22px; }
+        .ac-sub-count {
+            position: absolute; left: 8px; bottom: 8px;
+            padding: 3px 8px; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.68); color: #fff;
+            font-size: 11px; line-height: 1.5;
+        }
+        .ac-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .ac-name { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+        .ac-meta { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px 14px; }
+        .ac-meta span { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.55; }
+        .ac-meta svg { width: 13px; height: 13px; flex-shrink: 0; color: #9aa0a6; }
+        .ac-foot { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+        .ac-row { display: flex; align-items: flex-start; }
+        .ac-label { flex: 0 0 44px; font-size: 12px; color: var(--ink-subtle); line-height: 1.7; }
+        .ac-guests { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+        .g-chip {
+            padding: 1px 8px; border-radius: 999px;
+            background: var(--accent-soft); color: var(--accent);
+            font-size: 12px; font-weight: 500; line-height: 1.65; white-space: nowrap;
+        }
+        .ac-none { font-style: normal; color: #b0b4bb; font-size: 12px; line-height: 1.7; }
+        .ac-sub-line {
+            flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-muted);
+            line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .ac-ops { display: flex; flex-direction: column; justify-content: center; gap: 6px; flex-shrink: 0; }
+        .op-btn {
+            height: 28px; padding: 0 11px; border-radius: 7px; border: 1px solid transparent;
+            background: #fff; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer;
+            white-space: nowrap; transition: all 0.16s;
+        }
+        .op-btn.edit { border-color: #c9d6e8; color: var(--accent); }
+        .op-btn.edit:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .op-btn.del { border-color: #f2c4c6; color: var(--danger); }
+        .op-btn.del:hover { border-color: var(--danger); background: #fef2f2; }
+        .empty-state {
+            background: #fff; border-radius: 16px; padding: 46px 20px; text-align: center;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
+            color: var(--ink-subtle); font-size: 13px; line-height: 1.8;
+        }
+
+        /* ===== 弹窗基础 ===== */
+        .modal-mask {
+            position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.5);
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-mask.show { display: flex; }
+        .sub-mask { z-index: 980; background: rgba(15, 23, 42, 0.42); }
+        .modal {
+            width: 880px; max-width: 100%; max-height: 90vh; background: #fff;
+            border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .sub-modal { width: 500px; }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 17px 22px; border-bottom: 1px solid var(--border-light); flex-shrink: 0;
+        }
+        .modal-head h3 { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .modal-close {
+            width: 28px; height: 28px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-subtle); font-size: 16px; line-height: 1; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.16s;
+        }
+        .modal-close:hover { background: #ececf0; color: var(--ink); }
+        .modal-body { flex: 1; overflow-y: auto; padding: 18px 22px 6px; }
+        .modal-body::-webkit-scrollbar { width: 5px; }
+        .modal-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .modal-foot {
+            display: flex; justify-content: flex-end; gap: 10px;
+            padding: 13px 22px; border-top: 1px solid var(--border-light); flex-shrink: 0; background: #fff;
+        }
+        .btn-plain {
+            height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; color: var(--ink-muted); font-size: 13.5px; font-weight: 500;
+            font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .btn-plain:hover { border-color: #c5cad3; background: #fafbfc; color: var(--ink); }
+        .modal-foot .btn-primary { height: 38px; min-width: 96px; font-size: 13.5px; }
+
+        /* ===== 表单字段 ===== */
+        .field { margin-bottom: 16px; }
+        .field > label, .field-label-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-bottom: 7px;
+        }
+        .req { color: var(--danger); margin-left: 2px; }
+        .hint { font-size: 12px; font-weight: 400; color: var(--ink-subtle); }
+        .field-hint { margin-top: 6px; font-size: 12px; color: var(--ink-subtle); line-height: 1.5; }
+        .control { position: relative; }
+        .control .ico {
+            position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+            width: 16px; height: 16px; color: #9aa0a6; pointer-events: none;
+        }
+        .control input {
+            width: 100%; height: 44px; padding: 0 14px 0 40px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 14px; font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .control input::placeholder { color: #b3b7bf; }
+        .control input:hover { border-color: #c5cad3; }
+        .control input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .control input[type="datetime-local"] { padding-right: 10px; color: var(--ink); }
+        .control input[type="datetime-local"]:invalid { color: #b3b7bf; }
+        .time-row { display: flex; align-items: center; gap: 10px; }
+        .time-row .control { flex: 1; min-width: 0; }
+        .time-sep { font-size: 13px; color: var(--ink-subtle); flex-shrink: 0; }
+        .err { display: none; margin-top: 5px; font-size: 12px; color: var(--danger); line-height: 1.5; }
+        .field.invalid .err { display: block; }
+        .field.invalid input { border-color: var(--danger); }
+        .field.invalid input:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12); }
+        .field.invalid .ico { color: var(--danger); }
+
+        /* ===== 复选框 ===== */
+        .chk {
+            appearance: none; -webkit-appearance: none; width: 16px; height: 16px; flex-shrink: 0;
+            border: 1px solid #c9ccd4; border-radius: 4px; background: #fff; cursor: pointer;
+            position: relative; transition: all 0.15s; margin: 0;
+        }
+        .chk:hover { border-color: var(--accent); }
+        .chk:checked { background: var(--accent); border-color: var(--accent); }
+        .chk:checked::after {
+            content: ''; position: absolute; left: 4px; top: 1px; width: 5px; height: 8px;
+            border: solid #fff; border-width: 0 1.8px 1.8px 0; transform: rotate(40deg);
+        }
+
+        /* ===== 封面图上传 ===== */
+        .upload-box {
+            position: relative; width: 100%; max-width: 400px; aspect-ratio: 16 / 9;
+            border: 1.5px dashed #c8d2e0; border-radius: 12px; background: #fbfcfe;
+            overflow: hidden; transition: border-color 0.18s, background 0.18s;
+        }
+        .upload-box:hover { border-color: var(--accent); background: #f4f9ff; }
+        .upload-empty {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 6px; padding: 14px 22px;
+            text-align: center; cursor: pointer;
+        }
+        .up-icon {
+            width: 42px; height: 42px; border-radius: 50%; margin-bottom: 4px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent);
+        }
+        .up-icon svg { width: 20px; height: 20px; }
+        .up-title { font-size: 13.5px; font-weight: 600; color: var(--ink-muted); }
+        .upload-box:hover .up-title { color: var(--accent); }
+        .up-sub { font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
+        .upload-preview { position: absolute; inset: 0; display: none; background: #0f172a; }
+        .upload-preview.show { display: block; }
+        .upload-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .up-actions {
+            position: absolute; inset: auto 0 0 0; padding: 22px 12px 10px;
+            display: flex; justify-content: flex-end; gap: 8px;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.62) 100%);
+        }
+        .up-btn {
+            height: 30px; padding: 0 12px; border: none; border-radius: 7px;
+            background: rgba(255, 255, 255, 0.94); color: var(--ink); font-size: 12.5px;
+            font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .up-btn:hover { background: #fff; color: var(--accent); }
+        .up-btn.danger { color: var(--danger); }
+        .up-btn.danger:hover { background: #fff; color: var(--danger); }
+
+        /* ===== 子环节 ===== */
+        .mini-add {
+            height: 28px; padding: 0 11px; border: 1px solid #c9d6e8; border-radius: 7px;
+            background: #fff; color: var(--accent); font-size: 12px; font-weight: 500;
+            font-family: inherit; cursor: pointer; line-height: 1.4; transition: all 0.16s;
+        }
+        .mini-add:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .sub-list { display: flex; flex-direction: column; gap: 8px; }
+        .sub-empty {
+            padding: 14px; border: 1px dashed #d5dbe5; border-radius: 10px;
+            background: #fafbfc; font-size: 12.5px; color: var(--ink-subtle); text-align: center;
+        }
+        .sub-item {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border: 1px solid #e8ebf0; border-radius: 10px; background: #fff;
+            cursor: pointer; transition: all 0.16s;
+        }
+        .sub-item:hover { border-color: var(--accent); background: #f7fbff; }
+        .sub-index {
+            width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 600;
+        }
+        .sub-info { flex: 1; min-width: 0; }
+        .sub-name { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sub-meta { margin-top: 3px; font-size: 12px; color: var(--ink-subtle); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sub-del {
+            width: 26px; height: 26px; border: none; border-radius: 50%; background: transparent;
+            color: #b0b4bb; font-size: 16px; line-height: 1; cursor: pointer; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center; transition: all 0.14s;
+        }
+        .sub-del:hover { background: #fef2f2; color: var(--danger); }
+
+        /* ===== 富文本编辑器 ===== */
+        .rte { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; transition: border-color 0.16s, box-shadow 0.16s; }
+        .rte:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .rte-toolbar {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 3px;
+            padding: 6px 8px; background: #f7f8fa; border-bottom: 1px solid var(--border-light);
+        }
+        .rte-btn {
+            min-width: 30px; height: 28px; padding: 0 8px; border: none; border-radius: 6px;
+            background: transparent; color: var(--ink-muted); font-size: 12.5px; font-family: inherit;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.14s;
+        }
+        .rte-btn:hover { background: #e9edf3; color: var(--accent); }
+        .rte-sep { width: 1px; height: 16px; background: #dde1e8; margin: 0 4px; }
+        .rte-editor {
+            min-height: 130px; max-height: 240px; overflow-y: auto;
+            padding: 12px 14px; font-size: 13.5px; color: var(--ink); line-height: 1.75; outline: none;
+        }
+        .rte-editor:empty::before { content: attr(data-placeholder); color: #b3b7bf; pointer-events: none; }
+        .rte-editor p { margin: 0 0 6px; }
+        .rte-editor ul, .rte-editor ol { padding-left: 20px; margin: 4px 0 8px; }
+        .rte-editor img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 8px 0; }
+
+        /* ===== 嘉宾多选 ===== */
+        .guest-picker { border: 1px solid var(--border); border-radius: 8px; background: #fff; transition: border-color 0.16s, box-shadow 0.16s; }
+        .guest-picker.open { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .gp-trigger { min-height: 44px; padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+        .picker-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+        .gp-placeholder { font-size: 13.5px; color: #b3b7bf; line-height: 1.5; }
+        .gp-chip {
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 3px 6px 3px 9px; border-radius: 6px;
+            background: var(--accent-soft); color: var(--accent);
+            font-size: 12px; font-weight: 500; line-height: 1.5;
+        }
+        .gp-chip button { border: none; background: transparent; color: inherit; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; opacity: 0.7; }
+        .gp-chip button:hover { opacity: 1; }
+        .gp-caret { width: 14px; height: 14px; color: var(--ink-subtle); flex-shrink: 0; transition: transform 0.18s; }
+        .guest-picker.open .gp-caret { transform: rotate(180deg); }
+        .gp-panel { display: none; border-top: 1px solid var(--border-light); max-height: 190px; overflow-y: auto; padding: 6px; }
+        .guest-picker.open .gp-panel { display: block; }
+        .gp-opt {
+            display: flex; align-items: center; gap: 8px; padding: 8px;
+            border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--ink-muted); transition: background 0.14s;
+        }
+        .gp-opt:hover { background: #f5f6f8; }
+        .gp-name { font-weight: 500; color: var(--ink); flex-shrink: 0; }
+        .gp-title { font-size: 12px; color: var(--ink-subtle); margin-left: auto; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 1100;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 11px 18px 11px 14px;
+            background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== 响应式：顶部栏与两栏让位 ===== */
+        @media (min-width: 1024px) {
+            body.has-sidenav .topbar { margin-left: 232px; }
+            .topbar { margin-right: 340px; }
+            body.fp-collapsed .topbar { margin-right: 40px; }
+        }
+        @media (max-width: 720px) {
+            .agenda-card { flex-wrap: wrap; }
+            .ac-cover { flex: 1 1 100%; aspect-ratio: 16 / 9; min-height: 0; }
+            .ac-ops { flex-direction: row; width: 100%; justify-content: flex-end; }
+        }
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .breadcrumb { padding: 14px 16px 0; }
+            .main { padding: 14px 16px 32px; }
+            .modal-mask { padding: 12px; }
+            .modal-head { padding: 15px 16px; }
+            .modal-body { padding: 16px 16px 4px; }
+            .modal-foot { padding: 12px 16px; }
+            .time-row { flex-direction: column; align-items: stretch; gap: 10px; }
+            .time-sep { display: none; }
+        }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20, 30, 60, 0.04);
+            display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright;
+            font-size: 13px; font-weight: 600; letter-spacing: 6px; color: var(--ink-subtle);
+            align-items: center; justify-content: center; font-family: inherit; transition: all 0.2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部栏 -->
+    <header class="topbar">
+        <div class="tb-left">
+            <div class="tb-brand">
+                <span class="tb-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+                <span class="tb-name">xxx会展云</span>
+            </div>
+            <nav class="tb-nav">
+                <a class="tb-nav-item active" href="会议管理.html">会议管理</a>
+            </nav>
+        </div>
+
+        <div class="user-menu" id="userMenu">
+            <button type="button" class="user-trigger" onclick="toggleUserMenu(event)">
+                <span class="user-avatar">艺</span>
+                <span class="user-name">艺海科技</span>
+                <svg class="user-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="user-dropdown">
+                <div class="ud-head">
+                    <strong>艺海科技</strong>
+                    <span>138****8888</span>
+                </div>
+                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
+                <a class="ud-item danger" href="登录.html">退出登录</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><a href="会议管理.html">会议管理</a><span class="sep">&gt;</span><span class="current">议程管理</span>
+    </div>
+
+    <div class="main">
+        <div class="detail-layout">
+            <!-- 用户侧会议菜单（公用模块 venue-sidebar.js 注入） -->
+            <div id="venueSidebar" class="venue-sidebar-slot"></div>
+
+            <div class="detail-content">
+                <div class="page-head">
+                    <div>
+                        <h2>议程管理</h2>
+                        <p>管理会议活动议程，支持新建议程、配置子环节与嘉宾</p>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="openAgendaModal(-1)">＋ 新建议程</button>
+                </div>
+
+                <div class="list-bar">
+                    <div><h3>议程列表</h3><span class="sh-count">共 <strong id="agendaCount">0</strong> 个</span></div>
+                </div>
+                <div class="agenda-list" id="agendaList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新建议程 / 编辑议程弹窗 -->
+    <div class="modal-mask" id="agendaMask" onclick="if (event.target === this) closeAgendaModal()">
+        <div class="modal agenda-modal" role="dialog" aria-modal="true" aria-labelledby="agendaModalTitle">
+            <div class="modal-head">
+                <h3 id="agendaModalTitle">新建议程</h3>
+                <button type="button" class="modal-close" onclick="closeAgendaModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="agendaForm" novalidate onsubmit="submitAgenda(event)">
+                    <div class="field" id="fieldAgendaName">
+                        <div class="field-label-row">
+                            <label for="agendaName">议程名称 <span class="req">*</span></label>
+                            <span class="hint" id="agendaNameCount">0 / 50</span>
+                        </div>
+                        <div class="control">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+                            <input type="text" id="agendaName" maxlength="50" autocomplete="off" placeholder="请输入议程名称，例如：2026 国际数字会展峰会主论坛" oninput="updateAgendaNameCount(); clearErr('fieldAgendaName')">
+                        </div>
+                        <div class="err"></div>
+                    </div>
+
+                    <div class="field" id="fieldAgendaTime">
+                        <label>活动时间 <span class="req">*</span></label>
+                        <div class="time-row">
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                                <input type="datetime-local" id="agendaStart" aria-label="活动开始时间" onchange="clearErr('fieldAgendaTime')">
+                            </div>
+                            <span class="time-sep">至</span>
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                                <input type="datetime-local" id="agendaEnd" aria-label="活动结束时间" onchange="clearErr('fieldAgendaTime')">
+                            </div>
+                        </div>
+                        <div class="err"></div>
+                    </div>
+
+                    <div class="field" id="fieldAgendaPlace">
+                        <label for="agendaPlace">活动地点</label>
+                        <div class="control">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                            <input type="text" id="agendaPlace" maxlength="60" autocomplete="off" placeholder="请输入活动地点，例如：艺海国际会议中心 · 主会议">
+                        </div>
+                    </div>
+
+                    <div class="field" id="fieldAgendaCover">
+                        <label>封面图</label>
+                        <div class="upload-box" id="agendaCoverBox">
+                            <input type="file" id="agendaCoverInput" accept="image/png,image/jpeg,image/jpg,image/webp" hidden onchange="handleAgendaCover(this)">
+                            <div class="upload-empty" id="agendaCoverEmpty" onclick="document.getElementById('agendaCoverInput').click()">
+                                <span class="up-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
+                                </span>
+                                <div class="up-title">点击上传封面图</div>
+                                <div class="up-sub">支持 JPG / PNG / WebP 格式，建议尺寸 16:9，单张不超过 5MB</div>
+                            </div>
+                            <div class="upload-preview" id="agendaCoverPreview">
+                                <img id="agendaCoverImg" alt="封面图预览">
+                                <div class="up-actions">
+                                    <button type="button" class="up-btn" onclick="document.getElementById('agendaCoverInput').click()">更换图片</button>
+                                    <button type="button" class="up-btn danger" onclick="removeAgendaCover()">移除</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field" id="fieldAgendaSubs">
+                        <div class="field-label-row">
+                            <label>子环节</label>
+                            <button type="button" class="mini-add" onclick="openSubModal(-1)">＋ 添加子环节</button>
+                        </div>
+                        <div class="sub-list" id="subList"></div>
+                        <div class="field-hint">可添加多个子环节；点击已添加的子环节可打开弹窗修改</div>
+                    </div>
+
+                    <div class="field" id="fieldAgendaIntro">
+                        <div class="field-label-row">
+                            <label>议程环节介绍</label>
+                            <span class="hint">支持加粗、列表、插入图片</span>
+                        </div>
+                        <div class="rte">
+                            <div class="rte-toolbar">
+                                <button type="button" class="rte-btn" title="加粗" onmousedown="event.preventDefault(); rteCmd('bold')"><b>B</b></button>
+                                <button type="button" class="rte-btn" title="斜体" onmousedown="event.preventDefault(); rteCmd('italic')"><i>I</i></button>
+                                <button type="button" class="rte-btn" title="下划线" onmousedown="event.preventDefault(); rteCmd('underline')"><u>U</u></button>
+                                <span class="rte-sep"></span>
+                                <button type="button" class="rte-btn" title="无序列表" onmousedown="event.preventDefault(); rteCmd('insertUnorderedList')">• 列表</button>
+                                <button type="button" class="rte-btn" title="有序列表" onmousedown="event.preventDefault(); rteCmd('insertOrderedList')">1. 列表</button>
+                                <span class="rte-sep"></span>
+                                <button type="button" class="rte-btn" title="插入图片" onmousedown="event.preventDefault(); pickIntroImage()">插入图片</button>
+                            </div>
+                            <div class="rte-editor" id="introEditor" contenteditable="true" data-placeholder="请输入议程环节介绍，可插入图片…" oninput="saveRteRange()" onkeyup="saveRteRange()" onmouseup="saveRteRange()" onblur="saveRteRange()"></div>
+                            <input type="file" id="introImgInput" accept="image/png,image/jpeg,image/jpg,image/webp" hidden onchange="insertIntroImage(this)">
+                        </div>
+                    </div>
+
+                    <div class="field" id="fieldAgendaGuests">
+                        <label>嘉宾</label>
+                        <div class="guest-picker" id="agendaGuestPicker">
+                            <div class="gp-trigger" onclick="togglePicker('agendaGuestPicker')">
+                                <div class="picker-chips"><span class="gp-placeholder">请选择嘉宾（可多选）</span></div>
+                                <svg class="gp-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                            <div class="gp-panel"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-plain" onclick="closeAgendaModal()">取消</button>
+                <button type="button" class="btn-primary" onclick="submitAgenda()">保存议程</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 子环节弹窗 -->
+    <div class="modal-mask sub-mask" id="subMask" onclick="if (event.target === this) closeSubModal()">
+        <div class="modal sub-modal" role="dialog" aria-modal="true" aria-labelledby="subModalTitle">
+            <div class="modal-head">
+                <h3 id="subModalTitle">添加子环节</h3>
+                <button type="button" class="modal-close" onclick="closeSubModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="subForm" novalidate onsubmit="saveSub(event)">
+                    <div class="field" id="fieldSubName">
+                        <label for="subName">子议程名称 <span class="req">*</span></label>
+                        <div class="control">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+                            <input type="text" id="subName" maxlength="40" autocomplete="off" placeholder="请输入子议程名称，例如：开幕致辞" oninput="clearErr('fieldSubName')">
+                        </div>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field" id="fieldSubTime">
+                        <label for="subTime">时间</label>
+                        <div class="control">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+                            <input type="datetime-local" id="subTime">
+                        </div>
+                    </div>
+                    <div class="field" id="fieldSubGuests">
+                        <label>嘉宾</label>
+                        <div class="guest-picker" id="subGuestPicker">
+                            <div class="gp-trigger" onclick="togglePicker('subGuestPicker')">
+                                <div class="picker-chips"><span class="gp-placeholder">请选择嘉宾（可多选）</span></div>
+                                <svg class="gp-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                            <div class="gp-panel"></div>
+                        </div>
+                        <div class="field-hint">从已添加的嘉宾列表中选择，可多选</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-plain" onclick="closeSubModal()">取消</button>
+                <button type="button" class="btn-primary" onclick="saveSub()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="t-ico">✓</span><span id="toastText"></span>
+    </div>
+
+    <!-- 右侧功能说明面板 -->
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、页面入口与顶部栏</h4>
+                <ul>
+                    <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 活动流程配置 › 议程管理」或外层「会议功能目录 › 议程管理」进入本页。</li>
+                    <li><strong>顶部栏</strong>：左侧展示 xxx会展云 logo 与顶部导航「会议管理」（点击返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
+                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「活动流程配置 › 议程管理」；点击「会议概览」可返回会议概览页，其余待制作子页面点击以轻提示占位。</li>
+                </ul>
+                <h4>二、议程列表</h4>
+                <ul>
+                    <li><strong>列表展示</strong>：卡片展示已设置的议程，包含封面图、子环节数量、议程名称、活动时间、活动地点、嘉宾完整姓名与子环节名称（子环节单独一行，超出单行宽度以省略号截断，悬停可看完整名称）；无数据时显示空状态，列表上方显示议程总数。</li>
+                    <li><strong>编辑</strong>：点击卡片右侧「编辑」打开弹窗并回填该议程全部信息，保存后更新列表。</li>
+                    <li><strong>删除</strong>：点击「删除」二次确认后从列表移除（原型演示，仅当前页面数据）。</li>
+                </ul>
+                <h4>三、新建议程弹窗</h4>
+                <ul>
+                    <li><strong>议程名称</strong>：必填，2-50 个字符，输入时实时显示字数统计。</li>
+                    <li><strong>活动时间</strong>：必填，选择开始时间与结束时间，结束时间需晚于开始时间。</li>
+                    <li><strong>活动地点</strong>：选填，文本输入。</li>
+                    <li><strong>封面图</strong>：选填，点击上传图片（JPG / PNG / WebP，单张不超过 5MB），上传后显示 16:9 预览，可更换或移除。</li>
+                    <li><strong>子环节</strong>：可添加多个；点击右上角「＋ 添加子环节」或点击已添加的子环节均可打开子环节弹窗进行新增 / 修改；列表项右侧「×」可删除该子环节。</li>
+                    <li><strong>子环节弹窗</strong>：包含子议程名称（必填）、时间、嘉宾（可多选，从已添加的嘉宾列表中选择）；点击「确定」校验后保存到表单。</li>
+                    <li><strong>议程环节介绍</strong>：富文本编辑器，支持加粗、斜体、下划线、无序/有序列表以及插入图片（图片不超过 5MB）。</li>
+                    <li><strong>嘉宾</strong>：多选下拉，点击展开已添加的嘉宾列表（姓名 + 头衔），勾选后以标签形式展示，标签上的「×」可移除。</li>
+                </ul>
+                <h4>四、保存与校验</h4>
+                <ul>
+                    <li><strong>保存议程</strong>：校验通过后新增或更新议程并提示成功；取消 / 关闭弹窗不保存本次修改。</li>
+                    <li><strong>错误提示</strong>：校验失败在对应字段下方红字提示并标红输入框，重新输入后自动清除。</li>
+                    <li><strong>原型说明</strong>：数据仅保存在当前页面内，刷新后恢复示例数据；嘉宾来源为页面内置的已添加嘉宾列表。</li>
+                </ul>
+            </div>
+        </div>
+        <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+    </aside>
+
+    <script>
+        /* ── 右侧功能说明面板：收起 / 展开 ── */
+        function toggleFuncPanel() {
+            document.body.classList.toggle('fp-collapsed');
+        }
+
+        /* ── 基础工具 ── */
+        var toastTimer = null;
+        function $(id) { return document.getElementById(id); }
+        function val(id) { return $(id).value.trim(); }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function showToast(msg) {
+            $('toastText').textContent = msg;
+            $('toast').classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+        }
+        function setErr(fieldId, msg) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.add('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = msg;
+        }
+        function clearErr(fieldId) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.remove('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = '';
+        }
+        function clearFormErrors(formId) {
+            var form = $(formId);
+            if (!form) return;
+            form.querySelectorAll('.invalid').forEach(function (f) { f.classList.remove('invalid'); });
+            form.querySelectorAll('.err').forEach(function (e) { e.textContent = ''; });
+        }
+
+        /* ── 顶部用户下拉菜单 ── */
+        function toggleUserMenu(e) {
+            if (e) e.stopPropagation();
+            $('userMenu').classList.toggle('open');
+        }
+        function closeUserMenu() { $('userMenu').classList.remove('open'); }
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('#userMenu')) closeUserMenu();
+        });
+
+        /* ── 时间格式化 ── */
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+        function formatDateTime(v) {
+            if (!v) return '';
+            var d = new Date(v);
+            if (isNaN(d.getTime())) return v;
+            return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+                + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        }
+        function formatRange(start, end) {
+            if (!start) return '时间待定';
+            var s = formatDateTime(start);
+            if (!end) return s;
+            var e = formatDateTime(end);
+            if (s.slice(0, 10) === e.slice(0, 10)) return s + ' ~ ' + e.slice(11);
+            return s + ' ~ ' + e;
+        }
+
+        /* ── 已添加的嘉宾列表 ── */
+        var GUESTS = [
+            { id: 'g1', name: '张伟', title: '产品总监 · 艺海科技' },
+            { id: 'g2', name: '李娜', title: '市场总监 · 星辰传媒' },
+            { id: 'g3', name: '王强', title: '技术专家 · 领航科技' },
+            { id: 'g4', name: '赵敏', title: '教授 · 复旦大学' },
+            { id: 'g5', name: '陈晨', title: '运营负责人 · 艺海科技' },
+            { id: 'g6', name: '刘洋', title: '主编 · 会展观察' }
+        ];
+        function guestById(id) {
+            for (var i = 0; i < GUESTS.length; i++) {
+                if (GUESTS[i].id === id) return GUESTS[i];
+            }
+            return { id: id, name: id, title: '' };
+        }
+
+        /* ── 议程示例数据 ── */
+        var AGENDAS = [
+            {
+                id: 'a1',
+                name: '2026 国际数字会展峰会主论坛',
+                start: '2026-03-18T09:00',
+                end: '2026-03-18T17:30',
+                place: '艺海国际会议中心 · 主会议',
+                cover: '../asset/covers/cover-1.svg',
+                subs: [
+                    { name: '开幕致辞', time: '2026-03-18T09:00', guests: ['g5'] },
+                    { name: '主题演讲：数字会展新趋势', time: '2026-03-18T10:00', guests: ['g1', 'g4'] },
+                    { name: '圆桌对话：会展数字化转型', time: '2026-03-18T14:00', guests: ['g2', 'g3', 'g6'] }
+                ],
+                introHtml: '<p><strong>议程环节介绍：</strong>主论坛围绕数字会展、智慧场馆与会务协同展开，邀请行业专家与企业代表分享趋势与实践。</p>',
+                guests: ['g1', 'g2', 'g3', 'g4', 'g6']
+            },
+            {
+                id: 'a2',
+                name: '艺海科创中心新品发布会',
+                start: '2026-03-25T14:00',
+                end: '2026-03-25T16:30',
+                place: '艺海科创中心报告厅',
+                cover: '../asset/covers/cover-3.svg',
+                subs: [
+                    { name: '新品揭幕', time: '2026-03-25T14:10', guests: ['g1', 'g5'] },
+                    { name: '媒体问答', time: '2026-03-25T15:30', guests: ['g2', 'g6'] }
+                ],
+                introHtml: '<p>发布年度新品并解读产品亮点，会后安排媒体专访。</p>',
+                guests: ['g1', 'g2', 'g5', 'g6']
+            },
+            {
+                id: 'a3',
+                name: '艺海滨江客户答谢晚宴',
+                start: '2026-04-02T18:00',
+                end: '2026-04-02T21:00',
+                place: '艺海滨江宴会厅',
+                cover: '../asset/covers/cover-2.svg',
+                subs: [
+                    { name: '晚宴签到', time: '2026-04-02T18:00', guests: [] }
+                ],
+                introHtml: '',
+                guests: ['g2', 'g3']
+            }
+        ];
+
+        /* ── 议程列表渲染 ── */
+        function renderAgendaList() {
+            $('agendaCount').textContent = AGENDAS.length;
+            var list = $('agendaList');
+            if (!AGENDAS.length) {
+                list.innerHTML = '<div class="empty-state">暂无议程，点击右上角「＋ 新建议程」创建第一条议程</div>';
+                return;
+            }
+            list.innerHTML = AGENDAS.map(function (a, i) {
+                var coverHtml = a.cover
+                    ? '<img src="' + a.cover + '" alt="' + esc(a.name) + ' 封面">'
+                    : '<div class="ac-cover-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-4.5-4.5L7 20"/></svg><span>暂无封面</span></div>';
+                var gs = a.guests || [];
+                var guestHtml = gs.length
+                    ? gs.map(function (id) {
+                        var g = guestById(id);
+                        return '<span class="g-chip" title="' + esc(g.name + ' · ' + g.title) + '">' + esc(g.name) + '</span>';
+                    }).join('')
+                    : '<em class="ac-none">暂未添加</em>';
+                var subs = a.subs || [];
+                var subNames = subs.map(function (s) { return s.name; }).join(' / ');
+                var subHtml = subs.length
+                    ? '<div class="ac-row"><span class="ac-label">子环节</span><div class="ac-sub-line" title="' + esc(subNames) + '">' + esc(subNames) + '</div></div>'
+                    : '';
+
+                return '<div class="agenda-card">'
+                    + '<div class="ac-cover">' + coverHtml + '<span class="ac-sub-count">' + subs.length + ' 个子环节</span></div>'
+                    + '<div class="ac-main">'
+                        + '<h3 class="ac-name">' + esc(a.name) + '</h3>'
+                        + '<div class="ac-meta">'
+                            + '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>' + esc(formatRange(a.start, a.end)) + '</span>'
+                            + '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>' + esc(a.place || '地点待定') + '</span>'
+                        + '</div>'
+                        + '<div class="ac-foot">'
+                            + '<div class="ac-row"><span class="ac-label">嘉宾</span><div class="ac-guests">' + guestHtml + '</div></div>'
+                            + subHtml
+                        + '</div>'
+                    + '</div>'
+                    + '<div class="ac-ops">'
+                        + '<button type="button" class="op-btn edit" onclick="openAgendaModal(' + i + ')">编辑</button>'
+                        + '<button type="button" class="op-btn del" onclick="removeAgenda(' + i + ')">删除</button>'
+                    + '</div>'
+                + '</div>';
+            }).join('');
+        }
+
+        function removeAgenda(index) {
+            var a = AGENDAS[index];
+            if (!a) return;
+            if (!confirm('确定删除议程「' + a.name + '」吗？')) return;
+            AGENDAS.splice(index, 1);
+            renderAgendaList();
+            showToast('议程已删除');
+        }
+
+        /* ── 嘉宾多选组件 ── */
+        function togglePicker(pickerId) {
+            $(pickerId).classList.toggle('open');
+        }
+        function getCheckedIds(pickerId) {
+            var ids = [];
+            $(pickerId).querySelectorAll('.gp-panel input:checked').forEach(function (cb) {
+                ids.push(cb.value);
+            });
+            return ids;
+        }
+        function setGuestChecks(pickerId, ids) {
+            $(pickerId).querySelectorAll('.gp-panel input').forEach(function (cb) {
+                cb.checked = ids.indexOf(cb.value) > -1;
+            });
+            syncGuestChips(pickerId);
+        }
+        function syncGuestChips(pickerId) {
+            var picker = $(pickerId);
+            var ids = getCheckedIds(pickerId);
+            var box = picker.querySelector('.picker-chips');
+            if (!ids.length) {
+                box.innerHTML = '<span class="gp-placeholder">请选择嘉宾（可多选）</span>';
+                return;
+            }
+            box.innerHTML = ids.map(function (id) {
+                var g = guestById(id);
+                return '<span class="gp-chip">' + esc(g.name)
+                    + '<button type="button" title="移除" onclick="removeGuest(\'' + pickerId + '\',\'' + id + '\');event.stopPropagation()">×</button></span>';
+            }).join('');
+        }
+        function removeGuest(pickerId, id) {
+            var cb = $(pickerId).querySelector('.gp-panel input[value="' + id + '"]');
+            if (cb) {
+                cb.checked = false;
+                syncGuestChips(pickerId);
+            }
+        }
+        function renderGuestOptions() {
+            ['agendaGuestPicker', 'subGuestPicker'].forEach(function (pid) {
+                var panel = $(pid).querySelector('.gp-panel');
+                panel.innerHTML = GUESTS.map(function (g) {
+                    return '<label class="gp-opt">'
+                        + '<input type="checkbox" class="chk" value="' + g.id + '" onchange="syncGuestChips(\'' + pid + '\')">'
+                        + '<span class="gp-name">' + esc(g.name) + '</span>'
+                        + '<span class="gp-title">' + esc(g.title) + '</span>'
+                        + '</label>';
+                }).join('');
+                syncGuestChips(pid);
+            });
+        }
+
+        /* ── 弹窗状态与滚动锁定 ── */
+        var editingAgendaIndex = -1;
+        var subEditingIndex = -1;
+        var tempCover = '';
+        var tempSubs = [];
+        function updateBodyLock() {
+            var open = $('agendaMask').classList.contains('show') || $('subMask').classList.contains('show');
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+
+        /* ── 新建议程 / 编辑议程弹窗 ── */
+        function openAgendaModal(index) {
+            closeUserMenu();
+            editingAgendaIndex = index;
+            clearFormErrors('agendaForm');
+            ['agendaGuestPicker', 'subGuestPicker'].forEach(function (pid) { $(pid).classList.remove('open'); });
+
+            var title = $('agendaModalTitle');
+            if (index >= 0) {
+                var a = AGENDAS[index];
+                title.textContent = '编辑议程';
+                $('agendaName').value = a.name;
+                $('agendaStart').value = a.start || '';
+                $('agendaEnd').value = a.end || '';
+                $('agendaPlace').value = a.place || '';
+                tempCover = a.cover || '';
+                tempSubs = (a.subs || []).map(function (s) {
+                    return { name: s.name, time: s.time || '', guests: (s.guests || []).slice() };
+                });
+                setGuestChecks('agendaGuestPicker', a.guests || []);
+                $('introEditor').innerHTML = a.introHtml || '';
+            } else {
+                title.textContent = '新建议程';
+                $('agendaName').value = '';
+                $('agendaStart').value = '';
+                $('agendaEnd').value = '';
+                $('agendaPlace').value = '';
+                tempCover = '';
+                tempSubs = [];
+                setGuestChecks('agendaGuestPicker', []);
+                $('introEditor').innerHTML = '';
+            }
+            updateAgendaNameCount();
+            renderAgendaCover();
+            renderSubList();
+            savedRange = null;
+
+            $('agendaMask').classList.add('show');
+            updateBodyLock();
+            setTimeout(function () { $('agendaName').focus(); }, 60);
+        }
+        function closeAgendaModal() {
+            $('agendaMask').classList.remove('show');
+            $('subMask').classList.remove('show');
+            updateBodyLock();
+        }
+
+        function updateAgendaNameCount() {
+            $('agendaNameCount').textContent = $('agendaName').value.length + ' / 50';
+        }
+
+        /* ── 封面图上传 ── */
+        function renderAgendaCover() {
+            if (tempCover) {
+                $('agendaCoverImg').src = tempCover;
+                $('agendaCoverPreview').classList.add('show');
+                $('agendaCoverEmpty').style.display = 'none';
+            } else {
+                $('agendaCoverImg').removeAttribute('src');
+                $('agendaCoverPreview').classList.remove('show');
+                $('agendaCoverEmpty').style.display = '';
+            }
+        }
+        function handleAgendaCover(input) {
+            var file = input.files && input.files[0];
+            if (!file) return;
+            if (!/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) {
+                showToast('仅支持 JPG / PNG / WebP 格式的图片');
+                input.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('封面图大小不能超过 5MB');
+                input.value = '';
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+                tempCover = reader.result;
+                renderAgendaCover();
+                input.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+        function removeAgendaCover() {
+            tempCover = '';
+            $('agendaCoverInput').value = '';
+            renderAgendaCover();
+        }
+
+        /* ── 子环节列表与子环节弹窗 ── */
+        function renderSubList() {
+            var box = $('subList');
+            if (!tempSubs.length) {
+                box.innerHTML = '<div class="sub-empty">暂未添加子环节，点击右上角「＋ 添加子环节」创建</div>';
+                return;
+            }
+            box.innerHTML = tempSubs.map(function (s, i) {
+                var meta = [];
+                meta.push(s.time ? '时间：' + formatDateTime(s.time) : '时间待定');
+                meta.push(s.guests && s.guests.length
+                    ? '嘉宾：' + s.guests.map(function (id) { return guestById(id).name; }).join('、')
+                    : '嘉宾：未选择');
+                return '<div class="sub-item" onclick="openSubModal(' + i + ')" title="点击编辑子环节">'
+                    + '<span class="sub-index">' + (i + 1) + '</span>'
+                    + '<div class="sub-info">'
+                        + '<div class="sub-name">' + esc(s.name) + '</div>'
+                        + '<div class="sub-meta">' + esc(meta.join(' · ')) + '</div>'
+                    + '</div>'
+                    + '<button type="button" class="sub-del" title="删除子环节" onclick="removeSub(' + i + ', event)">×</button>'
+                    + '</div>';
+            }).join('');
+        }
+        function removeSub(index, e) {
+            if (e) e.stopPropagation();
+            tempSubs.splice(index, 1);
+            renderSubList();
+            showToast('子环节已移除');
+        }
+        function openSubModal(index) {
+            subEditingIndex = index;
+            clearFormErrors('subForm');
+            $('subGuestPicker').classList.remove('open');
+            if (index >= 0) {
+                var s = tempSubs[index];
+                $('subModalTitle').textContent = '编辑子环节';
+                $('subName').value = s.name;
+                $('subTime').value = s.time || '';
+                setGuestChecks('subGuestPicker', s.guests || []);
+            } else {
+                $('subModalTitle').textContent = '添加子环节';
+                $('subName').value = '';
+                $('subTime').value = '';
+                setGuestChecks('subGuestPicker', []);
+            }
+            $('subMask').classList.add('show');
+            updateBodyLock();
+            setTimeout(function () { $('subName').focus(); }, 60);
+        }
+        function closeSubModal() {
+            $('subMask').classList.remove('show');
+            $('subGuestPicker').classList.remove('open');
+            updateBodyLock();
+        }
+        function saveSub(e) {
+            if (e) e.preventDefault();
+            clearErr('fieldSubName');
+            var name = val('subName');
+            if (!name) {
+                setErr('fieldSubName', '请输入子议程名称');
+                $('subName').focus();
+                return;
+            }
+            var data = {
+                name: name,
+                time: $('subTime').value,
+                guests: getCheckedIds('subGuestPicker')
+            };
+            var isEdit = subEditingIndex >= 0;
+            if (isEdit) {
+                tempSubs[subEditingIndex] = data;
+            } else {
+                tempSubs.push(data);
+            }
+            renderSubList();
+            closeSubModal();
+            showToast(isEdit ? '子环节已更新' : '子环节已添加');
+        }
+
+        /* ── 富文本编辑器 ── */
+        var savedRange = null;
+        function saveRteRange() {
+            var sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0) return;
+            var r = sel.getRangeAt(0);
+            var editor = $('introEditor');
+            if (editor.contains(r.commonAncestorContainer)) savedRange = r.cloneRange();
+        }
+        function rteCmd(cmd) {
+            $('introEditor').focus();
+            try { document.execCommand(cmd, false, null); } catch (err) {}
+            saveRteRange();
+        }
+        function pickIntroImage() {
+            saveRteRange();
+            $('introImgInput').click();
+        }
+        function insertIntroImage(input) {
+            var file = input.files && input.files[0];
+            if (!file) return;
+            if (!/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) {
+                showToast('仅支持 JPG / PNG / WebP 格式的图片');
+                input.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('图片大小不能超过 5MB');
+                input.value = '';
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+                var editor = $('introEditor');
+                editor.focus();
+                var inserted = false;
+                try {
+                    if (savedRange) {
+                        var sel = window.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(savedRange);
+                        inserted = document.execCommand('insertHTML', false, '<img src="' + reader.result + '" alt="议程图片">');
+                    }
+                } catch (err) { inserted = false; }
+                if (!inserted) {
+                    var img = document.createElement('img');
+                    img.src = reader.result;
+                    img.alt = '议程图片';
+                    editor.appendChild(img);
+                }
+                input.value = '';
+                saveRteRange();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* ── 保存议程 ── */
+        function submitAgenda(e) {
+            if (e) e.preventDefault();
+            clearFormErrors('agendaForm');
+            var name = val('agendaName');
+            var start = val('agendaStart');
+            var end = val('agendaEnd');
+            var ok = true;
+
+            if (!name) {
+                setErr('fieldAgendaName', '请输入议程名称');
+                ok = false;
+            } else if (name.length < 2 || name.length > 50) {
+                setErr('fieldAgendaName', '议程名称长度需为 2-50 个字符');
+                ok = false;
+            }
+            if (!start) {
+                setErr('fieldAgendaTime', '请选择活动开始时间');
+                ok = false;
+            } else if (!end) {
+                setErr('fieldAgendaTime', '请选择活动结束时间');
+                ok = false;
+            } else if (new Date(end).getTime() <= new Date(start).getTime()) {
+                setErr('fieldAgendaTime', '结束时间必须晚于开始时间');
+                ok = false;
+            }
+            if (!ok) return;
+
+            var introHtml = $('introEditor').innerHTML.trim();
+            if (introHtml === '<br>' || introHtml === '<p><br></p>') introHtml = '';
+            var isEdit = editingAgendaIndex >= 0;
+            var obj = {
+                id: isEdit ? AGENDAS[editingAgendaIndex].id : 'a' + Date.now(),
+                name: name,
+                start: start,
+                end: end,
+                place: val('agendaPlace'),
+                cover: tempCover,
+                subs: tempSubs.map(function (s) {
+                    return { name: s.name, time: s.time || '', guests: (s.guests || []).slice() };
+                }),
+                introHtml: introHtml,
+                guests: getCheckedIds('agendaGuestPicker')
+            };
+            if (isEdit) {
+                AGENDAS[editingAgendaIndex] = obj;
+            } else {
+                AGENDAS.unshift(obj);
+            }
+            closeAgendaModal();
+            renderAgendaList();
+            showToast(isEdit ? '议程已更新' : '议程创建成功');
+        }
+
+        /* ── 全局 Esc 关闭 ── */
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if ($('subMask').classList.contains('show')) {
+                closeSubModal();
+            } else if ($('agendaMask').classList.contains('show')) {
+                closeAgendaModal();
+            } else {
+                closeUserMenu();
+            }
+        });
+
+        /* ── 初始化 ── */
+        renderGuestOptions();
+        renderAgendaList();
+    </script>
+    <script src="../asset/venue-sidebar.js"></script>
+    <script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

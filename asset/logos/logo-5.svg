@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80">
+  <defs>
+    <linearGradient id="lg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#15803d"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="14" width="52" height="52" rx="15" fill="url(#lg5)"/>
+  <path d="M21 28c5-2.5 10.5-2.5 15 .5 4.5-3 10-3 15-.5v23c-5-2.5-10.5-2.5-15 .5-4.5-3-10-3-15-.5z" fill="#ffffff"/>
+  <path d="M36 28.5v23" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>
+  <text x="74" y="43" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="20" font-weight="700" fill="#1d1d1f">博远教育</text>
+  <text x="74" y="60" font-family="Arial, sans-serif" font-size="9.5" letter-spacing="1.6" fill="#8a919c">BOYUAN EDU</text>
+</svg>

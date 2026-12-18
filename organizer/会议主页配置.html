@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议主页配置 - xxx会展云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --danger: #e5484d;
+            --success: #1a9f5b;
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #dcdfe6;
+            --border-light: #eef0f4;
+            --radius-card: 16px;
+            --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(20, 30, 60, 0.05);
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+
+        /* ===== 顶部栏 ===== */
+        .topbar {
+            position: sticky; top: 0; z-index: 60; height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; background: #fff; border-bottom: 1px solid #e8eaee;
+        }
+        .tb-left { display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0; }
+        .tb-brand { display: flex; align-items: center; gap: 9px; }
+        .tb-logo {
+            width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #0075e6, #0052a3);
+            box-shadow: 0 3px 8px rgba(0, 102, 204, 0.26);
+        }
+        .tb-logo svg { width: 17px; height: 17px; color: #fff; }
+        .tb-name { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; color: var(--ink); }
+        .tb-nav { display: flex; align-items: center; height: 100%; gap: 6px; }
+        .tb-nav-item {
+            position: relative; display: inline-flex; align-items: center; height: 100%;
+            padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--ink-muted);
+            white-space: nowrap; transition: color 0.16s;
+        }
+        .tb-nav-item:hover { color: var(--accent); }
+        .tb-nav-item.active { color: var(--accent); font-weight: 600; }
+        .tb-nav-item.active::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+            height: 2px; border-radius: 2px 2px 0 0; background: var(--accent);
+        }
+
+        .user-menu { position: relative; }
+        .user-trigger {
+            display: flex; align-items: center; gap: 8px; height: 40px;
+            padding: 4px 10px 4px 4px; border: none; border-radius: 999px;
+            background: transparent; cursor: pointer; font-family: inherit; transition: background 0.16s;
+        }
+        .user-trigger:hover { background: #f5f6f8; }
+        .user-avatar {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff;
+            font-size: 13px; font-weight: 600;
+        }
+        .user-name { font-size: 13.5px; font-weight: 500; color: var(--ink); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-caret { width: 14px; height: 14px; color: var(--ink-subtle); transition: transform 0.18s; }
+        .user-menu.open .user-caret { transform: rotate(180deg); }
+        .user-dropdown {
+            position: absolute; right: 0; top: calc(100% + 8px); width: 200px;
+            padding: 6px; background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 10px 32px rgba(20, 30, 60, 0.14);
+            display: none; animation: ddIn 0.16s ease;
+        }
+        .user-menu.open .user-dropdown { display: block; }
+        @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .ud-head { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 10px; border-bottom: 1px solid #f2f3f5; margin-bottom: 4px; }
+        .ud-head strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .ud-head span { font-size: 12px; color: var(--ink-subtle); }
+        .ud-item { display: block; padding: 9px 10px; border-radius: 7px; font-size: 13px; color: var(--ink-muted); transition: all 0.14s; }
+        .ud-item:hover { background: #f5f6f8; color: var(--ink); }
+        .ud-item.danger { color: var(--danger); }
+        .ud-item.danger:hover { background: #fef2f2; color: var(--danger); }
+
+        /* ===== 面包屑与页面标题 ===== */
+        .breadcrumb { padding: 14px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb a { color: var(--ink-subtle); }
+        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+        .main { padding: 12px 24px 28px; }
+        .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+        .page-head h2 { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .page-head p { margin-top: 4px; font-size: 13px; color: var(--ink-subtle); line-height: 1.6; }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            height: 38px; padding: 0 20px; border: none; border-radius: 8px;
+            background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2); transition: all 0.18s;
+        }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary svg { width: 15px; height: 15px; }
+        .btn-plain {
+            height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; color: var(--ink-muted); font-size: 13.5px; font-weight: 500;
+            font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .btn-plain:hover { border-color: #c5cad3; background: #fafbfc; color: var(--ink); }
+
+        /* ===== 三栏编辑器 ===== */
+        .builder { display: flex; align-items: stretch; gap: 12px; height: calc(100vh - 196px); min-height: 560px; }
+        .builder-panel {
+            background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+            display: flex; flex-direction: column; overflow: hidden; min-width: 0;
+        }
+        .module-panel { flex: 0 0 186px; }
+        .preview-panel { flex: 1 1 auto; }
+        .settings-panel { flex: 0 0 252px; }
+        .bp-head { padding: 13px 14px 11px; border-bottom: 1px solid var(--border-light); flex-shrink: 0; }
+        .bp-head h3 { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .bp-head p { margin-top: 2px; font-size: 11.5px; color: var(--ink-subtle); line-height: 1.5; }
+        .bp-body { flex: 1; overflow-y: auto; padding: 12px; }
+        .bp-body::-webkit-scrollbar { width: 4px; }
+        .bp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+
+        /* 左侧模块列表 */
+        .mod-group-title { font-size: 11px; font-weight: 600; color: var(--ink-subtle); letter-spacing: 0.4px; padding: 2px 4px 8px; }
+        .mod-group-title + .mod-group-title, .mod-item + .mod-group-title { margin-top: 14px; }
+        .mod-item {
+            width: 100%; display: flex; align-items: center; gap: 8px;
+            padding: 9px; margin-bottom: 8px; border: 1px solid var(--border-light);
+            border-radius: 10px; background: #fff; text-align: left; font-family: inherit;
+            cursor: pointer; transition: all 0.16s;
+        }
+        .mod-item:hover { border-color: #b9c7db; background: #fafbff; }
+        .mod-item.added { border-color: #cfe0f5; }
+        .mod-item.active { border-color: var(--accent); background: #f4f9ff; box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.08); }
+        .mi-ico {
+            width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent);
+        }
+        .mi-ico svg { width: 16px; height: 16px; }
+        .mi-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .mi-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+        .mi-top strong { font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.4; white-space: nowrap; }
+        .mi-state {
+            flex-shrink: 0; padding: 1px 5px; border-radius: 4px;
+            background: var(--accent-soft); color: var(--accent);
+            font-size: 10px; font-weight: 500; font-style: normal; line-height: 1.6; white-space: nowrap;
+        }
+        .mi-state.done { background: #e8f7ee; color: #1a7f37; }
+        .mi-state.todo { background: #f2f3f5; color: #9aa0a6; }
+        .mi-info em {
+            font-style: normal; font-size: 10.5px; color: var(--ink-subtle); line-height: 1.4;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* 中间页面展示 */
+        .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .device-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: #eef0f4; flex-shrink: 0; }
+        .dev-btn {
+            display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px;
+            border: none; border-radius: 6px; background: transparent;
+            font-family: inherit; font-size: 11.5px; color: var(--ink-muted);
+            cursor: pointer; white-space: nowrap; transition: all 0.16s;
+        }
+        .dev-btn:hover { color: var(--accent); }
+        .dev-btn.active { background: #fff; color: var(--accent); font-weight: 600; box-shadow: 0 1px 4px rgba(20, 30, 60, 0.12); }
+        .dev-btn svg { width: 13px; height: 13px; }
+        .preview-body { background: #eef0f4; padding: 12px; display: flex; flex-direction: column; overflow: hidden; }
+        .page-stage {
+            width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column;
+            background: #fff; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 6px 22px rgba(20, 30, 60, 0.12);
+            transition: width 0.25s ease, border-radius 0.25s ease;
+        }
+        .page-stage.mobile {
+            width: 375px; max-width: 100%; margin: 0 auto;
+            border-radius: 22px; border: 6px solid #1f2329;
+            box-shadow: 0 10px 30px rgba(20, 30, 60, 0.18);
+        }
+        .page-stage.mobile .stage-header { padding: 8px 10px; gap: 6px; }
+        .page-stage.mobile .sh-nav { gap: 8px; }
+        .page-stage.mobile .sh-phone { max-width: 88px; }
+        .page-stage.mobile .stage-canvas { padding: 10px; }
+        .stage-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 9px 12px; border-bottom: 1px solid #eef0f4; background: #fff; flex-shrink: 0;
+        }
+        .sh-brand { display: flex; align-items: center; flex-shrink: 0; }
+        .sh-logo {
+            width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #0075e6, #0052a3); color: #fff;
+            font-size: 11px; font-weight: 700;
+        }
+        .sh-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .sh-nav { display: flex; align-items: center; gap: 10px; }
+        .sh-nav span, .sh-nav a { font-size: 11.5px; color: var(--ink-subtle); white-space: nowrap; }
+        .sh-nav span.active { color: var(--accent); font-weight: 600; }
+        .sh-nav a:hover { color: var(--accent); }
+        .sh-auth { display: flex; align-items: center; flex-shrink: 0; }
+        .sh-login-btn {
+            display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px 0 3px;
+            border: 1px solid #d5e3f6; border-radius: 999px; background: #f4f9ff;
+            color: var(--accent); font-family: inherit; font-size: 11px; font-weight: 600;
+            cursor: pointer; white-space: nowrap; transition: all 0.16s;
+        }
+        .sh-login-btn:hover { border-color: var(--accent); background: #e9f3ff; }
+        .sh-ava {
+            width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #dbe9fb; color: var(--accent);
+        }
+        .sh-ava svg { width: 11px; height: 11px; }
+        .sh-user-wrap { position: relative; }
+        .sh-user {
+            display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 6px 0 2px;
+            border: 1px solid #e3e6eb; border-radius: 999px; background: #fff;
+            font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .sh-user:hover { border-color: #b9cbe6; background: #fafbff; }
+        .sh-user .sh-ava { background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff; }
+        .sh-phone { font-size: 11px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+        .sh-user-menu {
+            position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; width: 132px; padding: 5px;
+            background: #fff; border: 1px solid var(--border-light); border-radius: 9px;
+            box-shadow: 0 10px 26px rgba(20, 30, 60, 0.14); display: none;
+        }
+        .sh-user-wrap.open .sh-user-menu { display: block; animation: ddIn 0.16s ease; }
+        .sh-user-menu button {
+            width: 100%; display: block; padding: 7px 9px; border: none; border-radius: 6px; background: transparent;
+            text-align: left; font-family: inherit; font-size: 11.5px; color: var(--ink-muted); cursor: pointer; transition: all 0.14s;
+        }
+        .sh-user-menu button:hover { background: #f5f6f8; color: var(--ink); }
+        .sh-user-menu button.danger { color: var(--danger); }
+        .sh-user-menu button.danger:hover { background: #fef2f2; }
+        .stage-canvas { flex: 1; min-height: 150px; overflow-y: auto; padding: 12px; background: #fff; }
+        .stage-canvas::-webkit-scrollbar { width: 5px; }
+        .stage-canvas::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .stage-empty {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+            min-height: 210px; padding: 20px; text-align: center;
+            border: 1.5px dashed #d3d9e3; border-radius: 10px; background: #fafbfc;
+        }
+        .stage-empty .se-ico {
+            width: 36px; height: 36px; border-radius: 50%; margin-bottom: 2px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent); font-size: 20px; line-height: 1;
+        }
+        .stage-empty strong { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+        .stage-empty span { font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
+        .stage-module {
+            position: relative; padding: 8px; border-radius: 10px;
+            border: 1.5px solid transparent; cursor: pointer; transition: border-color 0.16s, background 0.16s;
+        }
+        .stage-module:hover { border-color: #c9d9ee; }
+        .stage-module.selected { border-color: var(--accent); background: #f6faff; box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.08); }
+        .sm-tools {
+            position: absolute; top: 8px; right: 8px; z-index: 3;
+            display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 0.16s;
+        }
+        .stage-module:hover .sm-tools, .stage-module.selected .sm-tools { opacity: 1; pointer-events: auto; }
+        .sm-tool {
+            display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 8px;
+            border: 1px solid #e3e6eb; border-radius: 6px; background: #fff;
+            color: var(--ink-muted); font-size: 11px; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(20, 30, 60, 0.08); transition: all 0.16s;
+        }
+        .sm-tool svg { width: 12px; height: 12px; }
+        .sm-tool.del:hover { border-color: #f2c4c6; background: #fef2f2; color: var(--danger); }
+        .stage-more {
+            margin-top: 10px; padding: 12px; text-align: center;
+            border: 1.5px dashed #dfe3ea; border-radius: 10px;
+            font-size: 11.5px; color: #a3a8b0; line-height: 1.6;
+        }
+
+        /* 轮播预览 */
+        .carousel {
+            position: relative; border-radius: 10px; overflow: hidden;
+            background: #0f1b2d; transition: height 0.28s ease;
+        }
+        .page-stage.desktop .carousel.spec-large { height: 260px; }
+        .page-stage.desktop .carousel.spec-medium { height: 190px; }
+        .page-stage.desktop .carousel.spec-small { height: 130px; }
+        .page-stage.mobile .carousel.spec-large { height: 190px; }
+        .page-stage.mobile .carousel.spec-medium { height: 140px; }
+        .page-stage.mobile .carousel.spec-small { height: 96px; }
+        .car-track { display: flex; width: 100%; height: 100%; transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform; }
+        .slide { flex: 0 0 100%; width: 100%; height: 100%; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .slide-empty {
+            flex: 0 0 100%; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center; padding: 0 18px; text-align: center;
+            font-size: 12.5px; color: rgba(255, 255, 255, 0.72); line-height: 1.7;
+            background: repeating-linear-gradient(45deg, #1b2a42, #1b2a42 10px, #16243a 10px, #16243a 20px);
+        }
+        .car-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+            width: 28px; height: 28px; border: none; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(0, 0, 0, 0.32); color: #fff; cursor: pointer; transition: background 0.16s;
+        }
+        .car-arrow:hover { background: rgba(0, 0, 0, 0.55); }
+        .car-arrow.prev { left: 8px; }
+        .car-arrow.next { right: 8px; }
+        .car-arrow svg { width: 14px; height: 14px; }
+        .car-dots { position: absolute; left: 0; right: 0; bottom: 9px; z-index: 2; display: flex; justify-content: center; gap: 5px; }
+        .dot {
+            width: 6px; height: 6px; padding: 0; border: none; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.55); cursor: pointer; transition: all 0.2s;
+        }
+        .dot.active { width: 15px; border-radius: 3px; background: #fff; }
+
+        /* 会议介绍模块预览 */
+        .stage-module + .stage-module { margin-top: 10px; }
+        .intro-card {
+            position: relative; display: flex; flex-direction: column; justify-content: center;
+            min-height: 210px; padding: 30px 28px; border-radius: 10px; overflow: hidden;
+            background: #16243a; color: #fff;
+        }
+        .intro-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .intro-card::before {
+            content: ''; position: absolute; inset: 0; z-index: 1;
+            background: linear-gradient(90deg, rgba(7, 14, 28, 0.8) 0%, rgba(7, 14, 28, 0.48) 55%, rgba(7, 14, 28, 0.16) 100%);
+        }
+        .intro-inner { position: relative; z-index: 2; max-width: 86%; }
+        .intro-title { font-size: 21px; font-weight: 700; line-height: 1.45; letter-spacing: 0.3px; word-break: break-word; white-space: pre-wrap; }
+        .intro-desc { margin-top: 10px; font-size: 12.5px; line-height: 1.85; color: rgba(255, 255, 255, 0.86); word-break: break-word; white-space: pre-wrap; }
+        .intro-empty { font-size: 12.5px; color: rgba(255, 255, 255, 0.72); line-height: 1.7; }
+        .page-stage.mobile .intro-card { min-height: 175px; padding: 22px 18px; }
+        .page-stage.mobile .intro-inner { max-width: 100%; }
+        .page-stage.mobile .intro-title { font-size: 17px; }
+        .page-stage.mobile .intro-desc { font-size: 12px; margin-top: 8px; }
+
+        /* 会议议程模块预览：单列卡片，突出时间与标题 */
+        .agenda-wrap { position: relative; border-radius: 10px; overflow: hidden; padding: 16px; background: #16243a; }
+        .agenda-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .agenda-wrap::before {
+            content: ''; position: absolute; inset: 0; z-index: 1;
+            background: linear-gradient(180deg, rgba(9, 16, 30, 0.68) 0%, rgba(9, 16, 30, 0.52) 100%);
+        }
+        .agenda-grid { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
+        .agenda-card {
+            display: flex; align-items: stretch; overflow: hidden; min-height: 112px;
+            background: rgba(255, 255, 255, 0.97); border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+        }
+        .ag-cover { position: relative; width: 150px; flex: 0 0 150px; overflow: hidden; background: #e8eef5; }
+        .ag-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ag-sub-count {
+            position: absolute; left: 7px; bottom: 7px; z-index: 1; padding: 2px 6px; border-radius: 999px;
+            background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 10px; line-height: 1.6; white-space: nowrap;
+        }
+        .ag-body { flex: 1; min-width: 0; padding: 12px 13px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+        .ag-time {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 12.5px; font-weight: 700; color: var(--accent); line-height: 1.5; letter-spacing: 0.2px;
+        }
+        .ag-time svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .ag-name { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.45; word-break: break-word; }
+        .ag-meta { display: flex; flex-direction: column; gap: 2px; }
+        .ag-meta span {
+            display: flex; align-items: flex-start; gap: 5px;
+            font-size: 11px; color: var(--ink-subtle); line-height: 1.55; word-break: break-word;
+        }
+        .ag-meta svg { width: 12px; height: 12px; flex-shrink: 0; margin-top: 1px; color: #9aa0a6; }
+        .ag-row { display: flex; align-items: flex-start; gap: 6px; font-size: 11px; color: var(--ink-muted); line-height: 1.55; min-width: 0; }
+        .ag-label { flex-shrink: 0; color: var(--ink-subtle); }
+        .ag-guests { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+        .ag-chip {
+            padding: 1px 6px; border-radius: 999px; background: var(--accent-soft);
+            color: var(--accent); font-size: 10.5px; line-height: 1.6; white-space: nowrap;
+        }
+        .ag-sub-line { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .page-stage.mobile .agenda-wrap { padding: 12px; }
+        .page-stage.mobile .agenda-card { min-height: 100px; }
+        .page-stage.mobile .ag-cover { width: 96px; flex-basis: 96px; }
+        .page-stage.mobile .ag-body { padding: 10px; gap: 4px; }
+        .page-stage.mobile .ag-time { font-size: 11px; }
+        .page-stage.mobile .ag-time svg { width: 12px; height: 12px; }
+        .page-stage.mobile .ag-name { font-size: 13px; }
+
+        /* 嘉宾阵容模块预览 */
+        .guest-wrap { position: relative; border-radius: 10px; overflow: hidden; padding: 16px; background: #16243a; }
+        .guest-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .guest-wrap::before {
+            content: ''; position: absolute; inset: 0; z-index: 1;
+            background: linear-gradient(180deg, rgba(9, 16, 30, 0.66) 0%, rgba(9, 16, 30, 0.5) 100%);
+        }
+        .guest-grid {
+            position: relative; z-index: 2;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+        }
+        .guest-card {
+            display: flex; align-items: flex-start; gap: 11px; min-width: 0; padding: 12px;
+            background: rgba(255, 255, 255, 0.97); border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+        }
+        .guest-ava {
+            width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 18px; font-weight: 600;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc);
+        }
+        .guest-ava.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
+        .guest-ava.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
+        .guest-ava.av3 { background: linear-gradient(150deg, #fbbf24, #d97706); }
+        .guest-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .guest-main { flex: 1; min-width: 0; }
+        .guest-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .guest-name { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+        .guest-type {
+            padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 500;
+            line-height: 1.6; white-space: nowrap;
+        }
+        .guest-type.speech { background: rgba(0, 102, 204, 0.08); color: #0066cc; }
+        .guest-type.round { background: #f3e8ff; color: #7c3aed; }
+        .guest-type.host { background: #ccfbf1; color: #0f766e; }
+        .guest-type.vip { background: #fef3c7; color: #b45309; }
+        .guest-title { margin-top: 3px; font-size: 11.5px; color: var(--ink-subtle); line-height: 1.5; }
+        .guest-bio {
+            margin-top: 5px; font-size: 11px; color: var(--ink-muted); line-height: 1.65;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .page-stage.mobile .guest-wrap { padding: 12px; }
+        .page-stage.mobile .guest-grid { grid-template-columns: 1fr; }
+        .page-stage.mobile .guest-ava { width: 46px; height: 46px; font-size: 16px; }
+        .page-stage.mobile .guest-name { font-size: 13px; }
+
+        /* 合作伙伴模块预览 */
+        .partner-wrap {
+            border-radius: 10px; padding: 18px 16px 20px;
+            background: linear-gradient(180deg, #f4f8fd 0%, #edf3fb 100%);
+            border: 1px solid #e4edf8;
+        }
+        .partner-title {
+            display: flex; align-items: center; justify-content: center; gap: 9px;
+            font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.45;
+            letter-spacing: 0.3px; text-align: center; word-break: break-word;
+        }
+        .partner-title::before, .partner-title::after {
+            content: ''; width: 18px; height: 2px; border-radius: 2px; flex-shrink: 0;
+            background: linear-gradient(90deg, rgba(0, 102, 204, 0), rgba(0, 102, 204, 0.45));
+        }
+        .partner-title::after { transform: rotate(180deg); }
+        .partner-grid {
+            margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px;
+        }
+        .partner-item {
+            display: flex; align-items: center; justify-content: center; height: 56px; padding: 8px 10px;
+            background: #fff; border: 1px solid #e8eef6; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(20, 40, 90, 0.05); transition: transform 0.16s, box-shadow 0.16s;
+        }
+        .partner-item:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(20, 40, 90, 0.08); }
+        .partner-item img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .partner-empty {
+            margin-top: 12px; padding: 22px 10px; text-align: center; font-size: 11.5px; color: var(--ink-subtle);
+            line-height: 1.6; border: 1.5px dashed #d3d9e3; border-radius: 10px; background: rgba(255, 255, 255, 0.66);
+        }
+        .page-stage.mobile .partner-wrap { padding: 14px 12px 16px; }
+        .page-stage.mobile .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .page-stage.mobile .partner-item { height: 50px; padding: 6px 8px; }
+        .page-stage.mobile .partner-title { font-size: 14px; }
+        .img-thumb.logo-thumb { display: flex; align-items: center; justify-content: center; background: #f7f9fc; border: 1px solid #eef0f4; }
+        .img-thumb.logo-thumb img { object-fit: contain; padding: 3px; }
+
+        /* 主承办信息模块预览 */
+        .host-wrap {
+            border-radius: 10px; padding: 20px 22px 22px;
+            background-color: #fff; border: 1px solid #e8ecf2;
+            box-shadow: 0 2px 10px rgba(20, 40, 90, 0.04);
+        }
+        .host-cols { display: flex; flex-wrap: wrap; gap: 16px 12px; align-items: flex-start; }
+        .host-col { flex: 1 1 78px; min-width: 78px; }
+        .host-col.host-contact { flex: 1.5 1 132px; min-width: 132px; }
+        .host-col-title { font-size: 15px; font-weight: 700; color: #1d1d1f; line-height: 1.5; word-break: break-word; }
+        .host-col-body { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+        .host-line { font-size: 12px; color: #5f6673; line-height: 1.9; word-break: break-word; }
+        .host-qrs { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 7px; }
+        .host-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 40px; }
+        .host-qr img { width: 40px; height: 40px; display: block; border-radius: 3px; background: #fff; }
+        .host-qr span { font-size: 9.5px; color: #8a919c; line-height: 1.35; text-align: center; word-break: break-word; }
+        .host-empty {
+            padding: 22px 10px; text-align: center; font-size: 11.5px; color: var(--ink-subtle);
+            line-height: 1.6; border: 1.5px dashed #d3d9e3; border-radius: 10px; background: #fafbfc;
+        }
+        .page-stage.mobile .host-wrap { padding: 14px 12px 16px; }
+        .page-stage.mobile .host-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+        .page-stage.mobile .host-col { min-width: 0; }
+        .page-stage.mobile .host-col-title { font-size: 13px; }
+        .page-stage.mobile .host-col-body { margin-top: 7px; gap: 2px; }
+        .page-stage.mobile .host-line { font-size: 11px; line-height: 1.8; }
+        .page-stage.mobile .host-qrs { gap: 6px 5px; margin-top: 10px; }
+        .page-stage.mobile .host-qr { width: 38px; }
+        .page-stage.mobile .host-qr img { width: 38px; height: 38px; }
+        .page-stage.mobile .host-qr span { font-size: 9px; }
+
+        /* 主承办信息参数设置 */
+        .sb-add {
+            border: none; background: none; padding: 0; color: var(--accent);
+            font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1.5; cursor: pointer; transition: color 0.16s;
+        }
+        .sb-add:hover { color: #0055ad; }
+        .host-bg-row { display: flex; align-items: center; gap: 12px; }
+        .host-bg-thumb {
+            width: 88px; height: 50px; border-radius: 8px; border: 1px solid var(--border-light);
+            background: #fff; overflow: hidden; flex-shrink: 0;
+        }
+        .host-bg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .host-edit-pill {
+            height: 32px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--accent);
+            background: #fff; color: var(--accent); font-family: inherit; font-size: 12.5px; font-weight: 500;
+            cursor: pointer; transition: all 0.16s;
+        }
+        .host-edit-pill:hover { background: var(--accent-soft); }
+        .host-bg-picker { margin-top: 10px; }
+        .host-bg-opt {
+            position: relative; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent;
+            border-radius: 8px; background: #fff; color: var(--ink-muted);
+            font-family: inherit; font-size: 11.5px; cursor: pointer; transition: all 0.16s;
+            box-shadow: inset 0 0 0 1px var(--border-light);
+        }
+        .host-bg-opt:hover { border-color: #b9cbe6; }
+        .host-bg-opt.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.15); }
+        .host-bg-opt.active::after {
+            content: '✓'; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px;
+            border-radius: 50%; background: var(--accent); color: #fff;
+            font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+        }
+        .host-list { display: flex; flex-direction: column; }
+        .host-row {
+            display: flex; align-items: center; gap: 8px; min-height: 44px;
+            padding: 6px 0; border-bottom: 1px solid #f0f1f4;
+        }
+        .host-row:last-child { border-bottom: none; }
+        .host-drag { color: #c4c9d1; display: inline-flex; flex-shrink: 0; }
+        .host-drag svg { width: 15px; height: 15px; }
+        .host-row-title {
+            flex: 1; min-width: 0; padding: 0; border: none; background: none;
+            font-family: inherit; font-size: 13px; color: var(--ink); line-height: 1.5;
+            text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .host-row-title:hover { color: var(--accent); }
+        .host-act {
+            width: 26px; height: 26px; border: none; border-radius: 6px; background: transparent;
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; transition: background 0.16s;
+        }
+        .host-act svg { width: 14px; height: 14px; }
+        .host-act.edit { color: var(--accent); }
+        .host-act.edit:hover { background: var(--accent-soft); }
+        .host-act.del { color: var(--danger); }
+        .host-act.del:hover { background: #fef2f2; }
+        .host-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink); cursor: pointer; }
+        .host-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+        .host-field-label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 500; color: var(--ink-muted); }
+        .host-edit-modal { width: 440px; }
+        .host-edit-label { margin: 14px 0 6px; font-size: 12.5px; font-weight: 500; color: var(--ink-muted); }
+        .host-edit-modal .host-edit-label:first-child { margin-top: 0; }
+        .host-qr-upload { display: flex; align-items: flex-start; gap: 12px; }
+        .host-qr-preview {
+            width: 96px; height: 96px; border-radius: 8px; border: 1px solid var(--border-light);
+            background: #fff; overflow: hidden; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .host-qr-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .host-qr-upload-ops { flex: 1; min-width: 0; }
+        .host-qr-upload-ops .add-img-btn { margin-top: 0; }
+        .host-edit-err { min-height: 18px; margin: 8px 0 0; font-size: 12px; color: var(--danger); line-height: 1.5; }
+        .host-edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+        /* 右侧参数设置 */
+        .set-empty {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 7px; min-height: 260px; padding: 20px 14px; text-align: center;
+        }
+        .set-empty .se-ico {
+            width: 40px; height: 40px; border-radius: 50%; margin-bottom: 2px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #f2f3f5; color: #9aa0a6;
+        }
+        .set-empty .se-ico svg { width: 19px; height: 19px; }
+        .set-empty strong { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+        .set-empty span { font-size: 11.5px; color: var(--ink-subtle); line-height: 1.7; }
+        .set-block { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #f0f1f4; }
+        .set-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .sb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+        .sb-title { font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.5; }
+        .sb-count { font-size: 11px; color: var(--ink-subtle); }
+        .sb-tip { margin-top: 7px; font-size: 11px; color: var(--ink-subtle); line-height: 1.65; }
+        .sb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+        /* 会议介绍参数 */
+        .bg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .bg-item {
+            position: relative; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent;
+            border-radius: 8px; overflow: hidden; background: #eef0f4; cursor: pointer; transition: all 0.16s;
+        }
+        .bg-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .bg-item:hover { border-color: #b9cbe6; }
+        .bg-item.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.15); }
+        .bg-item.active::after {
+            content: '✓'; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px;
+            border-radius: 50%; background: var(--accent); color: #fff;
+            font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+        }
+        .set-input, .set-textarea {
+            width: 100%; border: 1px solid var(--border); border-radius: 8px;
+            font-family: inherit; color: var(--ink); background: #fff; font-size: 13px;
+            outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .set-input { height: 38px; padding: 0 11px; }
+        .set-textarea { min-height: 92px; padding: 9px 11px; line-height: 1.7; resize: vertical; }
+        .set-input::placeholder, .set-textarea::placeholder { color: #b3b7bf; }
+        .set-input:hover, .set-textarea:hover { border-color: #c5cad3; }
+        .set-input:focus, .set-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+
+        .img-list { display: flex; flex-direction: column; gap: 7px; }
+        .img-item {
+            display: flex; align-items: center; gap: 7px; padding: 6px;
+            border: 1px solid var(--border-light); border-radius: 9px; background: #fff; transition: all 0.16s;
+        }
+        .img-item:hover { border-color: #c9d6e8; background: #fafbff; }
+        .img-idx {
+            width: 16px; text-align: center; flex-shrink: 0;
+            font-size: 11px; font-weight: 600; color: var(--ink-subtle);
+        }
+        .img-thumb {
+            width: 62px; height: 38px; border-radius: 6px; overflow: hidden; flex-shrink: 0;
+            background: #eef0f4;
+        }
+        .img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .img-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+        .img-meta strong { font-size: 11.5px; font-weight: 500; color: var(--ink); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .img-meta em { font-style: normal; font-size: 10.5px; color: var(--ink-subtle); line-height: 1.4; }
+        .img-del {
+            width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+            border: 1px solid transparent; background: transparent; color: #b3b7bf;
+            font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.16s;
+        }
+        .img-del:hover { border-color: #f2c4c6; background: #fef2f2; color: var(--danger); }
+        .img-empty {
+            padding: 18px 10px; text-align: center; font-size: 11.5px; color: var(--ink-subtle); line-height: 1.7;
+            border: 1.5px dashed #dfe3ea; border-radius: 9px; background: #fafbfc;
+        }
+        .add-img-btn {
+            width: 100%; margin-top: 8px; height: 34px; border-radius: 8px;
+            border: 1px dashed #b9cbe6; background: #f7faff; color: var(--accent);
+            font-size: 12.5px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .add-img-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+        .seg { display: flex; padding: 2px; border-radius: 9px; background: #eef0f4; }
+        .seg-btn {
+            flex: 1; height: 30px; border: none; border-radius: 7px; background: transparent;
+            font-family: inherit; font-size: 12.5px; color: var(--ink-muted); cursor: pointer; transition: all 0.16s;
+        }
+        .seg-btn:hover { color: var(--accent); }
+        .seg-btn.active { background: #fff; color: var(--accent); font-weight: 600; box-shadow: 0 1px 4px rgba(20, 30, 60, 0.12); }
+        .set-inline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+        .set-inline > span { font-size: 12px; color: var(--ink-muted); }
+        .set-inline .filter-select select { min-width: 88px; height: 32px; font-size: 12px; }
+
+        /* 开关 */
+        .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; cursor: pointer; }
+        .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .switch .slider { position: absolute; inset: 0; background: #cfd5de; border-radius: 999px; transition: background 0.18s; }
+        .switch .slider::before {
+            content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+            border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: transform 0.18s;
+        }
+        .switch input:checked + .slider { background: var(--accent); }
+        .switch input:checked + .slider::before { transform: translateX(16px); }
+        .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.2); }
+        .switch.sm { width: 34px; height: 19px; }
+        .switch.sm .slider::before { width: 13px; height: 13px; left: 3px; top: 3px; }
+        .switch.sm input:checked + .slider::before { transform: translateX(15px); }
+
+        .filter-select { position: relative; }
+        .filter-select select {
+            height: 32px; min-width: 88px; padding: 0 26px 0 10px;
+            border: 1px solid var(--border); border-radius: 8px;
+            background: #fff; font-size: 12px; font-family: inherit; color: var(--ink);
+            appearance: none; -webkit-appearance: none; cursor: pointer; outline: none; transition: all 0.16s;
+        }
+        .filter-select select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .filter-select::after {
+            content: ''; position: absolute; right: 11px; top: 50%; width: 5px; height: 5px;
+            border-right: 1.5px solid #9aa0a6; border-bottom: 1.5px solid #9aa0a6;
+            transform: translateY(-70%) rotate(45deg); pointer-events: none;
+        }
+
+        /* ===== 图片选择弹窗 ===== */
+        .modal-mask {
+            position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.5);
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-mask.show { display: flex; }
+        .modal {
+            width: 520px; max-width: 100%; max-height: 88vh; background: #fff;
+            border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-bottom: 1px solid var(--border-light); flex-shrink: 0;
+        }
+        .modal-head h3 { font-size: 15.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .modal-close {
+            width: 28px; height: 28px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-subtle); font-size: 16px; line-height: 1; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.16s;
+        }
+        .modal-close:hover { background: #ececf0; color: var(--ink); }
+        .modal-body { flex: 1; overflow-y: auto; padding: 16px 20px 18px; }
+        .modal-body::-webkit-scrollbar { width: 5px; }
+        .modal-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .pick-tip { margin-bottom: 12px; font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
+        .pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .pick-item {
+            display: flex; flex-direction: column; gap: 7px; padding: 7px;
+            border: 1px solid var(--border-light); border-radius: 10px; background: #fff;
+            text-align: left; font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .pick-item:hover { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.08); }
+        .pick-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden; background: #eef0f4; }
+        .pick-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pick-name { font-size: 12px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+        .pick-item.used { cursor: default; opacity: 0.6; }
+        .pick-item.used:hover { border-color: var(--border-light); box-shadow: none; }
+        .pick-used {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            background: rgba(15, 23, 42, 0.45); color: #fff; font-size: 12px; font-weight: 500;
+        }
+
+        /* ===== 登录弹窗（展示页预览） ===== */
+        .login-modal { width: 400px; }
+        .lf-tip { margin-bottom: 14px; font-size: 12px; color: var(--ink-subtle); line-height: 1.7; }
+        .lf-field { margin-bottom: 13px; }
+        .lf-field label { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink-muted); }
+        .lf-code-row { display: flex; gap: 8px; }
+        .lf-code-row .set-input { flex: 1; min-width: 0; }
+        .lf-code-btn {
+            flex-shrink: 0; width: 108px; height: 38px; border: 1px solid #cfe0f5; border-radius: 8px;
+            background: #f4f9ff; color: var(--accent); font-family: inherit; font-size: 12.5px; font-weight: 500;
+            cursor: pointer; transition: all 0.16s; white-space: nowrap;
+        }
+        .lf-code-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+        .lf-code-btn:disabled { border-color: var(--border-light); background: #f7f8fa; color: #b3b7bf; cursor: not-allowed; }
+        .lf-err { min-height: 18px; margin: -3px 0 8px; font-size: 12px; color: var(--danger); line-height: 1.5; }
+        .lf-submit { width: 100%; height: 40px; }
+        .lf-foot { margin-top: 10px; text-align: center; font-size: 11.5px; color: var(--ink-subtle); line-height: 1.6; }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 1100;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 11px 18px 11px 14px;
+            background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (min-width: 1024px) {
+            body.has-sidenav .topbar { margin-left: 232px; }
+            .topbar { margin-right: 340px; }
+            body.fp-collapsed .topbar { margin-right: 40px; }
+        }
+        @media (max-width: 1259.98px) {
+            .builder { flex-wrap: wrap; height: auto; }
+            .module-panel { flex: 1 1 100%; }
+            .module-panel .bp-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+            .module-panel .mod-group-title { flex: 1 1 100%; padding: 0; margin: 0; }
+            .module-panel .mod-group-title + .mod-group-title { margin-top: 4px; }
+            .module-panel .mod-item { flex: 0 0 170px; margin-bottom: 0; }
+            .preview-panel { flex: 1 1 320px; height: 520px; }
+            .settings-panel { flex: 1 1 250px; height: 520px; }
+        }
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .breadcrumb { padding: 12px 16px 0; }
+            .main { padding: 10px 16px 24px; }
+            .builder { flex-direction: column; }
+            .preview-panel { flex: 0 0 auto; height: 520px; }
+            .settings-panel { flex: 0 0 auto; height: auto; }
+            .pick-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20, 30, 60, 0.04);
+            display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright;
+            font-size: 13px; font-weight: 600; letter-spacing: 6px; color: var(--ink-subtle);
+            align-items: center; justify-content: center; font-family: inherit; transition: all 0.2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部栏 -->
+    <header class="topbar">
+        <div class="tb-left">
+            <div class="tb-brand">
+                <span class="tb-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+                <span class="tb-name">xxx会展云</span>
+            </div>
+            <nav class="tb-nav">
+                <a class="tb-nav-item active" href="会议管理.html">会议管理</a>
+            </nav>
+        </div>
+
+        <div class="user-menu" id="userMenu">
+            <button type="button" class="user-trigger" onclick="toggleUserMenu(event)">
+                <span class="user-avatar">艺</span>
+                <span class="user-name">艺海科技</span>
+                <svg class="user-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="user-dropdown">
+                <div class="ud-head">
+                    <strong>艺海科技</strong>
+                    <span>138****8888</span>
+                </div>
+                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
+                <a class="ud-item danger" href="登录.html">退出登录</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><a href="会议管理.html">会议管理</a><span class="sep">&gt;</span><a href="会议概览.html">会议概览</a><span class="sep">&gt;</span><span class="current">会议主页配置</span>
+    </div>
+
+    <div class="main">
+        <div class="page-head">
+            <div>
+                <h2>会议主页配置</h2>
+                <p>通过模块化配置生成会议展示页面：左侧选择模块添加到页面，中间实时预览，右侧配置模块参数</p>
+            </div>
+            <button type="button" class="btn-primary" onclick="savePage()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                保存配置
+            </button>
+        </div>
+
+        <div class="builder">
+            <!-- 左：模块列表 -->
+            <aside class="builder-panel module-panel">
+                <div class="bp-head">
+                    <h3>模块列表</h3>
+                    <p>点击模块添加到页面</p>
+                </div>
+                <div class="bp-body">
+                    <div class="mod-group-title">基础模块</div>
+                    <button type="button" class="mod-item" id="modItemCarousel" onclick="addModule('carousel')">
+                        <span class="mi-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 8"/></svg>
+                        </span>
+                        <span class="mi-info">
+                            <span class="mi-top"><strong>海报轮播</strong><i class="mi-state" id="carouselState">添加</i></span>
+                            <em>多张海报轮播展示</em>
+                        </span>
+                    </button>
+
+                    <button type="button" class="mod-item" id="modItemIntro" onclick="addModule('intro')">
+                        <span class="mi-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                        </span>
+                        <span class="mi-info">
+                            <span class="mi-top"><strong>会议介绍</strong><i class="mi-state" id="introState">添加</i></span>
+                            <em>背景图、标题与描述</em>
+                        </span>
+                    </button>
+
+                    <button type="button" class="mod-item" id="modItemAgenda" onclick="addModule('agenda')">
+                        <span class="mi-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 14h3M8 17h6"/></svg>
+                        </span>
+                        <span class="mi-info">
+                            <span class="mi-top"><strong>会议议程</strong><i class="mi-state" id="agendaState">添加</i></span>
+                            <em>议程卡片列表概览</em>
+                        </span>
+                    </button>
+
+                    <button type="button" class="mod-item" id="modItemGuest" onclick="addModule('guest')">
+                        <span class="mi-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
+                        </span>
+                        <span class="mi-info">
+                            <span class="mi-top"><strong>嘉宾阵容</strong><i class="mi-state" id="guestState">添加</i></span>
+                            <em>嘉宾照片与简介展示</em>
+                        </span>
+                    </button>
+
+                    <button type="button" class="mod-item" id="modItemPartner" onclick="addModule('partner')">
+                        <span class="mi-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </span>
+                        <span class="mi-info">
+                            <span class="mi-top"><strong>合作伙伴</strong><i class="mi-state" id="partnerState">添加</i></span>
+                            <em>合作机构 logo 展示</em>
+                        </span>
+                    </button>
+
+                    <button type="button" class="mod-item" id="modItemHostinfo" onclick="addModule('hostinfo')">
+                        <span class="mi-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M9 14h2M13 10h2M13 14h2M10 21v-3h4v3"/></svg>
+                        </span>
+                        <span class="mi-info">
+                            <span class="mi-top"><strong>主承办信息</strong><i class="mi-state" id="hostinfoState">添加</i></span>
+                            <em>主承办单位与联系方式</em>
+                        </span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- 中：页面展示 -->
+            <section class="builder-panel preview-panel">
+                <div class="bp-head preview-head">
+                    <div>
+                        <h3>页面展示</h3>
+                        <p>会议展示页实时预览</p>
+                    </div>
+                    <div class="device-seg" id="deviceSeg">
+                        <button type="button" class="dev-btn active" data-device="desktop" onclick="setDevice('desktop')" title="桌面版效果">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                            <span>桌面版</span>
+                        </button>
+                        <button type="button" class="dev-btn" data-device="mobile" onclick="setDevice('mobile')" title="移动版效果">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+                            <span>移动版</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="bp-body preview-body">
+                    <div class="page-stage desktop" id="pageStage">
+                        <div class="stage-header">
+                            <div class="sh-brand">
+                                <span class="sh-logo">F</span>
+                            </div>
+                            <div class="sh-right">
+                                <div class="sh-nav">
+                                    <span class="active">首页</span>
+                                    <a href="../guest/报名.html">报名</a>
+                                </div>
+                                <div class="sh-auth" id="stageAuth"></div>
+                            </div>
+                        </div>
+                        <div class="stage-canvas" id="stageCanvas"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右：参数设置 -->
+            <aside class="builder-panel settings-panel">
+                <div class="bp-head">
+                    <h3>参数设置</h3>
+                    <p id="settingsSub">选择模块后配置参数</p>
+                </div>
+                <div class="bp-body">
+                    <div class="set-empty" id="settingsEmpty">
+                        <span class="se-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                        </span>
+                        <strong>尚未选择模块</strong>
+                        <span>点击左侧「海报轮播」「会议介绍」「会议议程」「嘉宾阵容」「合作伙伴」「主承办信息」模块添加到页面，再在右侧配置模块参数</span>
+                    </div>
+
+                    <div id="settingsCarousel" style="display:none;">
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">轮播图片</span>
+                                <span class="sb-count" id="imgCount">0 张</span>
+                            </div>
+                            <div class="img-list" id="imgList"></div>
+                            <button type="button" class="add-img-btn" onclick="openPicker()">＋ 添加轮播图片</button>
+                            <p class="sb-tip">按列表顺序依次轮播展示，可删除或添加多张海报图片</p>
+                        </div>
+
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">轮播图规格</span>
+                            </div>
+                            <div class="seg" id="specSeg">
+                                <button type="button" class="seg-btn active" data-spec="large" onclick="setSpec('large')">大</button>
+                                <button type="button" class="seg-btn" data-spec="medium" onclick="setSpec('medium')">中</button>
+                                <button type="button" class="seg-btn" data-spec="small" onclick="setSpec('small')">小</button>
+                            </div>
+                            <p class="sb-tip" id="specTip">大图规格：展示区域更高、视觉冲击力强，适合作为主视觉海报</p>
+                        </div>
+
+                        <div class="set-block">
+                            <div class="sb-row">
+                                <div>
+                                    <div class="sb-title">自动轮播</div>
+                                    <p class="sb-tip" style="margin-top:2px;">开启后轮播图将按间隔自动切换</p>
+                                </div>
+                                <label class="switch sm" title="开启/关闭自动轮播">
+                                    <input type="checkbox" id="autoToggle" checked onchange="setAuto()">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="set-inline" id="intervalRow">
+                                <span>轮播间隔</span>
+                                <div class="filter-select">
+                                    <select id="intervalSelect" aria-label="轮播间隔" onchange="setIntervalSec()">
+                                        <option value="3">3 秒</option>
+                                        <option value="5" selected>5 秒</option>
+                                        <option value="8">8 秒</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="settingsIntro" style="display:none;">
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">背景图选择</span>
+                                <span class="sb-count" id="introBgName">主视觉海报</span>
+                            </div>
+                            <div class="bg-grid" id="bgGrid"></div>
+                            <p class="sb-tip">选择会议介绍模块的背景图片，将铺满模块区域展示</p>
+                        </div>
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">标题</span>
+                                <span class="sb-count" id="introTitleCount">0 / 30</span>
+                            </div>
+                            <input type="text" class="set-input" id="introTitleInput" maxlength="30" autocomplete="off" placeholder="请输入会议介绍标题" oninput="setIntroTitle(this.value)">
+                            <p class="sb-tip">展示在会议介绍模块的标题位置</p>
+                        </div>
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">描述</span>
+                                <span class="sb-count" id="introDescCount">0 / 120</span>
+                            </div>
+                            <textarea class="set-textarea" id="introDescInput" maxlength="120" placeholder="请输入会议介绍描述内容" oninput="setIntroDesc(this.value)"></textarea>
+                            <p class="sb-tip">支持换行，展示在标题下方</p>
+                        </div>
+                    </div>
+
+                    <div id="settingsAgenda" style="display:none;">
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">背景图选择</span>
+                                <span class="sb-count" id="agendaBgName">科技峰会</span>
+                            </div>
+                            <div class="bg-grid" id="agendaBgGrid"></div>
+                            <p class="sb-tip">选择会议议程模块的背景图片，议程卡片将展示在背景图之上</p>
+                        </div>
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">议程内容</span>
+                            </div>
+                            <p class="sb-tip" style="margin-top:0;">会议议程模块内容为固定格式卡片列表（封面图、子环节数量、议程名称、活动时间、活动地点、嘉宾与子环节），数据取自议程管理，仅支持配置背景图。</p>
+                        </div>
+                    </div>
+
+                    <div id="settingsGuest" style="display:none;">
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">背景图选择</span>
+                                <span class="sb-count" id="guestBgName">嘉宾之夜</span>
+                            </div>
+                            <div class="bg-grid" id="guestBgGrid"></div>
+                            <p class="sb-tip">选择嘉宾阵容模块的背景图片，嘉宾卡片将展示在背景图之上</p>
+                        </div>
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">展示内容</span>
+                            </div>
+                            <p class="sb-tip" style="margin-top:0;">展示在嘉宾管理中开启「展示到主页」的嘉宾（照片或姓名首字头像、姓名、嘉宾类型、职务与机构、个人简介），内容为固定格式，仅支持配置背景图。</p>
+                        </div>
+                    </div>
+
+                    <div id="settingsPartner" style="display:none;">
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">模块标题</span>
+                                <span class="sb-count" id="partnerTitleCount">4 / 20</span>
+                            </div>
+                            <input type="text" class="set-input" id="partnerTitleInput" maxlength="20" autocomplete="off" placeholder="请输入模块标题" oninput="setPartnerTitle(this.value)">
+                            <p class="sb-tip">展示在合作伙伴模块上方，可修改为任意标题文字</p>
+                        </div>
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">机构 logo</span>
+                                <span class="sb-count" id="partnerLogoCount">4 个</span>
+                            </div>
+                            <div class="img-list" id="partnerLogoList"></div>
+                            <input type="file" id="logoFileInput" accept="image/*" multiple style="display:none;" onchange="handleLogoFiles(this.files); this.value='';">
+                            <button type="button" class="add-img-btn" onclick="triggerLogoUpload()">＋ 上传机构 logo</button>
+                            <p class="sb-tip">按列表顺序依次展示合作机构 logo（不展示机构名称），可上传或删除；支持 JPG / PNG / SVG 等图片格式，单张不超过 2MB，最多 12 个</p>
+                        </div>
+                    </div>
+
+                    <div id="settingsHostinfo" style="display:none;">
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">背景</span>
+                            </div>
+                            <div class="host-bg-row">
+                                <div class="host-bg-thumb" id="hostBgThumb"></div>
+                                <button type="button" class="host-edit-pill" onclick="toggleHostBgPicker()">修改</button>
+                            </div>
+                            <div class="host-bg-picker" id="hostBgPicker" style="display:none;">
+                                <div class="bg-grid" id="hostBgGrid"></div>
+                                <p class="sb-tip">默认为白色背景，也可选择预设背景图，内容将展示在背景图之上</p>
+                            </div>
+                        </div>
+
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">主承办信息</span>
+                                <button type="button" class="sb-add" onclick="openHostGroupEdit(-1)">新增</button>
+                            </div>
+                            <div class="host-list" id="hostGroupList"></div>
+                            <p class="sb-tip">点击标题或编辑按钮可修改该栏目的标题与内容（每行一条内容），按列表顺序从左到右展示</p>
+                        </div>
+
+                        <div class="set-block">
+                            <div class="sb-row">
+                                <span class="sb-title">联系信息</span>
+                                <label class="host-check">
+                                    <input type="checkbox" id="hostContactShow" checked onchange="setHostContactShow()">
+                                    <span>显示</span>
+                                </label>
+                            </div>
+                            <div id="hostContactFields">
+                                <label class="host-field-label" for="hostContactTitle">标题</label>
+                                <input type="text" class="set-input" id="hostContactTitle" maxlength="20" autocomplete="off" placeholder="请输入标题" oninput="setHostContactTitle(this.value)">
+                                <label class="host-field-label" for="hostContactContent">内容</label>
+                                <textarea class="set-textarea" id="hostContactContent" maxlength="200" placeholder="请输入联系信息内容，每行一条" oninput="setHostContactContent(this.value)"></textarea>
+                                <p class="sb-tip">每行一条内容，将按行依次展示在联系信息列中</p>
+                            </div>
+                        </div>
+
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">二维码</span>
+                                <button type="button" class="sb-add" onclick="openHostQrEdit(-1)">新增</button>
+                            </div>
+                            <div class="host-list" id="hostQrList"></div>
+                            <p class="sb-tip">二维码展示在联系信息列下方，可新增、编辑名称或删除；关闭「显示」时整列（含二维码）将隐藏</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- 选择轮播图片弹窗 -->
+    <div class="modal-mask" id="pickerMask" onclick="if (event.target === this) closePicker()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+            <div class="modal-head">
+                <h3 id="pickerTitle">添加轮播图片</h3>
+                <button type="button" class="modal-close" onclick="closePicker()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="pick-tip">选择一张海报图片添加到轮播列表，已添加的图片不可重复选择</p>
+                <div class="pick-grid" id="pickerGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主承办信息 / 二维码编辑弹窗 -->
+    <div class="modal-mask" id="hostEditMask" onclick="if (event.target === this) closeHostEdit()">
+        <div class="modal host-edit-modal" role="dialog" aria-modal="true" aria-labelledby="hostEditTitle">
+            <div class="modal-head">
+                <h3 id="hostEditTitle">编辑主承办信息</h3>
+                <button type="button" class="modal-close" onclick="closeHostEdit()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <label class="host-edit-label" for="hostEditTitleInput">标题</label>
+                <input type="text" class="set-input" id="hostEditTitleInput" maxlength="20" autocomplete="off" placeholder="请输入标题" oninput="clearHostEditErr()">
+                <div id="hostEditContentWrap">
+                    <label class="host-edit-label" for="hostEditContentInput">内容</label>
+                    <textarea class="set-textarea" id="hostEditContentInput" maxlength="300" placeholder="请输入内容，每行一条" oninput="clearHostEditErr()"></textarea>
+                    <p class="sb-tip">每行一条内容，展示时按行换行排列，最多 300 字</p>
+                </div>
+                <div id="hostEditQrWrap" style="display:none;">
+                    <div class="host-edit-label">二维码图片</div>
+                    <div class="host-qr-upload">
+                        <div class="host-qr-preview" id="hostQrPreview"></div>
+                        <div class="host-qr-upload-ops">
+                            <button type="button" class="add-img-btn" onclick="triggerHostQrUpload()">上传二维码图片</button>
+                            <input type="file" id="hostQrFileInput" accept="image/*" style="display:none;" onchange="handleHostQrFile(this.files); this.value='';">
+                            <p class="sb-tip">可选，不上传则使用默认示例二维码；支持 JPG / PNG / SVG 等图片格式，单张不超过 2MB</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="host-edit-err" id="hostEditErr"></p>
+                <div class="host-edit-actions">
+                    <button type="button" class="btn-plain" onclick="closeHostEdit()">取消</button>
+                    <button type="button" class="btn-primary" onclick="saveHostEdit()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录弹窗（展示页预览） -->
+    <div class="modal-mask" id="loginMask" onclick="if (event.target === this) closeLoginModal()">
+        <div class="modal login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+            <div class="modal-head">
+                <h3 id="loginTitle">登录</h3>
+                <button type="button" class="modal-close" onclick="closeLoginModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="lf-tip">登录后可报名参会，查看报名审核进度与入场二维码</p>
+                <div class="lf-field">
+                    <label for="loginPhone">手机号</label>
+                    <input type="tel" class="set-input" id="loginPhone" maxlength="11" inputmode="numeric" autocomplete="off" placeholder="请输入 11 位手机号" onkeydown="if (event.key === 'Enter') sendLoginCode()">
+                </div>
+                <div class="lf-field">
+                    <label for="loginCode">短信验证码</label>
+                    <div class="lf-code-row">
+                        <input type="text" class="set-input" id="loginCode" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="请输入 6 位验证码" onkeydown="if (event.key === 'Enter') submitLogin()">
+                        <button type="button" class="lf-code-btn" id="loginCodeBtn" onclick="sendLoginCode()">获取验证码</button>
+                    </div>
+                </div>
+                <p class="lf-err" id="loginErr"></p>
+                <button type="button" class="btn-primary lf-submit" onclick="submitLogin()">登录</button>
+                <p class="lf-foot">未注册的手机号验证后将自动创建账号</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="t-ico">✓</span><span id="toastText"></span>
+    </div>
+
+    <!-- 右侧功能说明面板 -->
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、页面入口与顶部栏</h4>
+                <ul>
+                    <li><strong>页面入口</strong>：从会议概览「会议配置向导 › 会议主页配置 › 去配置」或左侧「会议配置向导 › 会议主页配置」进入本页；也可从外层「会议功能目录 › 会议主页配置」进入。</li>
+                    <li><strong>顶部栏</strong>：左侧展示 xxx会展云 logo 与顶部导航「会议管理」（点击返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
+                    <li><strong>面包屑</strong>：首页 › 会议管理 › 会议概览 › 会议主页配置，其中「会议管理」「会议概览」可点击跳转。</li>
+                    <li><strong>保存配置</strong>：页面右上角「保存配置」按钮用于保存当前页面配置，未添加任何模块时会提示先添加模块。</li>
+                </ul>
+                <h4>二、三栏编辑器布局</h4>
+                <ul>
+                    <li><strong>左侧模块列表</strong>：展示可添加到展示页面的「海报轮播」「会议介绍」「会议议程」「嘉宾阵容」「合作伙伴」「主承办信息」六个模块，点击即可添加到页面。</li>
+                    <li><strong>中间页面展示</strong>：模拟会议展示页实时预览（顶部仅展示 logo 与「首页 / 报名」导航，不展示会议名称与时间）；面板顶部提供「桌面版 / 移动版」切换：桌面版页面铺满预览区域，移动版以手机宽度（375px）居中展示。</li>
+                    <li><strong>右侧参数设置</strong>：展示当前选中模块的参数配置项；未添加或未选择模块时显示空状态提示。</li>
+                </ul>
+                <h4>三、模块添加、选中与删除</h4>
+                <ul>
+                    <li><strong>添加模块</strong>：点击左侧「海报轮播」「会议介绍」「会议议程」「嘉宾阵容」「合作伙伴」或「主承办信息」，模块按添加顺序依次出现在中间页面中（页面顶部到下方排列），左侧对应模块标记为「已添加」，右侧同时展示该模块的参数配置。</li>
+                    <li><strong>选中与高亮</strong>：点击页面中的任意已添加模块可选中它，选中时模块外框高亮，右侧参数设置同步切换为该模块的配置项。</li>
+                    <li><strong>删除模块</strong>：鼠标悬停或选中模块时右上角显示「删除模块」按钮，点击并二次确认后将该模块从页面移除；若删除的是当前选中模块，右侧参数设置恢复为空状态，左侧模块列表恢复为「添加」可重新添加。</li>
+                </ul>
+                <h4>四、海报轮播模块</h4>
+                <ul>
+                    <li><strong>预览交互</strong>：轮播图支持左右箭头切换、底部圆点指示器点击切换；开启自动轮播后按设定间隔自动切换，手动切换后会重新计时。</li>
+                    <li><strong>空状态</strong>：当轮播图片全部删除后，页面内展示暂无图片占位提示，可在右侧重新添加图片。</li>
+                </ul>
+                <h4>五、会议介绍模块</h4>
+                <ul>
+                    <li><strong>模块预览</strong>：点击左侧「会议介绍」添加到页面后，以背景图叠加标题与描述的形式展示；桌面版与移动版自动适配排版。</li>
+                    <li><strong>背景图选择</strong>：右侧「参数设置 › 背景图选择」展示预设背景图缩略图，点击切换背景图，选中项显示蓝色边框与勾选标记，页面中的模块背景实时更新。</li>
+                    <li><strong>标题</strong>：单行输入框，最多 30 个字符，输入时实时更新预览中的标题并展示字数统计。</li>
+                    <li><strong>描述</strong>：多行输入框，最多 120 个字符，支持换行，输入时实时更新预览中的描述并展示字数统计；标题与描述均为空时预览显示占位提示。</li>
+                </ul>
+                <h4>六、会议议程模块</h4>
+                <ul>
+                    <li><strong>模块预览</strong>：点击左侧「会议议程」添加到页面后，以固定格式的议程卡片列表概览展示（数据参考议程管理页的示例议程）：每张卡片包含封面缩略图、子环节数量角标、活动时间、议程名称、活动地点、嘉宾姓名标签与子环节名称（单行超出省略，悬停查看完整内容）。</li>
+                    <li><strong>卡片布局</strong>：一行仅展示一张卡片（单列排列），卡片左侧为封面缩略图，右侧重点突出活动时间（主题色加粗并带时钟图标）与议程标题（加粗放大），下方依次展示地点、嘉宾与子环节信息；移动版自动收窄封面宽度与字号，议程内容为固定格式，不支持在本页编辑。</li>
+                    <li><strong>参数配置</strong>：会议议程模块仅支持配置「背景图选择」，展示 6 张预设背景图缩略图，点击切换，选中项显示蓝色边框与勾选标记，卡片列表展示在背景图之上并带暗色蒙层保证可读性。</li>
+                </ul>
+                <h4>七、嘉宾阵容模块</h4>
+                <ul>
+                    <li><strong>模块预览</strong>：点击左侧「嘉宾阵容」添加到页面后，以嘉宾卡片网格形式展示开启「展示到主页」的嘉宾（数据参考嘉宾管理页示例）：每张卡片包含嘉宾照片（未上传照片时展示姓名首字头像）、姓名、嘉宾类型标签、职务与机构、个人简介（最多展示两行，超出省略）。</li>
+                    <li><strong>展示规则</strong>：仅展示在嘉宾管理中开启「展示到主页」开关的嘉宾，未开启的嘉宾不在模块中展示；内容为固定格式，不支持在本页编辑。</li>
+                    <li><strong>参数配置</strong>：嘉宾阵容模块仅支持配置「背景图选择」，展示 6 张预设背景图缩略图，点击切换，选中项显示蓝色边框与勾选标记，嘉宾卡片展示在背景图之上并带暗色蒙层保证可读性；桌面版宽屏下卡片多列排列，移动版单列展示。</li>
+                </ul>
+                <h4>八、合作伙伴模块</h4>
+                <ul>
+                    <li><strong>模块预览</strong>：点击左侧「合作伙伴」添加到页面后，以浅色卡片展示模块标题与机构 logo 网格（初始内置 4 个示例机构 logo，仅展示 logo 图片、不展示机构名称）；桌面版多列排列，移动版两列展示，暂无 logo 时显示空状态提示。</li>
+                    <li><strong>标题修改</strong>：右侧「参数设置 › 模块标题」支持修改标题文字（最多 20 个字符），默认标题为「合作伙伴」，输入时实时更新预览中的标题并展示字数统计。</li>
+                    <li><strong>机构 logo</strong>：右侧「机构 logo」列表展示已上传的 logo（序号、logo 缩略图、展示顺序），不展示机构名称；点击「＋ 上传机构 logo」选择本地图片上传（支持 JPG / PNG / SVG 等图片格式，单张不超过 2MB，最多 12 个，可一次选择多张），上传后实时更新预览；点击列表项右侧「×」可删除对应 logo，预览实时更新。</li>
+                </ul>
+                <h4>九、主承办信息模块</h4>
+                <ul>
+                    <li><strong>模块预览</strong>：点击左侧「主承办信息」添加到页面后，以白色卡片分列展示各栏目（默认含主办单位、承办单位、合作单位与联系我们）：每列展示栏目标题及内容（每行一条），联系信息列下方展示二维码及名称（默认 3 个示例二维码：线上展会、展商参会、官方微信）；桌面版多列排列，移动版两列展示。</li>
+                    <li><strong>主承办信息栏目</strong>：右侧「主承办信息」列表展示各栏目（拖动手柄、栏目名称、编辑、删除按钮），点击「新增」或栏目名称 / 编辑按钮打开编辑弹窗，可修改标题（最多 20 字）与内容（多行文本，每行一条，最多 300 字），保存后预览实时更新；点击删除并二次确认后移除该栏目。</li>
+                    <li><strong>联系信息</strong>：右侧「联系信息」通过「显示」复选框控制联系信息列（含标题、内容与二维码）是否展示；标题（最多 20 字）与内容（多行文本，最多 200 字，每行一条）修改时实时更新预览。</li>
+                    <li><strong>二维码</strong>：右侧「二维码」列表展示已添加的二维码（名称、编辑、删除按钮），点击「新增」或编辑按钮打开弹窗，可修改二维码名称（最多 20 字）并可上传替换二维码图片（支持 JPG / PNG / SVG 等图片格式，单张不超过 2MB，不上传则使用默认示例二维码）；删除并二次确认后移除，预览实时更新。</li>
+                    <li><strong>背景</strong>：右侧「背景」展示当前背景缩略图，点击「修改」展开背景选择（默认白色背景与 6 张预设背景图），选择后模块背景实时更新。</li>
+                </ul>
+                <h4>十、展示页顶部导航与登录</h4>
+                <ul>
+                    <li><strong>顶部导航</strong>：展示页预览顶部左侧仅保留 logo，右侧导航只有「首页」与「报名」两个入口；点击「报名」跳转到 guest 目录下的统一报名页面（用户端 H5 页面）。</li>
+                    <li><strong>登录状态</strong>：未登录时顶部右侧展示「登录」按钮（含默认头像）；已登录时展示头像与脱敏手机号（如 138****8888），点击头像或手机号可展开「退出登录」。</li>
+                    <li><strong>登录弹窗</strong>：点击头像 / 「登录」按钮弹出登录弹窗，输入 11 位手机号并获取 6 位短信验证码（原型演示验证码为 123456），校验通过后关闭弹窗并切换为已登录状态；未注册的手机号验证后将自动创建账号。</li>
+                </ul>
+                <h4>十一、统一报名页面（用户端）</h4>
+                <ul>
+                    <li><strong>页面入口</strong>：会议展示页顶部导航「报名」或直接打开 guest/报名.html；页面为移动端用户端风格（430px 居中、手机状态栏 + 标题栏），与后台管理页风格区分。</li>
+                    <li><strong>顶部导航菜单</strong>：顶部栏左侧为导航按钮（原返回按钮），点击展开菜单，包含「首页」「会议详情」「会议报名」三个入口；当前页菜单项高亮，首页为原型占位提示，点击「会议详情」跳转会议详情页，点击「会议报名」回到报名页顶部。</li>
+                    <li><strong>顶部个人信息</strong>：顶部栏右侧仅展示登录手机号（脱敏显示，如 138****8000）；未登录时展示「登录」按钮，点击可在页内通过手机号 + 短信验证码登录（演示验证码 123456），登录后右侧同步展示手机号。</li>
+                    <li><strong>报名信息</strong>：不展示联系方式录入项，展示内容取自「报名管理 › 报名设置」：报名主体（企业报名 / 个人报名）、一次性报名多人（最多 10 人/次），以及启用的报名信息字段（姓名必填、年龄、所属公司、职位、行业下拉、公司介绍、个人介绍），必填字段带 * 标记并校验；提交时需已登录，报名记录关联登录手机号。</li>
+                    <li><strong>提交与审核</strong>：填写并提交后进入「待审核」状态，展示报名编号与报名信息摘要（顶部会议卡片不展示查看详情按钮，统一通过顶部导航菜单进入会议详情页）；审核通过后展示入场二维码，凭二维码现场签到入场（原型中在待审核状态提供「模拟审核通过」按钮演示审核通过后的二维码状态）。</li>
+                </ul>
+                <h4>十二、会议详情页面（用户端）</h4>
+                <ul>
+                    <li><strong>页面入口</strong>：报名页顶部导航菜单「会议详情」或直接打开 guest/会议详情.html；顶部同样提供导航菜单按钮与右侧个人信息（登录手机号 / 登录按钮）。</li>
+                    <li><strong>议程列表</strong>：顶部展示会议封面与名称，下方展示取自「议程管理」的议程列表（封面图、子环节数量、议程名称、活动时间、活动地点、嘉宾标签），点击任一议程可查看详情。</li>
+                    <li><strong>议程详情</strong>：点击议程后在同一页面切换为议程详情视图，展示议程封面与名称、活动时间 / 地点 / 议程安排、议程环节介绍、子环节时间轴（时间、子环节名称、嘉宾）以及参会嘉宾列表；顶部返回按钮与「返回议程列表」均可回到议程列表。</li>
+                </ul>
+                <h4>十三、参数设置（海报轮播）</h4>
+                <ul>
+                    <li><strong>轮播图片</strong>：展示当前轮播图片列表（序号、缩略图、名称），点击图片右侧「×」可删除该图片；点击「＋ 添加轮播图片」打开图片选择弹窗，选择预设海报添加，已添加的图片会显示「已添加」且不可重复选择。</li>
+                    <li><strong>轮播图规格</strong>：提供「大 / 中 / 小」三档，选中后页面中的轮播展示高度实时变化（桌面版与移动版分别适配对应高度），并在下方展示对应规格说明。</li>
+                    <li><strong>自动轮播</strong>：开关控制是否自动切换；开启后可设置轮播间隔（3 秒 / 5 秒 / 8 秒），关闭后仅支持手动切换。</li>
+                    <li><strong>原型说明</strong>：页面配置仅保存在当前页面内，刷新后恢复初始状态；展示页导航与登录、统一报名页面已按上述说明实现，主题等配置将在后续版本中继续完善。</li>
+                </ul>
+            </div>
+        </div>
+        <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+    </aside>
+
+    <script>
+        /* ── 右侧功能说明面板：收起 / 展开 ── */
+        function toggleFuncPanel() {
+            document.body.classList.toggle('fp-collapsed');
+        }
+
+        /* ── 基础工具 ── */
+        var toastTimer = null;
+        function $(id) { return document.getElementById(id); }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function showToast(msg) {
+            $('toastText').textContent = msg;
+            $('toast').classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+        }
+
+        /* ── 顶部用户下拉菜单 ── */
+        function toggleUserMenu(e) {
+            if (e) e.stopPropagation();
+            $('userMenu').classList.toggle('open');
+        }
+        function closeUserMenu() { $('userMenu').classList.remove('open'); }
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('#userMenu')) closeUserMenu();
+            if (!e.target.closest('#stageUserWrap')) closeStageUserMenu();
+        });
+
+        /* ── 展示页预览：登录状态与登录弹窗 ── */
+        var STAGE_USER_KEY = 'meetingPreviewUserPhone';
+        var stageUser = null;       // { phone: '13800138000' }
+        var loginCode = '';         // 演示验证码
+        var codeTimer = null;
+        var codeCountdown = 0;
+
+        function maskPhone(p) {
+            return String(p || '').replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+        }
+        function renderStageAuth() {
+            var box = $('stageAuth');
+            if (!box) return;
+            if (stageUser) {
+                box.innerHTML = '<div class="sh-user-wrap" id="stageUserWrap">'
+                    + '<button type="button" class="sh-user" onclick="toggleStageUserMenu(event)" title="已登录：' + esc(stageUser.phone) + '">'
+                    + '<span class="sh-ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg></span>'
+                    + '<span class="sh-phone">' + esc(maskPhone(stageUser.phone)) + '</span>'
+                    + '</button>'
+                    + '<div class="sh-user-menu">'
+                    + '<button type="button" class="danger" onclick="stageLogout()">退出登录</button>'
+                    + '</div>'
+                    + '</div>';
+            } else {
+                box.innerHTML = '<button type="button" class="sh-login-btn" onclick="openLoginModal()" title="点击登录">'
+                    + '<span class="sh-ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg></span>'
+                    + '<span>登录</span>'
+                    + '</button>';
+            }
+        }
+        function toggleStageUserMenu(e) {
+            if (e) e.stopPropagation();
+            var w = $('stageUserWrap');
+            if (w) w.classList.toggle('open');
+        }
+        function closeStageUserMenu() {
+            var w = $('stageUserWrap');
+            if (w) w.classList.remove('open');
+        }
+        function stageLogout() {
+            closeStageUserMenu();
+            stageUser = null;
+            try { localStorage.removeItem(STAGE_USER_KEY); } catch (err) {}
+            renderStageAuth();
+            showToast('已退出登录');
+        }
+        function resetLoginForm() {
+            $('loginPhone').value = '';
+            $('loginCode').value = '';
+            $('loginErr').textContent = '';
+            loginCode = '';
+            clearInterval(codeTimer);
+            codeTimer = null;
+            codeCountdown = 0;
+            var btn = $('loginCodeBtn');
+            btn.disabled = false;
+            btn.textContent = '获取验证码';
+        }
+        function openLoginModal() {
+            resetLoginForm();
+            $('loginMask').classList.add('show');
+            lockBody();
+            setTimeout(function () { $('loginPhone').focus(); }, 60);
+        }
+        function closeLoginModal() {
+            $('loginMask').classList.remove('show');
+            clearInterval(codeTimer);
+            codeTimer = null;
+            lockBody();
+        }
+        function sendLoginCode() {
+            var phone = $('loginPhone').value.replace(/\s/g, '');
+            $('loginErr').textContent = '';
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                $('loginErr').textContent = '请输入正确的 11 位手机号';
+                return;
+            }
+            if (codeCountdown > 0) return;
+            loginCode = '123456';
+            codeCountdown = 60;
+            var btn = $('loginCodeBtn');
+            btn.disabled = true;
+            btn.textContent = codeCountdown + 's 后重发';
+            codeTimer = setInterval(function () {
+                codeCountdown--;
+                if (codeCountdown <= 0) {
+                    clearInterval(codeTimer);
+                    codeTimer = null;
+                    btn.disabled = false;
+                    btn.textContent = '重新获取';
+                } else {
+                    btn.textContent = codeCountdown + 's 后重发';
+                }
+            }, 1000);
+            showToast('验证码已发送，演示验证码：123456');
+        }
+        function submitLogin() {
+            var phone = $('loginPhone').value.replace(/\s/g, '');
+            var code = $('loginCode').value.replace(/\s/g, '');
+            $('loginErr').textContent = '';
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                $('loginErr').textContent = '请输入正确的 11 位手机号';
+                return;
+            }
+            if (!loginCode) {
+                $('loginErr').textContent = '请先获取短信验证码';
+                return;
+            }
+            if (!/^\d{6}$/.test(code)) {
+                $('loginErr').textContent = '请输入 6 位数字短信验证码';
+                return;
+            }
+            if (code !== loginCode) {
+                $('loginErr').textContent = '验证码不正确，请重新输入';
+                return;
+            }
+            stageUser = { phone: phone };
+            try { localStorage.setItem(STAGE_USER_KEY, phone); } catch (err) {}
+            closeLoginModal();
+            renderStageAuth();
+            showToast('登录成功');
+        }
+
+        /* ── 预设海报图片 ── */
+        var PRESETS = [
+            { id: 'p1', src: '../asset/covers/cover-1.svg', name: '主视觉海报' },
+            { id: 'p2', src: '../asset/covers/cover-2.svg', name: '科技峰会' },
+            { id: 'p3', src: '../asset/covers/cover-3.svg', name: '嘉宾之夜' },
+            { id: 'p4', src: '../asset/covers/cover-4.svg', name: '开幕盛典' },
+            { id: 'p5', src: '../asset/covers/cover-5.svg', name: '创新论坛' },
+            { id: 'p6', src: '../asset/covers/cover-6.svg', name: '报名开启' }
+        ];
+        /* ── 默认机构 logo 图片（示例数据，可通过上传追加或删除）── */
+        var DEFAULT_LOGOS = [
+            '../asset/logos/logo-1.svg',
+            '../asset/logos/logo-2.svg',
+            '../asset/logos/logo-3.svg',
+            '../asset/logos/logo-4.svg'
+        ];
+        var PARTNER_MAX_LOGOS = 12;
+        var PARTNER_LOGO_MAX_SIZE = 2 * 1024 * 1024;
+        /* ── 主承办信息默认内容与二维码示例 ── */
+        var HOST_DEFAULT_GROUPS = [
+            { title: '主办单位', content: '某某市人民政府\n某某市人民政府\n某某市人民政府\n某某市人民政府\n某某市人民政府\n某某市人民政府\n某某市人民政府' },
+            { title: '承办单位', content: '某某市人民政府\n国家某集团单位' },
+            { title: '合作单位', content: '富青会展云\n富青会展云\n富青会展云\n富青会展云\n富青会展云' }
+        ];
+        var HOST_DEFAULT_QRS = [
+            { name: '线上展会', src: '../asset/qrcodes/qr-1.svg' },
+            { name: '展商参会', src: '../asset/qrcodes/qr-2.svg' },
+            { name: '官方微信', src: '../asset/qrcodes/qr-3.svg' }
+        ];
+        var HOST_DEFAULT_QR_SRC = '../asset/qrcodes/qr-1.svg';
+        var HOST_QR_MAX_SIZE = 2 * 1024 * 1024;
+        var SPECS = {
+            large: { label: '大', tip: '大图规格：展示区域更高、视觉冲击力强，适合作为主视觉海报' },
+            medium: { label: '中', tip: '中图规格：展示区域适中，兼顾海报展示与页面留白' },
+            small: { label: '小', tip: '小图规格：展示区域更紧凑，适合多模块组合的页面' }
+        };
+        var previewDevice = 'desktop'; // desktop | mobile
+
+        /* ── 页面状态 ── */
+        var MODULE_NAMES = { carousel: '海报轮播', intro: '会议介绍', agenda: '会议议程', guest: '嘉宾阵容', partner: '合作伙伴', hostinfo: '主承办信息' };
+        var pageState = {
+            carousel: {
+                added: false,
+                images: PRESETS.slice(0, 3).map(function (p) { return { id: p.id, src: p.src, name: p.name }; }),
+                spec: 'large',
+                auto: true,
+                interval: 5,
+                index: 0
+            },
+            intro: {
+                added: false,
+                bg: 'p1',
+                title: '2026 未来科技峰会',
+                desc: '汇聚全球科技创新力量，共探人工智能、数字产业与未来商业的无限可能。'
+            },
+            agenda: {
+                added: false,
+                bg: 'p2'
+            },
+            guest: {
+                added: false,
+                bg: 'p3'
+            },
+            partner: {
+                added: false,
+                title: '合作伙伴',
+                logos: DEFAULT_LOGOS.map(function (src) { return { src: src }; })
+            },
+            hostinfo: {
+                added: false,
+                bg: '',
+                groups: HOST_DEFAULT_GROUPS.map(function (g) { return { title: g.title, content: g.content }; }),
+                contact: { show: true, title: '联系我们', content: '中国XXX展会办公室\n电话：XXX-XXXXXXXX' },
+                qrcodes: HOST_DEFAULT_QRS.map(function (q) { return { name: q.name, src: q.src }; })
+            }
+        };
+        var hostEditState = null; // { kind: 'group' | 'qr', index: -1 | n, src: '' }
+        var moduleOrder = []; // 已添加到页面的模块顺序
+        var selectedModule = null;
+        var autoTimer = null;
+
+        function findPreset(id) {
+            for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i];
+            return null;
+        }
+
+        /* ── 会议议程固定内容（参考议程管理示例数据）── */
+        var AGENDA_DATA = [
+            {
+                name: '2026 国际数字会展峰会主论坛',
+                start: '2026-03-18T09:00', end: '2026-03-18T17:30',
+                place: '艺海国际会议中心 · 主会议',
+                cover: '../asset/covers/cover-1.svg',
+                subs: ['开幕致辞', '主题演讲：数字会展新趋势', '圆桌对话：会展数字化转型'],
+                guests: ['张伟', '李娜', '王强', '赵敏', '刘洋']
+            },
+            {
+                name: '艺海科创中心新品发布会',
+                start: '2026-03-25T14:00', end: '2026-03-25T16:30',
+                place: '艺海科创中心报告厅',
+                cover: '../asset/covers/cover-3.svg',
+                subs: ['新品揭幕', '媒体问答'],
+                guests: ['张伟', '李娜', '陈晨', '刘洋']
+            },
+            {
+                name: '艺海滨江客户答谢晚宴',
+                start: '2026-04-02T18:00', end: '2026-04-02T21:00',
+                place: '艺海滨江宴会厅',
+                cover: '../asset/covers/cover-2.svg',
+                subs: ['晚宴签到'],
+                guests: ['李娜', '王强']
+            }
+        ];
+        function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+        function fmtDT(v) {
+            if (!v) return '';
+            var d = new Date(v);
+            if (isNaN(d.getTime())) return v;
+            return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        }
+        function fmtRange(start, end) {
+            if (!start) return '时间待定';
+            var s = fmtDT(start);
+            if (!end) return s;
+            var e = fmtDT(end);
+            if (s.slice(0, 10) === e.slice(0, 10)) return s + ' ~ ' + e.slice(11);
+            return s + ' ~ ' + e;
+        }
+
+        /* ── 嘉宾阵容固定内容（取自嘉宾管理中开启「展示到主页」的嘉宾）── */
+        var GUEST_SHOWCASE = [
+            { name: '张伟', type: '演讲嘉宾', title: '产品总监 · 艺海科技', bio: '深耕会展数字化产品设计 10 年，主导多个大型智慧会展项目。', photo: '../asset/avatars/avatar-1.svg' },
+            { name: '李娜', type: '演讲嘉宾', title: '市场总监 · 星辰传媒', bio: '专注品牌营销与会展传播，拥有丰富的整合营销经验。', photo: '' },
+            { name: '赵敏', type: '特邀嘉宾', title: '教授 · 复旦大学', bio: '会展经济与管理研究方向学者，多次参与行业标准制定。', photo: '../asset/avatars/avatar-2.svg' },
+            { name: '陈晨', type: '主持嘉宾', title: '运营负责人 · 艺海科技', bio: '负责大型会议活动运营与现场统筹。', photo: '' }
+        ];
+        function guestTypeClass(t) {
+            if (t === '演讲嘉宾') return 'speech';
+            if (t === '圆桌嘉宾') return 'round';
+            if (t === '主持嘉宾') return 'host';
+            return 'vip';
+        }
+
+        function lockBody() {
+            var open = $('pickerMask').classList.contains('show') || $('loginMask').classList.contains('show') || $('hostEditMask').classList.contains('show');
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+
+        /* ── 左侧模块列表 ── */
+        function syncModuleItem() {
+            var itemIds = {
+                carousel: ['modItemCarousel', 'carouselState'],
+                intro: ['modItemIntro', 'introState'],
+                agenda: ['modItemAgenda', 'agendaState'],
+                guest: ['modItemGuest', 'guestState'],
+                partner: ['modItemPartner', 'partnerState'],
+                hostinfo: ['modItemHostinfo', 'hostinfoState']
+            };
+            Object.keys(itemIds).forEach(function (type) {
+                var st = pageState[type];
+                var item = $(itemIds[type][0]);
+                var state = $(itemIds[type][1]);
+                if (!item || !state) return;
+                item.classList.toggle('added', st.added);
+                item.classList.toggle('active', st.added && selectedModule === type);
+                state.textContent = st.added ? '已添加' : '添加';
+                state.classList.toggle('done', st.added);
+                state.classList.toggle('todo', !st.added);
+            });
+        }
+        function addModule(type) {
+            if (!MODULE_NAMES[type]) return;
+            var st = pageState[type];
+            var isNew = !st.added;
+            if (isNew) {
+                st.added = true;
+                moduleOrder.push(type);
+            }
+            selectedModule = type;
+            syncModuleItem();
+            renderCanvas();
+            syncSettings();
+            if (isNew) showToast('已添加「' + MODULE_NAMES[type] + '」模块，可在右侧配置参数');
+        }
+        function selectModule(type) {
+            if (!MODULE_NAMES[type] || !pageState[type].added) return;
+            selectedModule = type;
+            syncModuleItem();
+            renderCanvas();
+            syncSettings();
+        }
+        function setDevice(mode) {
+            if (mode !== 'desktop' && mode !== 'mobile') return;
+            previewDevice = mode;
+            document.querySelectorAll('#deviceSeg .dev-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-device') === mode);
+            });
+            var stage = $('pageStage');
+            stage.classList.toggle('desktop', mode === 'desktop');
+            stage.classList.toggle('mobile', mode === 'mobile');
+            renderCanvas();
+        }
+        function removeModule(type) {
+            if (!MODULE_NAMES[type]) return;
+            var st = pageState[type];
+            if (!st.added) return;
+            if (!confirm('确定从页面中删除「' + MODULE_NAMES[type] + '」模块吗？')) return;
+            st.added = false;
+            if (type === 'carousel') st.index = 0;
+            var idx = moduleOrder.indexOf(type);
+            if (idx > -1) moduleOrder.splice(idx, 1);
+            if (selectedModule === type) selectedModule = null;
+            syncModuleItem();
+            renderCanvas();
+            syncSettings();
+            showToast('已从页面删除「' + MODULE_NAMES[type] + '」模块');
+        }
+
+        /* ── 中间页面展示渲染 ── */
+        function moduleToolsHtml(type) {
+            return '<div class="sm-tools">'
+                + '<button type="button" class="sm-tool del" title="从页面删除该模块" onclick="event.stopPropagation(); removeModule(\'' + type + '\')">'
+                +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>'
+                +   '<span>删除模块</span>'
+                + '</button>'
+                + '</div>';
+        }
+        function carouselModuleHtml() {
+            var c = pageState.carousel;
+            var slides, dots = '';
+            if (c.images.length) {
+                slides = c.images.map(function (img) {
+                    return '<div class="slide"><img src="' + esc(img.src) + '" alt="' + esc(img.name) + '"></div>';
+                }).join('');
+                dots = c.images.map(function (img, i) {
+                    return '<button type="button" class="dot' + (i === c.index ? ' active' : '') + '" onclick="event.stopPropagation(); goSlide(' + i + ')" aria-label="第 ' + (i + 1) + ' 张"></button>';
+                }).join('');
+            } else {
+                slides = '<div class="slide-empty">暂无轮播图片，请在右侧「参数设置」中添加海报图片</div>';
+            }
+            var arrows = c.images.length > 1
+                ? '<button type="button" class="car-arrow prev" onclick="event.stopPropagation(); stepSlide(-1)" aria-label="上一张">'
+                    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>'
+                + '<button type="button" class="car-arrow next" onclick="event.stopPropagation(); stepSlide(1)" aria-label="下一张">'
+                    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
+                : '';
+            var selected = selectedModule === 'carousel' ? ' selected' : '';
+            return '<div class="stage-module' + selected + '" id="stageCarousel" onclick="selectModule(\'carousel\')">'
+                + moduleToolsHtml('carousel')
+                + '<div class="carousel spec-' + c.spec + '">'
+                +   '<div class="car-track">' + slides + '</div>'
+                +   arrows
+                +   (dots ? '<div class="car-dots">' + dots + '</div>' : '')
+                + '</div>'
+                + '</div>';
+        }
+        function introModuleHtml() {
+            var info = pageState.intro;
+            var preset = findPreset(info.bg) || PRESETS[0];
+            var inner;
+            if (info.title && info.desc) {
+                inner = '<div class="intro-title">' + esc(info.title) + '</div><p class="intro-desc">' + esc(info.desc) + '</p>';
+            } else if (info.title) {
+                inner = '<div class="intro-title">' + esc(info.title) + '</div>';
+            } else if (info.desc) {
+                inner = '<p class="intro-desc">' + esc(info.desc) + '</p>';
+            } else {
+                inner = '<div class="intro-empty">请在右侧「参数设置」中填写标题与描述</div>';
+            }
+            var selected = selectedModule === 'intro' ? ' selected' : '';
+            return '<div class="stage-module' + selected + '" id="stageIntro" onclick="selectModule(\'intro\')">'
+                + moduleToolsHtml('intro')
+                + '<div class="intro-card">'
+                +   '<img class="intro-bg" src="' + esc(preset.src) + '" alt="">'
+                +   '<div class="intro-inner">' + inner + '</div>'
+                + '</div>'
+                + '</div>';
+        }
+        function agendaModuleHtml() {
+            var st = pageState.agenda;
+            var preset = findPreset(st.bg) || PRESETS[0];
+            var cards = AGENDA_DATA.map(function (a) {
+                var guestsHtml = a.guests.length
+                    ? a.guests.map(function (n) { return '<span class="ag-chip">' + esc(n) + '</span>'; }).join('')
+                    : '<em style="font-style:normal;color:#b0b4bb;">暂未添加</em>';
+                var subNames = a.subs.join(' / ');
+                return '<div class="agenda-card">'
+                    + '<div class="ag-cover">'
+                        + '<img src="' + esc(a.cover) + '" alt="' + esc(a.name) + '">'
+                        + '<span class="ag-sub-count">' + a.subs.length + ' 个子环节</span>'
+                    + '</div>'
+                    + '<div class="ag-body">'
+                        + '<div class="ag-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>' + esc(fmtRange(a.start, a.end)) + '</div>'
+                        + '<div class="ag-name">' + esc(a.name) + '</div>'
+                        + '<div class="ag-meta">'
+                            + '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>' + esc(a.place) + '</span>'
+                        + '</div>'
+                        + '<div class="ag-row"><span class="ag-label">嘉宾</span><div class="ag-guests">' + guestsHtml + '</div></div>'
+                        + '<div class="ag-row"><span class="ag-label">子环节</span><div class="ag-sub-line" title="' + esc(subNames) + '">' + esc(subNames) + '</div></div>'
+                    + '</div>'
+                    + '</div>';
+            }).join('');
+            var selected = selectedModule === 'agenda' ? ' selected' : '';
+            return '<div class="stage-module' + selected + '" id="stageAgenda" onclick="selectModule(\'agenda\')">'
+                + moduleToolsHtml('agenda')
+                + '<div class="agenda-wrap">'
+                +   '<img class="agenda-bg" src="' + esc(preset.src) + '" alt="">'
+                +   '<div class="agenda-grid">' + cards + '</div>'
+                + '</div>'
+                + '</div>';
+        }
+        function guestModuleHtml() {
+            var st = pageState.guest;
+            var preset = findPreset(st.bg) || PRESETS[0];
+            var cards = GUEST_SHOWCASE.map(function (g, i) {
+                var avatar = g.photo
+                    ? '<div class="guest-ava"><img src="' + esc(g.photo) + '" alt="' + esc(g.name) + ' 照片"></div>'
+                    : '<div class="guest-ava av' + ((i % 3) + 1) + '">' + esc(g.name.charAt(0)) + '</div>';
+                return '<div class="guest-card">'
+                    + avatar
+                    + '<div class="guest-main">'
+                        + '<div class="guest-name-row">'
+                            + '<span class="guest-name">' + esc(g.name) + '</span>'
+                            + '<span class="guest-type ' + guestTypeClass(g.type) + '">' + esc(g.type) + '</span>'
+                        + '</div>'
+                        + '<div class="guest-title">' + esc(g.title) + '</div>'
+                        + '<p class="guest-bio">' + esc(g.bio) + '</p>'
+                    + '</div>'
+                    + '</div>';
+            }).join('');
+            var selected = selectedModule === 'guest' ? ' selected' : '';
+            return '<div class="stage-module' + selected + '" id="stageGuest" onclick="selectModule(\'guest\')">'
+                + moduleToolsHtml('guest')
+                + '<div class="guest-wrap">'
+                +   '<img class="guest-bg" src="' + esc(preset.src) + '" alt="">'
+                +   '<div class="guest-grid">' + cards + '</div>'
+                + '</div>'
+                + '</div>';
+        }
+        function partnerModuleHtml() {
+            var st = pageState.partner;
+            var title = String(st.title || '').trim();
+            var titleHtml = title ? '<div class="partner-title">' + esc(st.title) + '</div>' : '';
+            var body;
+            if (st.logos.length) {
+                body = '<div class="partner-grid">'
+                    + st.logos.map(function (l) {
+                        return '<div class="partner-item"><img src="' + esc(l.src) + '" alt="机构 logo"></div>';
+                    }).join('')
+                    + '</div>';
+            } else {
+                body = '<div class="partner-empty">暂无合作机构 logo，请在右侧「参数设置」中添加</div>';
+            }
+            var selected = selectedModule === 'partner' ? ' selected' : '';
+            return '<div class="stage-module' + selected + '" id="stagePartner" onclick="selectModule(\'partner\')">'
+                + moduleToolsHtml('partner')
+                + '<div class="partner-wrap">'
+                +   titleHtml
+                +   body
+                + '</div>'
+                + '</div>';
+        }
+        function hostinfoModuleHtml() {
+            var st = pageState.hostinfo;
+            var preset = st.bg ? findPreset(st.bg) : null;
+            var wrapStyle = '';
+            if (preset) {
+                wrapStyle = ' style="background-image:linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), url(\'' + esc(preset.src) + '\'); background-size:cover; background-position:center;"';
+            }
+            function linesHtml(text) {
+                var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length; });
+                if (!lines.length) return '';
+                return '<div class="host-col-body">' + lines.map(function (l) {
+                    return '<span class="host-line">' + esc(l) + '</span>';
+                }).join('') + '</div>';
+            }
+            function titleHtml(t) {
+                var v = String(t || '').trim();
+                return v ? '<div class="host-col-title">' + esc(t) + '</div>' : '';
+            }
+            var cols = st.groups.map(function (g) {
+                return '<div class="host-col">' + titleHtml(g.title) + linesHtml(g.content) + '</div>';
+            }).join('');
+            if (st.contact.show) {
+                var cLines = linesHtml(st.contact.content);
+                var qrs = '';
+                if (st.qrcodes.length) {
+                    qrs = '<div class="host-qrs">' + st.qrcodes.map(function (qr) {
+                        return '<div class="host-qr"><img src="' + esc(qr.src) + '" alt="' + esc(qr.name) + '"><span>' + esc(qr.name) + '</span></div>';
+                    }).join('') + '</div>';
+                }
+                cols += '<div class="host-col host-contact">' + titleHtml(st.contact.title) + cLines + qrs + '</div>';
+            }
+            var inner = cols
+                ? '<div class="host-cols">' + cols + '</div>'
+                : '<div class="host-empty">暂无主承办信息，请在右侧「参数设置」中添加栏目</div>';
+            var selected = selectedModule === 'hostinfo' ? ' selected' : '';
+            return '<div class="stage-module' + selected + '" id="stageHostinfo" onclick="selectModule(\'hostinfo\')">'
+                + moduleToolsHtml('hostinfo')
+                + '<div class="host-wrap"' + wrapStyle + '>' + inner + '</div>'
+                + '</div>';
+        }
+        function renderCanvas() {
+            var canvas = $('stageCanvas');
+            if (!moduleOrder.length) {
+                canvas.innerHTML = '<div class="stage-empty">'
+                    + '<span class="se-ico">+</span>'
+                    + '<strong>页面暂无内容</strong>'
+                    + '<span>点击左侧「海报轮播」「会议介绍」「会议议程」「嘉宾阵容」「合作伙伴」「主承办信息」模块，添加到会议展示页面</span>'
+                    + '</div>';
+                restartAuto();
+                return;
+            }
+            var html = moduleOrder.map(function (type) {
+                if (type === 'carousel') return carouselModuleHtml();
+                if (type === 'intro') return introModuleHtml();
+                if (type === 'agenda') return agendaModuleHtml();
+                if (type === 'guest') return guestModuleHtml();
+                if (type === 'partner') return partnerModuleHtml();
+                if (type === 'hostinfo') return hostinfoModuleHtml();
+                return '';
+            }).join('');
+            html += '<div class="stage-more">从左侧模块列表继续添加模块，丰富会议展示页面</div>';
+            canvas.innerHTML = html;
+            updateCarouselPosition();
+            restartAuto();
+        }
+        function updateCarouselPosition() {
+            var c = pageState.carousel;
+            var track = document.querySelector('#stageCarousel .car-track');
+            if (track) track.style.transform = 'translateX(-' + (c.index * 100) + '%)';
+            document.querySelectorAll('#stageCarousel .dot').forEach(function (d, i) {
+                d.classList.toggle('active', i === c.index);
+            });
+        }
+        function goSlide(i) {
+            var c = pageState.carousel;
+            if (i < 0 || i >= c.images.length) return;
+            c.index = i;
+            updateCarouselPosition();
+            restartAuto();
+        }
+        function stepSlide(d) {
+            var c = pageState.carousel;
+            if (c.images.length < 2) return;
+            c.index = (c.index + d + c.images.length) % c.images.length;
+            updateCarouselPosition();
+            restartAuto();
+        }
+        function restartAuto() {
+            clearInterval(autoTimer);
+            autoTimer = null;
+            var c = pageState.carousel;
+            if (!c.added || !c.auto || c.images.length < 2) return;
+            autoTimer = setInterval(function () { stepSlide(1); }, c.interval * 1000);
+        }
+
+        /* ── 右侧参数设置 ── */
+        function syncSettings() {
+            var show = !!selectedModule && !!pageState[selectedModule] && pageState[selectedModule].added;
+            $('settingsEmpty').style.display = show ? 'none' : 'flex';
+            $('settingsCarousel').style.display = (show && selectedModule === 'carousel') ? 'block' : 'none';
+            $('settingsIntro').style.display = (show && selectedModule === 'intro') ? 'block' : 'none';
+            $('settingsAgenda').style.display = (show && selectedModule === 'agenda') ? 'block' : 'none';
+            $('settingsGuest').style.display = (show && selectedModule === 'guest') ? 'block' : 'none';
+            $('settingsPartner').style.display = (show && selectedModule === 'partner') ? 'block' : 'none';
+            $('settingsHostinfo').style.display = (show && selectedModule === 'hostinfo') ? 'block' : 'none';
+            $('settingsSub').textContent = show ? MODULE_NAMES[selectedModule] : '选择模块后配置参数';
+            if (!show) return;
+            if (selectedModule === 'carousel') {
+                var c = pageState.carousel;
+                document.querySelectorAll('#specSeg .seg-btn').forEach(function (b) {
+                    b.classList.toggle('active', b.getAttribute('data-spec') === c.spec);
+                });
+                $('specTip').textContent = SPECS[c.spec].tip;
+                $('autoToggle').checked = c.auto;
+                $('intervalRow').style.display = c.auto ? 'flex' : 'none';
+                $('intervalSelect').value = String(c.interval);
+                renderImageList();
+            } else if (selectedModule === 'intro') {
+                syncIntroSettings();
+            } else if (selectedModule === 'agenda') {
+                syncAgendaSettings();
+            } else if (selectedModule === 'guest') {
+                syncGuestSettings();
+            } else if (selectedModule === 'partner') {
+                syncPartnerSettings();
+            } else if (selectedModule === 'hostinfo') {
+                syncHostSettings();
+            }
+        }
+        function syncBgGrid(gridId, nameId, currentBg, handlerName) {
+            var preset = findPreset(currentBg) || PRESETS[0];
+            $(nameId).textContent = preset.name;
+            $(gridId).innerHTML = PRESETS.map(function (p) {
+                return '<button type="button" class="bg-item' + (p.id === currentBg ? ' active' : '') + '" data-bg="' + p.id + '" title="' + esc(p.name) + '" onclick="' + handlerName + '(\'' + p.id + '\')">'
+                    + '<img src="' + esc(p.src) + '" alt="' + esc(p.name) + '"></button>';
+            }).join('');
+        }
+        function syncAgendaSettings() {
+            syncBgGrid('agendaBgGrid', 'agendaBgName', pageState.agenda.bg, 'setAgendaBg');
+        }
+        function setAgendaBg(id) {
+            var p = findPreset(id);
+            if (!p) return;
+            pageState.agenda.bg = id;
+            syncBgGrid('agendaBgGrid', 'agendaBgName', id, 'setAgendaBg');
+            renderCanvas();
+        }
+        function syncGuestSettings() {
+            syncBgGrid('guestBgGrid', 'guestBgName', pageState.guest.bg, 'setGuestBg');
+        }
+        function setGuestBg(id) {
+            var p = findPreset(id);
+            if (!p) return;
+            pageState.guest.bg = id;
+            syncBgGrid('guestBgGrid', 'guestBgName', id, 'setGuestBg');
+            renderCanvas();
+        }
+        function syncIntroSettings() {
+            var info = pageState.intro;
+            var preset = findPreset(info.bg) || PRESETS[0];
+            $('introBgName').textContent = preset.name;
+            $('bgGrid').innerHTML = PRESETS.map(function (p) {
+                return '<button type="button" class="bg-item' + (p.id === info.bg ? ' active' : '') + '" data-bg="' + p.id + '" title="' + esc(p.name) + '" onclick="setIntroBg(\'' + p.id + '\')">'
+                    + '<img src="' + esc(p.src) + '" alt="' + esc(p.name) + '"></button>';
+            }).join('');
+            $('introTitleInput').value = info.title;
+            $('introDescInput').value = info.desc;
+            $('introTitleCount').textContent = info.title.length + ' / 30';
+            $('introDescCount').textContent = info.desc.length + ' / 120';
+        }
+        function setIntroBg(id) {
+            var p = findPreset(id);
+            if (!p) return;
+            pageState.intro.bg = id;
+            $('introBgName').textContent = p.name;
+            document.querySelectorAll('#bgGrid .bg-item').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-bg') === id);
+            });
+            renderCanvas();
+        }
+        function setIntroTitle(v) {
+            pageState.intro.title = v;
+            $('introTitleCount').textContent = v.length + ' / 30';
+            renderCanvas();
+        }
+        function setIntroDesc(v) {
+            pageState.intro.desc = v;
+            $('introDescCount').textContent = v.length + ' / 120';
+            renderCanvas();
+        }
+        function renderImageList() {
+            var c = pageState.carousel;
+            $('imgCount').textContent = c.images.length + ' 张';
+            var box = $('imgList');
+            if (!c.images.length) {
+                box.innerHTML = '<div class="img-empty">尚未添加轮播图片<br>点击下方按钮添加海报</div>';
+                return;
+            }
+            box.innerHTML = c.images.map(function (img, i) {
+                return '<div class="img-item">'
+                    + '<span class="img-idx">' + (i + 1) + '</span>'
+                    + '<div class="img-thumb"><img src="' + esc(img.src) + '" alt=""></div>'
+                    + '<div class="img-meta"><strong>' + esc(img.name) + '</strong><em>' + (i === 0 ? '首张展示' : '第 ' + (i + 1) + ' 张') + '</em></div>'
+                    + '<button type="button" class="img-del" title="删除图片" onclick="removeImage(' + i + ')">×</button>'
+                    + '</div>';
+            }).join('');
+        }
+        function removeImage(i) {
+            var c = pageState.carousel;
+            var img = c.images[i];
+            if (!img) return;
+            c.images.splice(i, 1);
+            if (c.index >= c.images.length) c.index = Math.max(0, c.images.length - 1);
+            renderImageList();
+            renderCanvas();
+            showToast('已删除轮播图片「' + img.name + '」');
+        }
+        function setSpec(spec) {
+            if (!SPECS[spec]) return;
+            pageState.carousel.spec = spec;
+            syncSettings();
+            renderCanvas();
+        }
+        function setAuto() {
+            pageState.carousel.auto = $('autoToggle').checked;
+            $('intervalRow').style.display = pageState.carousel.auto ? 'flex' : 'none';
+            restartAuto();
+        }
+        function setIntervalSec() {
+            pageState.carousel.interval = Number($('intervalSelect').value) || 5;
+            restartAuto();
+        }
+
+        /* ── 添加轮播图片弹窗 ── */
+        function openPicker() {
+            var c = pageState.carousel;
+            $('pickerGrid').innerHTML = PRESETS.map(function (p) {
+                var used = c.images.some(function (img) { return img.id === p.id; });
+                return '<button type="button" class="pick-item' + (used ? ' used' : '') + '"'
+                    + (used ? ' disabled' : ' onclick="pickImage(\'' + p.id + '\')"') + '>'
+                    + '<span class="pick-thumb"><img src="' + esc(p.src) + '" alt="' + esc(p.name) + '">'
+                    + (used ? '<span class="pick-used">已添加</span>' : '')
+                    + '</span>'
+                    + '<span class="pick-name">' + esc(p.name) + '</span>'
+                    + '</button>';
+            }).join('');
+            $('pickerMask').classList.add('show');
+            lockBody();
+        }
+        function closePicker() {
+            $('pickerMask').classList.remove('show');
+            lockBody();
+        }
+        function pickImage(id) {
+            var c = pageState.carousel;
+            var preset = null;
+            for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) preset = PRESETS[i];
+            if (!preset) return;
+            if (c.images.some(function (img) { return img.id === id; })) {
+                showToast('该图片已在轮播列表中');
+                return;
+            }
+            c.images.push({ id: preset.id, src: preset.src, name: preset.name });
+            closePicker();
+            renderImageList();
+            renderCanvas();
+            showToast('已添加轮播图片「' + preset.name + '」');
+        }
+
+        /* ── 合作伙伴模块参数设置 ── */
+        function syncPartnerSettings() {
+            var st = pageState.partner;
+            $('partnerTitleInput').value = st.title;
+            $('partnerTitleCount').textContent = st.title.length + ' / 20';
+            renderPartnerLogoList();
+        }
+        function renderPartnerLogoList() {
+            var st = pageState.partner;
+            $('partnerLogoCount').textContent = st.logos.length + ' 个';
+            var box = $('partnerLogoList');
+            if (!st.logos.length) {
+                box.innerHTML = '<div class="img-empty">尚未上传机构 logo<br>点击下方按钮上传 logo 图片</div>';
+                return;
+            }
+            box.innerHTML = st.logos.map(function (l, i) {
+                return '<div class="img-item">'
+                    + '<span class="img-idx">' + (i + 1) + '</span>'
+                    + '<div class="img-thumb logo-thumb"><img src="' + esc(l.src) + '" alt=""></div>'
+                    + '<div class="img-meta"><strong>' + (i === 0 ? '首位展示' : '第 ' + (i + 1) + ' 个展示') + '</strong></div>'
+                    + '<button type="button" class="img-del" title="删除 logo" onclick="removePartnerLogo(' + i + ')">×</button>'
+                    + '</div>';
+            }).join('');
+        }
+        function setPartnerTitle(v) {
+            pageState.partner.title = v;
+            $('partnerTitleCount').textContent = v.length + ' / 20';
+            renderCanvas();
+        }
+        function removePartnerLogo(i) {
+            var st = pageState.partner;
+            if (!st.logos[i]) return;
+            st.logos.splice(i, 1);
+            renderPartnerLogoList();
+            renderCanvas();
+            showToast('已删除第 ' + (i + 1) + ' 个机构 logo');
+        }
+
+        /* ── 上传机构 logo 图片 ── */
+        function triggerLogoUpload() {
+            var st = pageState.partner;
+            if (st.logos.length >= PARTNER_MAX_LOGOS) {
+                showToast('最多上传 ' + PARTNER_MAX_LOGOS + ' 个机构 logo');
+                return;
+            }
+            $('logoFileInput').click();
+        }
+        function handleLogoFiles(files) {
+            var st = pageState.partner;
+            var list = Array.prototype.slice.call(files || []);
+            if (!list.length) return;
+            var room = PARTNER_MAX_LOGOS - st.logos.length;
+            if (room <= 0) {
+                showToast('最多上传 ' + PARTNER_MAX_LOGOS + ' 个机构 logo');
+                return;
+            }
+            var accepted = [], skippedType = 0, skippedSize = 0, skippedOverflow = 0;
+            for (var i = 0; i < list.length; i++) {
+                var f = list[i];
+                if (!f || !/^image\//.test(f.type || '')) { skippedType++; continue; }
+                if (f.size > PARTNER_LOGO_MAX_SIZE) { skippedSize++; continue; }
+                if (accepted.length >= room) { skippedOverflow++; continue; }
+                accepted.push(f);
+            }
+            if (!accepted.length) {
+                if (skippedType) showToast('仅支持上传图片文件（JPG / PNG / SVG 等）');
+                else if (skippedSize) showToast('单张 logo 图片不能超过 2MB');
+                else showToast('最多上传 ' + PARTNER_MAX_LOGOS + ' 个机构 logo');
+                return;
+            }
+            var idx = 0, failed = 0;
+            function next() {
+                if (idx >= accepted.length) {
+                    renderPartnerLogoList();
+                    renderCanvas();
+                    var added = accepted.length - failed;
+                    var ignored = failed + skippedType + skippedSize + skippedOverflow;
+                    showToast('已上传 ' + added + ' 个机构 logo' + (ignored ? '，' + ignored + ' 个未添加' : ''));
+                    return;
+                }
+                var file = accepted[idx++];
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    st.logos.push({ src: e.target.result });
+                    next();
+                };
+                reader.onerror = function () { failed++; next(); };
+                reader.readAsDataURL(file);
+            }
+            next();
+        }
+
+        /* ── 主承办信息模块参数设置 ── */
+        var HOST_DRAG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+        var HOST_EDIT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+        var HOST_DEL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+
+        function syncHostSettings() {
+            var st = pageState.hostinfo;
+            $('hostBgPicker').style.display = 'none';
+            syncHostBg();
+            $('hostContactShow').checked = st.contact.show;
+            $('hostContactTitle').value = st.contact.title;
+            $('hostContactContent').value = st.contact.content;
+            $('hostContactFields').style.display = st.contact.show ? 'block' : 'none';
+            renderHostGroupList();
+            renderHostQrList();
+        }
+        function syncHostBg() {
+            var st = pageState.hostinfo;
+            var preset = st.bg ? findPreset(st.bg) : null;
+            $('hostBgThumb').innerHTML = preset ? '<img src="' + esc(preset.src) + '" alt="背景预览">' : '';
+            $('hostBgGrid').innerHTML = '<button type="button" class="host-bg-opt' + (!st.bg ? ' active' : '') + '" onclick="setHostBg(\'\')">默认</button>'
+                + PRESETS.map(function (p) {
+                    return '<button type="button" class="bg-item' + (st.bg === p.id ? ' active' : '') + '" title="' + esc(p.name) + '" onclick="setHostBg(\'' + p.id + '\')">'
+                        + '<img src="' + esc(p.src) + '" alt="' + esc(p.name) + '"></button>';
+                }).join('');
+        }
+        function toggleHostBgPicker() {
+            var box = $('hostBgPicker');
+            var open = box.style.display === 'none';
+            if (open) syncHostBg();
+            box.style.display = open ? 'block' : 'none';
+        }
+        function setHostBg(id) {
+            if (id !== '' && !findPreset(id)) return;
+            pageState.hostinfo.bg = id;
+            syncHostBg();
+            $('hostBgPicker').style.display = 'none';
+            renderCanvas();
+            showToast(id ? '已更换模块背景' : '已恢复默认白色背景');
+        }
+        function setHostContactShow() {
+            pageState.hostinfo.contact.show = $('hostContactShow').checked;
+            $('hostContactFields').style.display = pageState.hostinfo.contact.show ? 'block' : 'none';
+            renderCanvas();
+        }
+        function setHostContactTitle(v) {
+            pageState.hostinfo.contact.title = v;
+            renderCanvas();
+        }
+        function setHostContactContent(v) {
+            pageState.hostinfo.contact.content = v;
+            renderCanvas();
+        }
+        function renderHostGroupList() {
+            var st = pageState.hostinfo;
+            var box = $('hostGroupList');
+            if (!st.groups.length) {
+                box.innerHTML = '<div class="img-empty">暂无主承办信息栏目<br>点击右上角「新增」添加</div>';
+                return;
+            }
+            box.innerHTML = st.groups.map(function (g, i) {
+                var name = g.title || '未命名栏目';
+                return '<div class="host-row">'
+                    + '<span class="host-drag" aria-hidden="true">' + HOST_DRAG_ICON + '</span>'
+                    + '<button type="button" class="host-row-title" onclick="openHostGroupEdit(' + i + ')" title="' + esc(name) + '">' + esc(name) + '</button>'
+                    + '<button type="button" class="host-act edit" title="编辑" onclick="openHostGroupEdit(' + i + ')">' + HOST_EDIT_ICON + '</button>'
+                    + '<button type="button" class="host-act del" title="删除" onclick="removeHostGroup(' + i + ')">' + HOST_DEL_ICON + '</button>'
+                    + '</div>';
+            }).join('');
+        }
+        function renderHostQrList() {
+            var st = pageState.hostinfo;
+            var box = $('hostQrList');
+            if (!st.qrcodes.length) {
+                box.innerHTML = '<div class="img-empty">暂未添加二维码<br>点击右上角「新增」添加</div>';
+                return;
+            }
+            box.innerHTML = st.qrcodes.map(function (qr, i) {
+                var name = qr.name || '未命名二维码';
+                return '<div class="host-row">'
+                    + '<span class="host-drag" aria-hidden="true">' + HOST_DRAG_ICON + '</span>'
+                    + '<button type="button" class="host-row-title" onclick="openHostQrEdit(' + i + ')" title="' + esc(name) + '">' + esc(name) + '</button>'
+                    + '<button type="button" class="host-act edit" title="编辑" onclick="openHostQrEdit(' + i + ')">' + HOST_EDIT_ICON + '</button>'
+                    + '<button type="button" class="host-act del" title="删除" onclick="removeHostQr(' + i + ')">' + HOST_DEL_ICON + '</button>'
+                    + '</div>';
+            }).join('');
+        }
+        function removeHostGroup(i) {
+            var st = pageState.hostinfo;
+            var g = st.groups[i];
+            if (!g) return;
+            var name = g.title || '未命名栏目';
+            if (!confirm('确定删除「' + name + '」栏目吗？')) return;
+            st.groups.splice(i, 1);
+            renderHostGroupList();
+            renderCanvas();
+            showToast('已删除「' + name + '」栏目');
+        }
+        function removeHostQr(i) {
+            var st = pageState.hostinfo;
+            var qr = st.qrcodes[i];
+            if (!qr) return;
+            var name = qr.name || '未命名二维码';
+            if (!confirm('确定删除二维码「' + name + '」吗？')) return;
+            st.qrcodes.splice(i, 1);
+            renderHostQrList();
+            renderCanvas();
+            showToast('已删除二维码「' + name + '」');
+        }
+
+        /* ── 主承办信息 / 二维码编辑弹窗 ── */
+        function clearHostEditErr() {
+            if ($('hostEditErr')) $('hostEditErr').textContent = '';
+        }
+        function openHostGroupEdit(i) {
+            var st = pageState.hostinfo;
+            var isNew = i < 0;
+            var g = isNew ? { title: '', content: '' } : st.groups[i];
+            if (!g) return;
+            hostEditState = { kind: 'group', index: i, src: '' };
+            $('hostEditTitle').textContent = (isNew ? '新增' : '编辑') + '主承办信息';
+            $('hostEditTitleInput').placeholder = '请输入标题';
+            $('hostEditTitleInput').value = g.title;
+            $('hostEditContentInput').value = g.content;
+            $('hostEditContentWrap').style.display = 'block';
+            $('hostEditQrWrap').style.display = 'none';
+            $('hostEditErr').textContent = '';
+            $('hostEditMask').classList.add('show');
+            lockBody();
+            setTimeout(function () { $('hostEditTitleInput').focus(); }, 60);
+        }
+        function openHostQrEdit(i) {
+            var st = pageState.hostinfo;
+            var isNew = i < 0;
+            var qr = isNew ? { name: '', src: '' } : st.qrcodes[i];
+            if (!qr) return;
+            hostEditState = { kind: 'qr', index: i, src: qr.src || '' };
+            $('hostEditTitle').textContent = (isNew ? '新增' : '编辑') + '二维码';
+            $('hostEditTitleInput').placeholder = '请输入二维码名称';
+            $('hostEditTitleInput').value = qr.name;
+            $('hostEditContentWrap').style.display = 'none';
+            $('hostEditQrWrap').style.display = 'block';
+            $('hostEditErr').textContent = '';
+            renderHostQrPreview();
+            $('hostEditMask').classList.add('show');
+            lockBody();
+            setTimeout(function () { $('hostEditTitleInput').focus(); }, 60);
+        }
+        function renderHostQrPreview() {
+            var src = (hostEditState && hostEditState.src) ? hostEditState.src : HOST_DEFAULT_QR_SRC;
+            $('hostQrPreview').innerHTML = '<img src="' + esc(src) + '" alt="二维码预览">';
+        }
+        function triggerHostQrUpload() {
+            $('hostQrFileInput').click();
+        }
+        function handleHostQrFile(files) {
+            var f = files && files[0];
+            if (!f) return;
+            if (!/^image\//.test(f.type || '')) {
+                $('hostEditErr').textContent = '仅支持上传图片文件（JPG / PNG / SVG 等）';
+                return;
+            }
+            if (f.size > HOST_QR_MAX_SIZE) {
+                $('hostEditErr').textContent = '单张二维码图片不能超过 2MB';
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                if (!hostEditState || hostEditState.kind !== 'qr') return;
+                hostEditState.src = e.target.result;
+                $('hostEditErr').textContent = '';
+                renderHostQrPreview();
+            };
+            reader.onerror = function () { $('hostEditErr').textContent = '图片读取失败，请重新选择'; };
+            $('hostEditErr').textContent = '';
+            reader.readAsDataURL(f);
+        }
+        function closeHostEdit() {
+            $('hostEditMask').classList.remove('show');
+            hostEditState = null;
+            lockBody();
+        }
+        function saveHostEdit() {
+            if (!hostEditState) return;
+            var st = pageState.hostinfo;
+            var title = $('hostEditTitleInput').value.trim();
+            if (!title) {
+                $('hostEditErr').textContent = '请输入标题';
+                $('hostEditTitleInput').focus();
+                return;
+            }
+            if (hostEditState.kind === 'group') {
+                var content = $('hostEditContentInput').value.replace(/\r/g, '').replace(/^\s+|\s+$/g, '');
+                if (hostEditState.index < 0) {
+                    st.groups.push({ title: title, content: content });
+                    showToast('已新增「' + title + '」栏目');
+                } else {
+                    var g = st.groups[hostEditState.index];
+                    if (!g) return;
+                    g.title = title;
+                    g.content = content;
+                    showToast('已保存「' + title + '」栏目');
+                }
+                closeHostEdit();
+                renderHostGroupList();
+                renderCanvas();
+            } else if (hostEditState.kind === 'qr') {
+                var src = hostEditState.src || HOST_DEFAULT_QR_SRC;
+                if (hostEditState.index < 0) {
+                    st.qrcodes.push({ name: title, src: src });
+                    showToast('已新增二维码「' + title + '」');
+                } else {
+                    var qr = st.qrcodes[hostEditState.index];
+                    if (!qr) return;
+                    qr.name = title;
+                    qr.src = src;
+                    showToast('已保存二维码「' + title + '」');
+                }
+                closeHostEdit();
+                renderHostQrList();
+                renderCanvas();
+            }
+        }
+
+        /* ── 保存配置 ── */
+        function savePage() {
+            if (!pageState.carousel.added) {
+                showToast('请先从左侧模块列表添加模块到页面');
+                return;
+            }
+            showToast('会议主页配置已保存');
+        }
+
+        /* ── 全局 Esc 关闭 ── */
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if ($('pickerMask').classList.contains('show')) {
+                closePicker();
+            } else if ($('loginMask').classList.contains('show')) {
+                closeLoginModal();
+            } else if ($('hostEditMask').classList.contains('show')) {
+                closeHostEdit();
+            } else {
+                closeUserMenu();
+            }
+        });
+
+        /* ── 初始化 ── */
+        try {
+            var savedPhone = localStorage.getItem(STAGE_USER_KEY);
+            if (savedPhone && /^1[3-9]\d{9}$/.test(savedPhone)) stageUser = { phone: savedPhone };
+        } catch (err) {}
+        renderStageAuth();
+        syncModuleItem();
+        renderCanvas();
+        syncSettings();
+    </script>
+    <script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

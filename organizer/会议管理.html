@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>会场概览 - xxx会展云</title>
+    <title>会议管理 - xxx会展云</title>
     <link rel="stylesheet" href="../asset/admin-sidebar.css">
-    <link rel="stylesheet" href="../asset/venue-sidebar.css">
     <style>
         :root {
             --accent: #0066cc;
@@ -13,6 +12,7 @@
             --accent-soft: rgba(0, 102, 204, 0.08);
             --danger: #e5484d;
             --success: #1a9f5b;
+            --warning: #d97706;
             --ink: #1d1d1f;
             --ink-muted: #3f424b;
             --ink-subtle: #86868b;
@@ -38,7 +38,6 @@
             display: flex; align-items: center; justify-content: space-between;
             padding: 0 24px; background: #fff; border-bottom: 1px solid #e8eaee;
         }
-        .tb-left { display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0; }
         .tb-brand { display: flex; align-items: center; gap: 9px; }
         .tb-logo {
             width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
@@ -48,6 +47,7 @@
         }
         .tb-logo svg { width: 17px; height: 17px; color: #fff; }
         .tb-name { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; color: var(--ink); }
+        .tb-left { display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0; }
         .tb-nav { display: flex; align-items: center; height: 100%; gap: 6px; }
         .tb-nav-item {
             position: relative; display: inline-flex; align-items: center; height: 100%;
@@ -98,102 +98,97 @@
 
         /* ===== 面包屑与内容区 ===== */
         .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
-        .breadcrumb a { color: var(--ink-subtle); }
-        .breadcrumb a:hover { color: var(--accent); }
         .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
         .breadcrumb .current { color: var(--ink); font-weight: 500; }
         .main { padding: 16px 24px 40px; }
 
-        /* ===== 详情布局：用户侧菜单 + 内容 ===== */
-        .detail-layout { display: flex; align-items: flex-start; gap: 16px; }
-        .detail-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-
-        /* ===== 会场卡片 ===== */
-        .venue-profile {
-            display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+        /* ===== 当前用户卡片 ===== */
+        .user-card {
+            display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
             background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-            padding: 18px;
+            padding: 24px 26px; margin-bottom: 22px;
         }
-        .vp-cover {
-            position: relative; flex: 0 0 200px; aspect-ratio: 16 / 9;
-            border-radius: 12px; overflow: hidden; background: #e8eef5;
+        .uc-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+        .uc-avatar {
+            width: 62px; height: 62px; border-radius: 16px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc 65%, #004d99);
+            color: #fff; font-size: 24px; font-weight: 700;
+            box-shadow: 0 8px 18px rgba(0, 102, 204, 0.24);
         }
-        .vp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .vp-status {
-            position: absolute; top: 8px; right: 8px;
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; line-height: 1.5;
-            color: var(--success); background: rgba(255, 255, 255, 0.94);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        .uc-info { min-width: 0; }
+        .uc-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .uc-title h2 { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .tag {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.5;
         }
-        .vp-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
-        .vp-info { flex: 1; min-width: 220px; }
-        .vp-info h2 { font-size: 18px; font-weight: 600; color: var(--ink); line-height: 1.45; }
-        .vp-addr {
-            display: flex; align-items: flex-start; gap: 5px; margin-top: 7px;
-            font-size: 12.5px; color: var(--ink-subtle); line-height: 1.6;
+        .tag.blue { background: var(--accent-soft); color: var(--accent); }
+        .tag.green { background: rgba(26, 159, 91, 0.1); color: var(--success); }
+        .tag.green i { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+        .uc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--ink-subtle); }
+        .uc-meta em { font-style: normal; color: var(--ink-muted); font-weight: 500; }
+        .uc-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #cfd3d9; }
+        .uc-stat {
+            display: flex; flex-direction: column; align-items: center;
+            padding-left: 26px; border-left: 1px solid #f0f1f4; flex-shrink: 0;
         }
-        .vp-addr svg { width: 13px; height: 13px; flex-shrink: 0; margin-top: 2px; color: #9aa0a6; }
-        .vp-stats { display: flex; gap: 10px; margin-top: 13px; flex-wrap: wrap; }
-        .vp-stat {
-            flex: 1; min-width: 96px; padding: 9px 12px;
-            border-radius: 10px; background: #f7f8fa;
-        }
-        .vp-stat strong { display: block; font-size: 17px; font-weight: 700; color: var(--accent); line-height: 1.25; }
-        .vp-stat span { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-subtle); line-height: 1.4; }
-        .vp-owner { margin-top: 10px; font-size: 12.5px; color: var(--ink-subtle); }
-        .vp-owner em { font-style: normal; color: var(--ink-muted); font-weight: 500; }
+        .uc-stat strong { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+        .uc-stat span { margin-top: 4px; font-size: 12px; color: var(--ink-subtle); }
 
-        /* ===== 会场配置向导 ===== */
-        .wizard-card {
-            background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-            padding: 22px 24px 18px;
+        /* ===== 会议列表 ===== */
+        .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+        .sh-title { display: flex; align-items: baseline; gap: 10px; }
+        .sh-title h3 { font-size: 17px; font-weight: 600; color: var(--ink); }
+        .sh-count { font-size: 12.5px; color: var(--ink-subtle); }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            height: 38px; padding: 0 18px; border: none; border-radius: 8px;
+            background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2); transition: all 0.18s;
         }
-        .wizard-head {
-            display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-            padding-bottom: 14px; border-bottom: 1px solid #f0f1f4;
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .venue-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px; align-items: stretch;
         }
-        .wizard-head h3 { font-size: 16.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-        .wizard-head p { margin-top: 5px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.65; }
-        .wizard-count {
-            flex-shrink: 0; padding: 4px 10px; border-radius: 999px;
-            background: var(--accent-soft); color: var(--accent);
-            font-size: 12px; font-weight: 500; white-space: nowrap;
+        .venue-card {
+            background: #fff; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex; flex-direction: column;
+            color: inherit; text-decoration: none; cursor: pointer;
         }
-        .wizard-step {
-            display: flex; align-items: flex-start; gap: 14px;
-            padding: 18px 0; border-bottom: 1px solid #f0f1f4;
+        .venue-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.16), 0 14px 30px rgba(20, 30, 60, 0.1);
         }
-        .wizard-step:last-child { border-bottom: none; padding-bottom: 8px; }
-        .step-num {
-            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+        .venue-cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #e8eef5; flex-shrink: 0; }
+        .venue-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+        .venue-card:hover .venue-cover img { transform: scale(1.04); }
+        .venue-body { padding: 15px 17px; display: flex; flex-direction: column; justify-content: center; flex: 1; }
+        .venue-body h4 { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+
+        .venue-add {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+            min-height: 200px; padding: 24px 16px;
+            border: 1.5px dashed #c8d2e0; border-radius: 16px; background: #fbfcfe;
+            color: var(--ink-muted); font-family: inherit; cursor: pointer; transition: all 0.18s;
+        }
+        .venue-add:hover { border-color: var(--accent); background: #f4f9ff; color: var(--accent); }
+        .va-plus {
+            width: 44px; height: 44px; border-radius: 50%; margin-bottom: 4px;
             display: flex; align-items: center; justify-content: center;
             background: var(--accent-soft); color: var(--accent);
-            font-size: 13.5px; font-weight: 700;
+            font-size: 26px; font-weight: 300; line-height: 1; transition: all 0.18s;
         }
-        .step-main { flex: 1; min-width: 0; }
-        .step-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .step-title-row h4 { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-        .step-badge {
-            padding: 2px 8px; border-radius: 999px; background: #f5f6f8;
-            font-size: 11px; color: var(--ink-subtle); line-height: 1.5;
-        }
-        .step-desc { margin-top: 5px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.7; }
-        .step-subs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-        .sub-label { font-size: 11.5px; color: var(--ink-subtle); }
-        .sub-pill {
-            padding: 3px 10px; border-radius: 999px; border: 1px solid #e3e7ee;
-            background: #f9fafc; color: var(--ink-muted); font-size: 12px; font-family: inherit;
-            line-height: 1.6; cursor: pointer; transition: all 0.16s;
-        }
-        .sub-pill:hover { border-color: var(--accent); background: #f4f9ff; color: var(--accent); }
-        .step-btn {
-            flex-shrink: 0; height: 32px; padding: 0 12px; margin-top: 1px;
-            border: 1px solid #c9d6e8; border-radius: 7px; background: #fff;
-            color: var(--accent); font-size: 12.5px; font-weight: 500; font-family: inherit;
-            cursor: pointer; white-space: nowrap; transition: all 0.16s;
-        }
-        .step-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .venue-add:hover .va-plus { background: var(--accent); color: #fff; }
+        .va-text { font-size: 14px; font-weight: 600; }
+        .va-sub { font-size: 12px; color: var(--ink-subtle); }
+        .venue-add:hover .va-sub { color: var(--accent); opacity: 0.8; }
 
         /* ===== 轻提示 ===== */
         .toast {
@@ -222,10 +217,8 @@
             .topbar { padding: 0 16px; }
             .breadcrumb { padding: 14px 16px 0; }
             .main { padding: 14px 16px 32px; }
-            .vp-cover { flex: 1 1 100%; }
-            .wizard-card { padding: 18px 16px 14px; }
-            .wizard-step { flex-wrap: wrap; }
-            .step-btn { margin-left: 44px; }
+            .user-card { padding: 20px; }
+            .uc-stat { padding-left: 0; border-left: none; flex-direction: row; gap: 8px; align-items: baseline; }
         }
 
         /* ===== 右侧功能说明面板 ===== */
@@ -292,7 +285,7 @@
                 <span class="tb-name">xxx会展云</span>
             </div>
             <nav class="tb-nav">
-                <a class="tb-nav-item active" href="会场管理.html">会场管理</a>
+                <a class="tb-nav-item active" href="会议管理.html">会议管理</a>
             </nav>
         </div>
 
@@ -314,98 +307,77 @@
     </header>
 
     <div class="breadcrumb">
-        <a href="会场管理.html">首页</a><span class="sep">&gt;</span><a href="会场管理.html">会场管理</a><span class="sep">&gt;</span><span class="current">会场概览</span>
+        <span>首页</span><span class="sep">&gt;</span><span class="current">会议管理</span>
     </div>
 
     <div class="main">
-        <div class="detail-layout">
-            <!-- 用户侧会场菜单（公用模块 venue-sidebar.js 注入） -->
-            <div id="venueSidebar" class="venue-sidebar-slot"></div>
-
-            <div class="detail-content">
-                <!-- 会场卡片 -->
-                <section class="venue-profile">
-                    <div class="vp-cover">
-                        <img src="../asset/covers/cover-1.svg" alt="艺海国际会议中心 · 主会场 封面">
-                        <span class="vp-status"><i></i>已启用</span>
+        <!-- 当前用户卡片 -->
+        <section class="user-card">
+            <div class="uc-left">
+                <div class="uc-avatar">艺</div>
+                <div class="uc-info">
+                    <div class="uc-title">
+                        <h2>艺海科技</h2>
+                        <span class="tag blue">企业</span>
+                        <span class="tag green"><i></i>已认证</span>
                     </div>
-                    <div class="vp-info">
-                        <h2>艺海国际会议中心 · 主会场</h2>
-                        <p class="vp-addr">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                            <span>上海市浦东新区世纪大道 100 号</span>
-                        </p>
-                        <div class="vp-stats">
-                            <div class="vp-stat">
-                                <strong>1200 人</strong>
-                                <span>可容纳人数</span>
-                            </div>
-                            <div class="vp-stat">
-                                <strong>8 间</strong>
-                                <span>会议室数量</span>
-                            </div>
-                        </div>
-                        <div class="vp-owner">所属主办方：<em>艺海科技</em></div>
+                    <div class="uc-meta">
+                        <span>登录手机号 <em>138****8888</em></span>
+                        <span class="dot"></span>
+                        <span>入驻时间 <em>2026-01-12</em></span>
+                        <span class="dot"></span>
+                        <span>账号状态 <em>正常</em></span>
                     </div>
-                </section>
-
-                <!-- 会场配置向导 -->
-                <section class="wizard-card">
-                    <div class="wizard-head">
-                        <div>
-                            <h3>会场配置向导</h3>
-                            <p>按步骤完成会场配置，依次设置会场主页、活动流程与人员管理</p>
-                        </div>
-                        <span class="wizard-count">共 3 步</span>
-                    </div>
-
-                    <div class="wizard-step">
-                        <div class="step-num">1</div>
-                        <div class="step-main">
-                            <div class="step-title-row">
-                                <h4>会场主页配置</h4>
-                                <span class="step-badge">基础配置</span>
-                            </div>
-                            <p class="step-desc">配置会场封面、会场介绍、主办方信息及联系方式等主页展示内容。</p>
-                        </div>
-                        <button type="button" class="step-btn" onclick="openTodo('会场主页配置')">去配置 →</button>
-                    </div>
-
-                    <div class="wizard-step">
-                        <div class="step-num">2</div>
-                        <div class="step-main">
-                            <div class="step-title-row">
-                                <h4>活动流程配置</h4>
-                                <span class="step-badge">流程编排</span>
-                            </div>
-                            <p class="step-desc">编排活动整体流程与时间节点，配置现场环节与动线安排。</p>
-                            <div class="step-subs">
-                                <span class="sub-label">子版块</span>
-                                <button type="button" class="sub-pill" onclick="openTodo('会议排期管理')">会议排期管理</button>
-                            </div>
-                        </div>
-                        <button type="button" class="step-btn" onclick="openTodo('活动流程配置')">去配置 →</button>
-                    </div>
-
-                    <div class="wizard-step">
-                        <div class="step-num">3</div>
-                        <div class="step-main">
-                            <div class="step-title-row">
-                                <h4>人员管理</h4>
-                                <span class="step-badge">人员协同</span>
-                            </div>
-                            <p class="step-desc">管理参会相关角色与人员信息，支持嘉宾、工作人员及报名人员管理。</p>
-                            <div class="step-subs">
-                                <span class="sub-label">子版块</span>
-                                <button type="button" class="sub-pill" onclick="openTodo('嘉宾管理')">嘉宾管理</button>
-                                <button type="button" class="sub-pill" onclick="openTodo('工作人员管理')">工作人员管理</button>
-                                <button type="button" class="sub-pill" onclick="openTodo('报名管理')">报名管理</button>
-                            </div>
-                        </div>
-                        <button type="button" class="step-btn" onclick="openTodo('人员管理')">去配置 →</button>
-                    </div>
-                </section>
+                </div>
             </div>
+            <div class="uc-stat">
+                <strong>3</strong>
+                <span>会议总数</span>
+            </div>
+        </section>
+
+        <!-- 会议列表 -->
+        <div class="section-head">
+            <div class="sh-title">
+                <h3>我的会议</h3>
+                <span class="sh-count">共 3 个</span>
+            </div>
+            <button type="button" class="btn-primary" onclick="newVenue()">＋ 新建会议</button>
+        </div>
+
+        <div class="venue-grid">
+            <a class="venue-card" href="会议概览.html">
+                <div class="venue-cover">
+                    <img src="../asset/covers/cover-1.svg" alt="艺海国际会议中心 · 主会议 封面">
+                </div>
+                <div class="venue-body">
+                    <h4>艺海国际会议中心 · 主会议</h4>
+                </div>
+            </a>
+
+            <a class="venue-card" href="会议概览.html">
+                <div class="venue-cover">
+                    <img src="../asset/covers/cover-2.svg" alt="艺海滨江宴会厅 封面">
+                </div>
+                <div class="venue-body">
+                    <h4>艺海滨江宴会厅</h4>
+                </div>
+            </a>
+
+            <a class="venue-card" href="会议概览.html">
+                <div class="venue-cover">
+                    <img src="../asset/covers/cover-3.svg" alt="艺海科创中心报告厅 封面">
+                </div>
+                <div class="venue-body">
+                    <h4>艺海科创中心报告厅</h4>
+                </div>
+            </a>
+
+            <button type="button" class="venue-add" onclick="newVenue()">
+                <span class="va-plus">+</span>
+                <span class="va-text">新建会议</span>
+                <span class="va-sub">创建新的会议场地</span>
+            </button>
         </div>
     </div>
 
@@ -422,26 +394,26 @@
                 <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
             </div>
             <div class="fp-body">
-                <h4>一、顶部栏与两套左侧菜单</h4>
+                <h4>一、顶部栏</h4>
                 <ul>
-                    <li><strong>顶部栏</strong>：左侧展示 xxx会展云 logo 与顶部导航「会场管理」（当前高亮，点击返回会场管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
-                    <li><strong>外层功能目录</strong>：页面最左侧深色「会议功能目录」为开发/产品查看页面清单用。</li>
-                    <li><strong>用户侧会场菜单</strong>：内容区左侧白色菜单为实际用户使用的会场内部导航，与「会议功能目录」相互独立；由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，会议详情的其他页面同样引用这两份文件即可复用。</li>
+                    <li><strong>品牌展示</strong>：左侧展示 xxx会展云 logo 与名称。</li>
+                    <li><strong>顶部导航</strong>：顶部导航栏含「会议管理」入口并高亮当前项，点击可回到会议管理页。</li>
+                    <li><strong>当前登录用户</strong>：右侧展示当前登录用户头像与主办方名称「艺海科技」，点击展开下拉菜单，含账号资料（原型占位）和退出登录（返回主办方登录页）。</li>
                 </ul>
-                <h4>二、会场概览菜单与入口说明</h4>
+                <h4>二、当前用户卡片</h4>
                 <ul>
-                    <li><strong>当前页高亮</strong>：左侧菜单第一项「会场概览」为当前页并高亮；在会场管理页点击任意会场卡片进入本页。</li>
-                    <li><strong>会场配置向导菜单</strong>：菜单下方分组包含「会场主页配置」「活动流程配置」（子版块：会议排期管理）、「人员管理」（子版块：嘉宾管理、工作人员管理、报名管理），子页面待制作，点击以轻提示占位。</li>
+                    <li><strong>账号信息</strong>：展示当前登录主办方的头像、名称、账号类型（企业）、认证状态（已认证）、登录手机号、入驻时间及账号状态。</li>
+                    <li><strong>会议总数</strong>：卡片右侧展示当前主办方名下的会议数量，与下方会议列表数量一致。</li>
                 </ul>
-                <h4>三、会场卡片</h4>
+                <h4>三、会议列表</h4>
                 <ul>
-                    <li><strong>会场信息</strong>：展示当前会场封面图、启用状态、会场名称、地址、可容纳人数、会议室数量及所属主办方。</li>
+                    <li><strong>卡片网格</strong>：展示当前主办方名下的所有会议，每张卡片包含封面图与会议名称。</li>
+                    <li><strong>进入详情</strong>：点击任意会议卡片进入该会议的详情页「会议概览」。</li>
+                    <li><strong>新建入口</strong>：列表末尾提供虚线「新建会议」卡片，与右上角「＋ 新建会议」按钮功能一致。</li>
                 </ul>
-                <h4>四、会场配置向导</h4>
+                <h4>四、新建会议</h4>
                 <ul>
-                    <li><strong>步骤一 会场主页配置</strong>：配置会场封面、介绍、主办方信息与联系方式等主页内容，点击「去配置」进入对应页面（原型占位提示）。</li>
-                    <li><strong>步骤二 活动流程配置</strong>：编排活动流程与时间节点；子版块「会议排期管理」可点击进入（原型占位提示）。</li>
-                    <li><strong>步骤三 人员管理</strong>：管理与会人员；包含子版块「嘉宾管理」「工作人员管理」「报名管理」，均可点击进入（原型占位提示）。</li>
+                    <li><strong>入口说明</strong>：点击右上角「＋ 新建会议」按钮或列表末尾虚线卡片，进入新建会议页面，填写活动名称、活动时间、行业并上传封面海报。</li>
                 </ul>
             </div>
         </div>
@@ -480,12 +452,11 @@
             if (e.key === 'Escape') closeUserMenu();
         });
 
-        /* ── 配置向导入口（子页面待制作，先占位提示） ── */
-        function openTodo(name) {
-            showToast('原型演示：' + name + '页面待制作');
+        /* ── 新建会议：跳转新建会议页面 ── */
+        function newVenue() {
+            location.href = '新建会议.html';
         }
     </script>
-    <script src="../asset/venue-sidebar.js"></script>
     <script src="../asset/admin-sidebar.js"></script>
 </body>
 </html>

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议详情 - 2026 未来科技峰会</title>
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-dark: #0047b3;
+            --ink: #1d1d1f;
+            --ink-2: #666;
+            --ink-3: #999;
+            --line: #f0f0f0;
+            --page-bg: #f5f5f5;
+            --danger: #e5484d;
+            --success: #1a9f5b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        button { font-family: inherit; }
+
+        /* ===== 舞台说明（仅宽屏预览用，真机宽度隐藏） ===== */
+        .main { padding: 16px 24px 48px; }
+        .stage-tip {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .stage-tip .st-label { font-size: 13px; color: #86868b; }
+        .stage-tip .st-badge {
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: #fff; border: 1px solid #b8d5ff; border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        /* ===== 手机页面容器（无外框，平铺预览） ===== */
+        .app-container {
+            width: 100%; max-width: 430px; margin: 0 auto;
+            background: var(--page-bg); border-radius: 18px;
+            box-shadow: 0 10px 34px rgba(30, 60, 120, 0.14);
+        }
+        @media (max-width: 540px) {
+            .main { padding: 0; }
+            .stage-tip { display: none; }
+            .app-container { border-radius: 0; box-shadow: none; }
+            .page-top, .status-bar { border-radius: 0; }
+        }
+
+        /* ===== 顶部状态栏（时间/日期/信号/WiFi/电量） ===== */
+        .page-top {
+            position: sticky; top: 0; z-index: 80;
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 2px 10px rgba(20, 40, 90, 0.08);
+        }
+        .status-bar {
+            height: 44px; background: #fff; color: var(--ink);
+            border-radius: 18px 18px 0 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px;
+        }
+        .status-bar .sb-left { display: flex; align-items: baseline; gap: 8px; }
+        .status-bar .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+        .status-bar .sb-date { font-size: 12px; color: var(--ink-2); }
+        .status-bar .sb-right { display: flex; align-items: center; gap: 7px; }
+        .status-bar .sb-signal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+        .status-bar .sb-signal i { width: 3px; border-radius: 1px; background: currentColor; }
+        .status-bar .sb-signal i:nth-child(1) { height: 4px; }
+        .status-bar .sb-signal i:nth-child(2) { height: 6px; }
+        .status-bar .sb-signal i:nth-child(3) { height: 8px; }
+        .status-bar .sb-signal i:nth-child(4) { height: 11px; }
+        .status-bar .sb-wifi { width: 15px; height: 11px; position: relative; display: inline-block; }
+        .status-bar .sb-wifi::before {
+            content: ''; position: absolute; left: 50%; bottom: 0;
+            transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+        }
+        .status-bar .sb-wifi::after {
+            content: ''; position: absolute; left: 50%; bottom: 2px;
+            transform: translateX(-50%);
+            width: 14px; height: 14px; box-sizing: border-box;
+            border-top: 2px solid currentColor; border-radius: 50%;
+        }
+        .status-bar .sb-batt {
+            width: 25px; height: 12px; border: 1.4px solid currentColor;
+            border-radius: 3px; padding: 1.5px; box-sizing: border-box; position: relative;
+        }
+        .status-bar .sb-batt::after {
+            content: ''; position: absolute; right: -3.5px; top: 50%;
+            transform: translateY(-50%);
+            width: 2px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0;
+        }
+        .status-bar .sb-batt i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1px; }
+
+        /* ===== 顶部标题栏与导航菜单 ===== */
+        .top-nav {
+            position: relative; height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex; align-items: center; padding: 0 16px;
+        }
+        .top-nav .nav-menu-btn {
+            width: 32px; height: 32px; padding: 0; border: none; background: none;
+            display: flex; align-items: center; justify-content: flex-start;
+            color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
+            transition: opacity 0.14s;
+        }
+        .top-nav .nav-menu-btn:active { opacity: 0.72; }
+        .top-nav .nav-menu-btn svg { width: 20px; height: 20px; }
+        .top-nav .top-nav-title {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 17px; font-weight: 600; color: #fff; white-space: nowrap; pointer-events: none;
+        }
+        .nav-user { margin-left: auto; position: relative; z-index: 2; display: flex; align-items: center; }
+        .nav-phone {
+            font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.95);
+            letter-spacing: 0.2px; line-height: 1.5; white-space: nowrap;
+        }
+        .nav-login-btn {
+            height: 26px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff;
+            font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+            transition: background 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .nav-login-btn:hover { background: rgba(255, 255, 255, 0.26); }
+        .nav-menu {
+            position: absolute; left: 12px; top: calc(100% + 6px); z-index: 95;
+            width: 176px; padding: 6px; background: #fff; border-radius: 14px;
+            border: 1px solid #eef0f4; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+            display: none; animation: menuIn 0.16s ease;
+        }
+        .nav-menu.show { display: block; }
+        @keyframes menuIn { from { transform: translateY(-6px); } to { transform: none; } }
+        .nav-item {
+            display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px;
+            border: none; border-radius: 9px; background: transparent; text-align: left;
+            font-size: 13px; color: var(--ink); cursor: pointer;
+            transition: background 0.14s, color 0.14s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-item + .nav-item { margin-top: 2px; }
+        .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--ink-3); }
+        .nav-item:hover { background: #f5f7fa; }
+        .nav-item.active { background: rgba(0, 102, 204, 0.08); color: var(--accent); font-weight: 600; }
+        .nav-item.active svg { color: var(--accent); }
+
+        /* ===== 内容区通用 ===== */
+        .page-body { padding-bottom: 34px; }
+        .card {
+            background: #fff; border-radius: 14px; margin: 12px 16px 0;
+            padding: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        .card-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+        .card-sub { font-size: 11px; color: var(--ink-3); }
+
+        /* ===== 顶部会议信息 ===== */
+        .hero { position: relative; height: 148px; overflow: hidden; background: #0b3d7a; }
+        .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .hero::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(6, 18, 38, 0.12) 0%, rgba(6, 18, 38, 0.74) 100%);
+        }
+        .hero-info { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; color: #fff; }
+        .hero-info h1 { font-size: 19px; font-weight: 700; line-height: 1.4; letter-spacing: 0.3px; }
+        .hero-info p {
+            margin-top: 4px; display: flex; align-items: center; gap: 5px;
+            font-size: 11.5px; color: rgba(255, 255, 255, 0.88); line-height: 1.5;
+        }
+        .hero-info p svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+        /* ===== 议程列表 ===== */
+        .sec-head {
+            display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+            margin: 16px 16px 0;
+        }
+        .sec-head h2 { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+        .sec-head span { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+        .ag-card {
+            position: relative; display: flex; align-items: stretch; gap: 12px;
+            width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px;
+            border: none; border-radius: 14px; background: #fff;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); text-align: left; cursor: pointer;
+            transition: transform 0.14s, box-shadow 0.16s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ag-card:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09); }
+        .ag-card:active { transform: scale(0.992); }
+        .ag-cover {
+            position: relative; width: 102px; flex: 0 0 102px; min-height: 118px;
+            border-radius: 10px; overflow: hidden; background: #e8eef5;
+        }
+        .ag-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ag-cover-count {
+            position: absolute; left: 6px; bottom: 6px; z-index: 1; padding: 2px 6px; border-radius: 999px;
+            background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 10px; line-height: 1.5; white-space: nowrap;
+        }
+        .ag-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+        .ag-title { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.45; word-break: break-word; }
+        .ag-time {
+            display: inline-flex; align-items: flex-start; gap: 5px;
+            font-size: 11.5px; font-weight: 600; color: var(--accent); line-height: 1.5; letter-spacing: 0.1px;
+        }
+        .ag-time svg { width: 12px; height: 12px; flex-shrink: 0; margin-top: 2px; }
+        .ag-place {
+            display: flex; align-items: flex-start; gap: 5px;
+            font-size: 11px; color: var(--ink-3); line-height: 1.55;
+        }
+        .ag-place svg { width: 12px; height: 12px; flex-shrink: 0; margin-top: 2px; color: #9aa0a6; }
+        .ag-guests { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+        .ag-chip {
+            padding: 1px 6px; border-radius: 999px; background: rgba(0, 102, 204, 0.08);
+            color: var(--accent); font-size: 10px; line-height: 1.6; white-space: nowrap;
+        }
+        .ag-more {
+            display: inline-flex; align-items: center; gap: 2px; align-self: flex-end; margin-top: auto;
+            font-size: 11px; font-weight: 500; color: var(--accent); line-height: 1.5;
+        }
+        .ag-more svg { width: 11px; height: 11px; }
+
+        /* ===== 议程详情 ===== */
+        .detail-back {
+            display: inline-flex; align-items: center; gap: 4px; margin: 10px 16px 0; padding: 2px 2px;
+            border: none; background: transparent; color: var(--ink-2); font-size: 12px; line-height: 1.5;
+            cursor: pointer; transition: color 0.14s;
+        }
+        .detail-back:hover { color: var(--accent); }
+        .detail-back svg { width: 12px; height: 12px; }
+        .detail-hero {
+            position: relative; height: 172px; margin: 8px 16px 0; border-radius: 16px; overflow: hidden;
+            background: #0b3d7a; box-shadow: 0 6px 18px rgba(20, 40, 90, 0.16);
+        }
+        .detail-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .detail-hero::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(6, 18, 38, 0.08) 0%, rgba(6, 18, 38, 0.78) 100%);
+        }
+        .dh-info { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; color: #fff; }
+        .dh-tag {
+            display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.2); font-size: 10px; font-weight: 500; letter-spacing: 0.4px;
+        }
+        .dh-info h2 { font-size: 18px; font-weight: 700; line-height: 1.45; word-break: break-word; }
+        .detail-meta-card { display: flex; flex-direction: column; gap: 13px; }
+        .dm-row { display: flex; align-items: flex-start; gap: 10px; }
+        .dm-ico {
+            width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(0, 102, 204, 0.08); color: var(--accent);
+        }
+        .dm-ico svg { width: 15px; height: 15px; }
+        .dm-text { flex: 1; min-width: 0; }
+        .dm-text em { display: block; font-style: normal; font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
+        .dm-text strong { display: block; margin-top: 1px; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.55; word-break: break-word; }
+        .intro-html { font-size: 12.5px; color: var(--ink-2); line-height: 1.85; word-break: break-word; }
+        .intro-html p { margin: 0 0 8px; }
+        .intro-html p:last-child { margin-bottom: 0; }
+        .intro-html strong { color: var(--ink); font-weight: 600; }
+        .intro-empty { padding: 10px 0 2px; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+        /* 子环节时间轴 */
+        .timeline { display: flex; flex-direction: column; }
+        .tl-item { display: flex; gap: 10px; padding-bottom: 16px; }
+        .tl-item:last-child { padding-bottom: 0; }
+        .tl-rail { position: relative; width: 12px; flex-shrink: 0; display: flex; justify-content: center; }
+        .tl-rail::before {
+            content: ''; position: absolute; top: 10px; bottom: -16px; width: 1.5px; background: #e8ecf2;
+        }
+        .tl-item:last-child .tl-rail::before { display: none; }
+        .tl-dot {
+            position: relative; z-index: 1; width: 9px; height: 9px; margin-top: 4px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+        }
+        .tl-body { flex: 1; min-width: 0; }
+        .tl-time {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 11px; font-weight: 600; color: var(--accent); line-height: 1.5;
+        }
+        .tl-time svg { width: 11px; height: 11px; flex-shrink: 0; }
+        .tl-name { margin-top: 2px; font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.5; word-break: break-word; }
+        .tl-guests { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+        .tl-guest {
+            display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 3px;
+            border-radius: 999px; background: #f5f7fa; font-size: 10.5px; color: var(--ink-2); line-height: 1.6;
+        }
+        .tg-ava {
+            width: 17px; height: 17px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, var(--accent)); color: #fff; font-size: 9px; font-weight: 600;
+        }
+        .tg-ava.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
+        .tg-ava.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
+        .tg-ava.av3 { background: linear-gradient(150deg, #fbbf24, #d97706); }
+        .tg-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .tl-guests .none { font-size: 11px; color: #b0b4bb; }
+
+        /* 参会嘉宾 */
+        .guest-list { display: flex; flex-direction: column; gap: 12px; }
+        .gl-item { display: flex; align-items: center; gap: 10px; }
+        .gl-ava {
+            width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, var(--accent)); color: #fff; font-size: 15px; font-weight: 600;
+        }
+        .gl-ava.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
+        .gl-ava.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
+        .gl-ava.av3 { background: linear-gradient(150deg, #fbbf24, #d97706); }
+        .gl-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .gl-main { flex: 1; min-width: 0; }
+        .gl-name { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+        .gl-title { margin-top: 1px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+
+        /* ===== 登录弹窗 ===== */
+        .login-mask {
+            position: fixed; inset: 0; z-index: 160; background: rgba(15, 23, 42, 0.48);
+            display: none; align-items: center; justify-content: center; padding: 24px;
+        }
+        .login-mask.show { display: flex; }
+        .login-card {
+            width: 100%; max-width: 360px; background: #fff; border-radius: 18px; padding: 20px 18px 18px;
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.25); animation: cardUp 0.2s ease;
+        }
+        @keyframes cardUp { from { transform: translateY(16px); } to { transform: none; } }
+        .login-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .login-head strong { font-size: 16px; font-weight: 600; color: var(--ink); }
+        .login-head button {
+            width: 26px; height: 26px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-3); font-size: 16px; line-height: 1; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .login-desc { margin-bottom: 14px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+        .lm-field { margin-bottom: 12px; }
+        .lm-field label { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+        .lm-input {
+            width: 100%; height: 42px; padding: 0 12px; border: 1.5px solid transparent; border-radius: 10px;
+            background: #f6f7f9; font-size: 14px; color: var(--ink); outline: none;
+            -webkit-appearance: none; appearance: none;
+            transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+        }
+        .lm-input::placeholder { color: #b0b4bb; }
+        .lm-input:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1); }
+        .lm-code-row { display: flex; gap: 8px; }
+        .lm-code-row .lm-input { flex: 1; min-width: 0; }
+        .lm-code-btn {
+            flex-shrink: 0; width: 104px; height: 42px; border: 1px solid #cfe0f5; border-radius: 10px;
+            background: #f4f9ff; color: var(--accent); font-size: 12px; font-weight: 500; cursor: pointer;
+            white-space: nowrap; transition: all 0.16s;
+        }
+        .lm-code-btn:hover:not(:disabled) { border-color: var(--accent); background: #e9f3ff; }
+        .lm-code-btn:disabled { border-color: #eceef2; background: #f7f8fa; color: #b3b7bf; cursor: not-allowed; }
+        .lm-err { min-height: 16px; margin: -2px 0 8px; font-size: 11.5px; color: var(--danger); line-height: 1.5; }
+        .lm-submit {
+            width: 100%; height: 42px; border: none; border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: box-shadow 0.16s;
+        }
+        .lm-submit:hover { box-shadow: 0 8px 18px rgba(0, 102, 204, 0.26); }
+        .lm-foot { margin-top: 9px; text-align: center; font-size: 11px; color: var(--ink-3); }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 200;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 10px 16px;
+            background: rgba(29, 29, 31, 0.94); color: #fff; font-size: 12.5px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
+    <div class="stage-tip">
+        <span class="st-label">2026 未来科技峰会 · 会议详情（用户端 H5）</span>
+        <span class="st-badge">用户端页面</span>
+    </div>
+
+    <div class="app-container">
+
+        <!-- 顶部：状态栏 + 标题栏 -->
+        <header class="page-top">
+            <div class="status-bar">
+                <span class="sb-left">
+                    <span class="sb-time" id="sbTime">9:41</span>
+                    <span class="sb-date" id="sbDate">12月18日 星期五</span>
+                </span>
+                <span class="sb-right">
+                    <span class="sb-signal"><i></i><i></i><i></i><i></i></span>
+                    <span class="sb-wifi"></span>
+                    <span class="sb-batt"><i></i></span>
+                </span>
+            </div>
+            <div class="top-nav">
+                <button type="button" class="nav-menu-btn" id="navBtn" onclick="toggleNavMenu(event)" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navMenu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <div class="top-nav-title" id="navTitle">会议详情</div>
+                <div class="nav-user" id="navUser"></div>
+            </div>
+            <div class="nav-menu" id="navMenu" role="menu">
+                <button type="button" class="nav-item" onclick="navTo('home')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+                    <span>首页</span>
+                </button>
+                <button type="button" class="nav-item active" onclick="navTo('detail')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 14h3M8 17h6"/></svg>
+                    <span>会议详情</span>
+                </button>
+                <button type="button" class="nav-item" onclick="navTo('signup')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+                    <span>会议报名</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <!-- 议程列表 -->
+            <div id="listView">
+                <div class="hero">
+                    <img src="../asset/covers/cover-1.svg" alt="2026 未来科技峰会">
+                    <div class="hero-info">
+                        <h1>2026 未来科技峰会</h1>
+                        <p>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>
+                            <span>2026.06.18 - 06.19 · 艺海国际会议中心</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="sec-head">
+                    <h2>会议议程</h2>
+                    <span id="agendaCount">共 3 项议程</span>
+                </div>
+                <div id="agendaList"></div>
+            </div>
+
+            <!-- 单个议程详情 -->
+            <div id="detailView" style="display:none;"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- 登录弹窗 -->
+<div class="login-mask" id="loginMask" onclick="if (event.target === this) closeLogin()">
+    <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <div class="login-head">
+            <strong id="loginTitle">登录</strong>
+            <button type="button" onclick="closeLogin()" aria-label="关闭">×</button>
+        </div>
+        <p class="login-desc">登录后将展示您的手机号，便于查看报名与会议信息</p>
+        <div class="lm-field">
+            <label for="loginPhone">手机号</label>
+            <input type="tel" class="lm-input" id="loginPhone" maxlength="11" inputmode="numeric" autocomplete="off" placeholder="请输入 11 位手机号">
+        </div>
+        <div class="lm-field">
+            <label for="loginCode">短信验证码</label>
+            <div class="lm-code-row">
+                <input type="text" class="lm-input" id="loginCode" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="请输入 6 位验证码">
+                <button type="button" class="lm-code-btn" id="loginCodeBtn" onclick="sendLoginCode()">获取验证码</button>
+            </div>
+        </div>
+        <p class="lm-err" id="loginErr"></p>
+        <button type="button" class="lm-submit" onclick="submitGuestLogin()">登录</button>
+        <p class="lm-foot">未注册的手机号验证后将自动创建账号</p>
+    </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="t-ico">✓</span><span id="toastText"></span>
+</div>
+
+<script>
+    /* ── 基础工具 ── */
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function fmtDT(v) {
+        if (!v) return '';
+        var d = new Date(v);
+        if (isNaN(d.getTime())) return v;
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function fmtRange(start, end) {
+        if (!start) return '时间待定';
+        var s = fmtDT(start);
+        if (!end) return s;
+        var e = fmtDT(end);
+        if (s.slice(0, 10) === e.slice(0, 10)) return s + ' ~ ' + e.slice(11);
+        return s + ' ~ ' + e;
+    }
+    function maskPhone(p) {
+        return String(p || '').replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+    }
+    var toastTimer = null;
+    function showToast(msg) {
+        $('toastText').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+    }
+    function refreshStatusBar() {
+        var now = new Date();
+        var week = ['日', '一', '二', '三', '四', '五', '六'];
+        $('sbTime').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
+    }
+
+    /* ── 顶部导航菜单 ── */
+    function toggleNavMenu(e) {
+        if (e) e.stopPropagation();
+        var menu = $('navMenu');
+        var btn = $('navBtn');
+        var show = !menu.classList.contains('show');
+        menu.classList.toggle('show', show);
+        btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    }
+    function closeNavMenu() {
+        $('navMenu').classList.remove('show');
+        $('navBtn').setAttribute('aria-expanded', 'false');
+    }
+    function navTo(target) {
+        closeNavMenu();
+        if (target === 'home') {
+            showToast('原型演示：会议首页待制作');
+        } else if (target === 'detail') {
+            var h = (location.hash || '').replace(/^#/, '');
+            if (/^detail-/.test(h)) { showList(); }
+            else { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); } }
+        } else if (target === 'signup') {
+            location.href = '报名.html';
+        }
+    }
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('#navMenu') && !e.target.closest('#navBtn')) closeNavMenu();
+    });
+
+    /* ── 顶部个人信息与登录 ── */
+    var USER_KEY = 'meetingPreviewUserPhone';
+    var guestUser = null;
+    var loginCode = '';
+    var codeTimer = null;
+    var codeCountdown = 0;
+    function renderNavUser() {
+        var box = $('navUser');
+        if (!box) return;
+        if (guestUser) {
+            box.innerHTML = '<span class="nav-phone" title="已登录：' + esc(guestUser) + '">' + esc(maskPhone(guestUser)) + '</span>';
+        } else {
+            box.innerHTML = '<button type="button" class="nav-login-btn" onclick="openLogin()">登录</button>';
+        }
+    }
+    function resetLoginForm() {
+        $('loginPhone').value = '';
+        $('loginCode').value = '';
+        $('loginErr').textContent = '';
+        loginCode = '';
+        clearInterval(codeTimer);
+        codeTimer = null;
+        codeCountdown = 0;
+        var btn = $('loginCodeBtn');
+        btn.disabled = false;
+        btn.textContent = '获取验证码';
+    }
+    function openLogin() {
+        resetLoginForm();
+        $('loginMask').classList.add('show');
+        setTimeout(function () { $('loginPhone').focus(); }, 60);
+    }
+    function closeLogin() {
+        $('loginMask').classList.remove('show');
+        clearInterval(codeTimer);
+        codeTimer = null;
+    }
+    function sendLoginCode() {
+        var phone = $('loginPhone').value.replace(/\s/g, '');
+        $('loginErr').textContent = '';
+        if (!/^1[3-9]\d{9}$/.test(phone)) {
+            $('loginErr').textContent = '请输入正确的 11 位手机号';
+            return;
+        }
+        if (codeCountdown > 0) return;
+        loginCode = '123456';
+        codeCountdown = 60;
+        var btn = $('loginCodeBtn');
+        btn.disabled = true;
+        btn.textContent = codeCountdown + 's 后重发';
+        codeTimer = setInterval(function () {
+            codeCountdown--;
+            if (codeCountdown <= 0) {
+                clearInterval(codeTimer);
+                codeTimer = null;
+                btn.disabled = false;
+                btn.textContent = '重新获取';
+            } else {
+                btn.textContent = codeCountdown + 's 后重发';
+            }
+        }, 1000);
+        showToast('验证码已发送，演示验证码：123456');
+    }
+    function submitGuestLogin() {
+        var phone = $('loginPhone').value.replace(/\s/g, '');
+        var code = $('loginCode').value.replace(/\s/g, '');
+        $('loginErr').textContent = '';
+        if (!/^1[3-9]\d{9}$/.test(phone)) {
+            $('loginErr').textContent = '请输入正确的 11 位手机号';
+            return;
+        }
+        if (!loginCode) {
+            $('loginErr').textContent = '请先获取短信验证码';
+            return;
+        }
+        if (!/^\d{6}$/.test(code)) {
+            $('loginErr').textContent = '请输入 6 位数字短信验证码';
+            return;
+        }
+        if (code !== loginCode) {
+            $('loginErr').textContent = '验证码不正确，请重新输入';
+            return;
+        }
+        guestUser = phone;
+        try { localStorage.setItem(USER_KEY, phone); } catch (err) {}
+        closeLogin();
+        renderNavUser();
+        showToast('登录成功');
+    }
+
+    /* ── 嘉宾数据（取自议程管理页的已添加嘉宾） ── */
+    var GUESTS = [
+        { id: 'g1', name: '张伟', title: '产品总监 · 艺海科技', photo: '../asset/avatars/avatar-1.svg' },
+        { id: 'g2', name: '李娜', title: '市场总监 · 星辰传媒', photo: '' },
+        { id: 'g3', name: '王强', title: '技术专家 · 领航科技', photo: '' },
+        { id: 'g4', name: '赵敏', title: '教授 · 复旦大学', photo: '../asset/avatars/avatar-2.svg' },
+        { id: 'g5', name: '陈晨', title: '运营负责人 · 艺海科技', photo: '' },
+        { id: 'g6', name: '刘洋', title: '主编 · 会展观察', photo: '' }
+    ];
+    function guestById(id) {
+        for (var i = 0; i < GUESTS.length; i++) {
+            if (GUESTS[i].id === id) return GUESTS[i];
+        }
+        return { id: id, name: id, title: '', photo: '' };
+    }
+    function guestAvaHtml(g, cls, index) {
+        if (g.photo) return '<span class="' + cls + '"><img src="' + esc(g.photo) + '" alt="' + esc(g.name) + '"></span>';
+        return '<span class="' + cls + ' av' + ((index % 3) + 1) + '">' + esc(g.name.charAt(0)) + '</span>';
+    }
+
+    /* ── 议程示例数据（取自议程管理页） ── */
+    var AGENDAS = [
+        {
+            id: 'a1',
+            name: '2026 国际数字会展峰会主论坛',
+            start: '2026-03-18T09:00',
+            end: '2026-03-18T17:30',
+            place: '艺海国际会议中心 · 主会议',
+            cover: '../asset/covers/cover-1.svg',
+            subs: [
+                { name: '开幕致辞', time: '2026-03-18T09:00', guests: ['g5'] },
+                { name: '主题演讲：数字会展新趋势', time: '2026-03-18T10:00', guests: ['g1', 'g4'] },
+                { name: '圆桌对话：会展数字化转型', time: '2026-03-18T14:00', guests: ['g2', 'g3', 'g6'] }
+            ],
+            introHtml: '<p><strong>议程环节介绍：</strong>主论坛围绕数字会展、智慧场馆与会务协同展开，邀请行业专家与企业代表分享趋势与实践。</p>',
+            guests: ['g1', 'g2', 'g3', 'g4', 'g6']
+        },
+        {
+            id: 'a2',
+            name: '艺海科创中心新品发布会',
+            start: '2026-03-25T14:00',
+            end: '2026-03-25T16:30',
+            place: '艺海科创中心报告厅',
+            cover: '../asset/covers/cover-3.svg',
+            subs: [
+                { name: '新品揭幕', time: '2026-03-25T14:10', guests: ['g1', 'g5'] },
+                { name: '媒体问答', time: '2026-03-25T15:30', guests: ['g2', 'g6'] }
+            ],
+            introHtml: '<p>发布年度新品并解读产品亮点，会后安排媒体专访。</p>',
+            guests: ['g1', 'g2', 'g5', 'g6']
+        },
+        {
+            id: 'a3',
+            name: '艺海滨江客户答谢晚宴',
+            start: '2026-04-02T18:00',
+            end: '2026-04-02T21:00',
+            place: '艺海滨江宴会厅',
+            cover: '../asset/covers/cover-2.svg',
+            subs: [
+                { name: '晚宴签到', time: '2026-04-02T18:00', guests: [] }
+            ],
+            introHtml: '',
+            guests: ['g2', 'g3']
+        }
+    ];
+    function findAgenda(id) {
+        for (var i = 0; i < AGENDAS.length; i++) {
+            if (AGENDAS[i].id === id) return AGENDAS[i];
+        }
+        return null;
+    }
+
+    /* ── 议程列表渲染 ── */
+    function renderList() {
+        $('agendaCount').textContent = '共 ' + AGENDAS.length + ' 项议程';
+        $('agendaList').innerHTML = AGENDAS.map(function (a) {
+            var subs = a.subs || [];
+            var gs = a.guests || [];
+            var guestChips = gs.length
+                ? gs.map(function (id) {
+                    var g = guestById(id);
+                    return '<span class="ag-chip">' + esc(g.name) + '</span>';
+                }).join('')
+                : '<span class="ag-chip" style="background:#f2f3f5;color:#9aa0a6;">暂未添加嘉宾</span>';
+            var coverHtml = a.cover
+                ? '<img src="' + esc(a.cover) + '" alt="' + esc(a.name) + ' 封面">'
+                : '';
+            return '<button type="button" class="ag-card" onclick="openAgenda(\'' + a.id + '\')" aria-label="查看议程详情：' + esc(a.name) + '">'
+                + '<div class="ag-cover">' + coverHtml + '<span class="ag-cover-count">' + subs.length + ' 个子环节</span></div>'
+                + '<div class="ag-main">'
+                    + '<h3 class="ag-title">' + esc(a.name) + '</h3>'
+                    + '<p class="ag-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>' + esc(fmtRange(a.start, a.end)) + '</span></p>'
+                    + '<p class="ag-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>' + esc(a.place || '地点待定') + '</span></p>'
+                    + '<div class="ag-guests">' + guestChips + '</div>'
+                    + '<span class="ag-more">查看详情<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>'
+                + '</div>'
+                + '</button>';
+        }).join('');
+    }
+
+    /* ── 单个议程详情渲染 ── */
+    function renderDetail(id) {
+        var a = findAgenda(id);
+        if (!a) return;
+        var subs = a.subs || [];
+        var gs = a.guests || [];
+        var singleDay = fmtDT(a.start).slice(0, 10) === fmtDT(a.end).slice(0, 10);
+
+        var timelineHtml = subs.length ? subs.map(function (s, i) {
+            var sg = (s.guests || []).map(function (gid, gi) {
+                var g = guestById(gid);
+                return '<span class="tl-guest" title="' + esc(g.title) + '">' + guestAvaHtml(g, 'tg-ava', gi) + '<span>' + esc(g.name) + '</span></span>';
+            }).join('');
+            return '<div class="tl-item">'
+                + '<div class="tl-rail"><span class="tl-dot"></span></div>'
+                + '<div class="tl-body">'
+                    + '<div class="tl-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>' + esc(fmtDT(s.time) || '时间待定') + '</span></div>'
+                    + '<div class="tl-name">' + esc(s.name) + '</div>'
+                    + '<div class="tl-guests">' + (sg || '<span class="none">暂无嘉宾</span>') + '</div>'
+                + '</div>'
+                + '</div>';
+        }).join('') : '<div class="intro-empty">暂未安排子环节</div>';
+
+        var guestHtml = gs.length ? gs.map(function (gid, gi) {
+            var g = guestById(gid);
+            return '<div class="gl-item">'
+                + guestAvaHtml(g, 'gl-ava', gi)
+                + '<div class="gl-main"><div class="gl-name">' + esc(g.name) + '</div><div class="gl-title">' + esc(g.title) + '</div></div>'
+                + '</div>';
+        }).join('') : '<div class="intro-empty">暂未添加嘉宾</div>';
+
+        var introHtml = a.introHtml && String(a.introHtml).trim()
+            ? '<div class="intro-html">' + a.introHtml + '</div>'
+            : '<div class="intro-empty">暂无议程环节介绍</div>';
+
+        var coverHtml = a.cover
+            ? '<img src="' + esc(a.cover) + '" alt="' + esc(a.name) + ' 封面">'
+            : '';
+
+        $('detailView').innerHTML =
+            '<button type="button" class="detail-back" onclick="showList()">'
+            +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>'
+            +   '<span>返回议程列表</span>'
+            + '</button>'
+            + '<div class="detail-hero">'
+            +   coverHtml
+            +   '<div class="dh-info"><span class="dh-tag">议程详情</span><h2>' + esc(a.name) + '</h2></div>'
+            + '</div>'
+            + '<div class="card detail-meta-card">'
+            +   '<div class="dm-row"><span class="dm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg></span>'
+            +       '<div class="dm-text"><em>活动时间</em><strong>' + esc(fmtRange(a.start, a.end)) + '</strong></div></div>'
+            +   '<div class="dm-row"><span class="dm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>'
+            +       '<div class="dm-text"><em>活动地点</em><strong>' + esc(a.place || '地点待定') + '</strong></div></div>'
+            +   '<div class="dm-row"><span class="dm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>'
+            +       '<div class="dm-text"><em>议程安排</em><strong>' + subs.length + ' 个子环节' + (singleDay && a.start ? ' · ' + fmtDT(a.start).slice(0, 10) : '') + '</strong></div></div>'
+            + '</div>'
+            + '<div class="card">'
+            +   '<div class="card-head"><span class="card-title">议程环节介绍</span></div>'
+            +   introHtml
+            + '</div>'
+            + '<div class="card">'
+            +   '<div class="card-head"><span class="card-title">子环节安排</span><span class="card-sub">共 ' + subs.length + ' 个</span></div>'
+            +   '<div class="timeline">' + timelineHtml + '</div>'
+            + '</div>'
+            + '<div class="card">'
+            +   '<div class="card-head"><span class="card-title">参会嘉宾</span><span class="card-sub">共 ' + gs.length + ' 位</span></div>'
+            +   '<div class="guest-list">' + guestHtml + '</div>'
+            + '</div>';
+    }
+
+    /* ── 列表 / 详情路由（hash） ── */
+    function openAgenda(id) {
+        location.hash = 'detail-' + id;
+    }
+    function showList() {
+        if (location.hash && location.hash !== '#') {
+            location.hash = '';
+        } else {
+            applyRoute();
+        }
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+    }
+    function applyRoute() {
+        var h = (location.hash || '').replace(/^#/, '');
+        var m = h.match(/^detail-(a\d+)$/);
+        if (m && findAgenda(m[1])) {
+            renderDetail(m[1]);
+            $('listView').style.display = 'none';
+            $('detailView').style.display = 'block';
+            $('navTitle').textContent = '议程详情';
+            try { window.scrollTo(0, 0); } catch (err) {}
+        } else {
+            $('detailView').style.display = 'none';
+            $('listView').style.display = 'block';
+            $('navTitle').textContent = '会议详情';
+        }
+    }
+
+    window.addEventListener('hashchange', applyRoute);
+
+    /* ── 初始化 ── */
+    try {
+        var savedPhone = localStorage.getItem(USER_KEY);
+        if (savedPhone && /^1[3-9]\d{9}$/.test(savedPhone)) guestUser = savedPhone;
+    } catch (err) {}
+    refreshStatusBar();
+    renderNavUser();
+    renderList();
+    applyRoute();
+</script>
+</body>
+</html>

@@ -18,9 +18,14 @@
             group: '主办方后台',
             items: [
                 { name: '主办方登录', href: '../organizer/登录.html' },
-                { name: '会场管理',   href: '../organizer/会场管理.html' },
-                { name: '新建会场',   href: '../organizer/新建会场.html' },
-                { name: '会场概览',   href: '../organizer/会场概览.html' }
+                { name: '会议管理',   href: '../organizer/会议管理.html' },
+                { name: '新建会议',   href: '../organizer/新建会议.html' },
+                { name: '会议概览',   href: '../organizer/会议概览.html' },
+                { name: '会议主页配置', href: '../organizer/会议主页配置.html' },
+                { name: '议程管理',   href: '../organizer/议程管理.html' },
+                { name: '嘉宾管理',   href: '../organizer/嘉宾管理.html' },
+                { name: '工作人员管理', href: '../organizer/工作人员管理.html' },
+                { name: '报名管理',   href: '../organizer/报名管理.html' }
             ]
         }
     ];

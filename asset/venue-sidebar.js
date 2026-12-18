@@ -1,5 +1,5 @@
 /* ============================================================
-   会场详情 · 用户侧公用左侧菜单栏 (venue-sidebar.js)
+   会议详情 · 用户侧公用左侧菜单栏 (venue-sidebar.js)
    ------------------------------------------------------------
    - 会议详情的各个子页面共用这一份脚本，页面只需：
        1) <head> 中 <link rel="stylesheet" href="../asset/venue-sidebar.css">
@@ -9,42 +9,42 @@
    - 菜单项统一在下方 VENUE / MENU 中维护（新增页面只改这里）；
    - 标记 todo: true 的条目为“子页面待制作”，点击弹出占位提示，
      页面做好后去掉 todo 即按 href 正常跳转。
-   - 注意：本菜单是给实际用户看的会场内导航，与外层开发用
+   - 注意：本菜单是给实际用户看的会议内导航，与外层开发用
      「会议功能目录」(admin-sidebar) 是两套独立菜单。
    ============================================================ */
 (function () {
     'use strict';
 
-    /* ↓↓↓ 当前会场信息（展示在用户菜单顶部）↓↓↓ */
+    /* ↓↓↓ 当前会议信息（展示在用户菜单顶部）↓↓↓ */
     var VENUE = {
-        name: '艺海国际会议中心 · 主会场',
+        name: '艺海国际会议中心 · 主会议',
         status: '已启用',
         cover: '../asset/covers/cover-1.svg'
     };
 
-    /* ↓↓↓ 会场详情菜单（分组 + 条目，children 为二级子版块）↓↓↓ */
+    /* ↓↓↓ 会议详情菜单（分组 + 条目，children 为二级子版块）↓↓↓ */
     var MENU = [
         {
             items: [
-                { name: '会场概览', href: '会场概览.html', icon: 'overview' }
+                { name: '会议概览', href: '会议概览.html', icon: 'overview' }
             ]
         },
         {
-            title: '会场配置向导',
+            title: '会议配置向导',
             items: [
-                { name: '会场主页配置', href: '会场主页配置.html', icon: 'home', todo: true },
+                { name: '会议主页配置', href: '会议主页配置.html', icon: 'home' },
                 {
                     name: '活动流程配置', href: '活动流程配置.html', icon: 'flow', todo: true,
                     children: [
-                        { name: '会议排期管理', href: '会议排期管理.html', todo: true }
+                        { name: '议程管理', href: '议程管理.html' }
                     ]
                 },
                 {
                     name: '人员管理', href: '人员管理.html', icon: 'users', todo: true,
                     children: [
-                        { name: '嘉宾管理', href: '嘉宾管理.html', todo: true },
-                        { name: '工作人员管理', href: '工作人员管理.html', todo: true },
-                        { name: '报名管理', href: '报名管理.html', todo: true }
+                        { name: '嘉宾管理', href: '嘉宾管理.html' },
+                        { name: '工作人员管理', href: '工作人员管理.html' },
+                        { name: '报名管理', href: '报名管理.html' }
                     ]
                 }
             ]
@@ -102,9 +102,9 @@
         if (!mount) return;
         var cur = currentFile();
 
-        var html = '<aside class="venue-sidenav" aria-label="会场菜单">'
+        var html = '<aside class="venue-sidenav" aria-label="会议菜单">'
             + '<div class="vs-venue">'
-            + '<span class="vs-venue-thumb"><img src="' + VENUE.cover + '" alt="会场封面"></span>'
+            + '<span class="vs-venue-thumb"><img src="' + VENUE.cover + '" alt="会议封面"></span>'
             + '<div class="vs-venue-info">'
             + '<div class="vs-venue-name">' + VENUE.name + '</div>'
             + '<div class="vs-venue-status"><i></i>' + VENUE.status + '</div>'

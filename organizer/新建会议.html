@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>新建会场 - xxx会展云</title>
+    <title>新建会议 - xxx会展云</title>
     <link rel="stylesheet" href="../asset/admin-sidebar.css">
     <style>
         :root {
@@ -323,7 +323,7 @@
                 <span class="tb-name">xxx会展云</span>
             </div>
             <nav class="tb-nav">
-                <a class="tb-nav-item active" href="会场管理.html">会场管理</a>
+                <a class="tb-nav-item active" href="会议管理.html">会议管理</a>
             </nav>
         </div>
 
@@ -345,13 +345,13 @@
     </header>
 
     <div class="breadcrumb">
-        <a href="会场管理.html">首页</a><span class="sep">&gt;</span><a href="会场管理.html">会场管理</a><span class="sep">&gt;</span><span class="current">新建会场</span>
+        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><a href="会议管理.html">会议管理</a><span class="sep">&gt;</span><span class="current">新建会议</span>
     </div>
 
     <div class="main">
         <div class="form-card">
             <div class="card-head">
-                <h2>新建会场</h2>
+                <h2>新建会议</h2>
                 <p>填写活动基本信息并上传封面海报，创建新的会议场地</p>
             </div>
 
@@ -432,8 +432,8 @@
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" id="submitBtn">创建会场</button>
-                    <a class="btn btn-cancel" href="会场管理.html">取消</a>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">创建会议</button>
+                    <a class="btn btn-cancel" href="会议管理.html">取消</a>
                 </div>
             </form>
         </div>
@@ -454,9 +454,9 @@
             <div class="fp-body">
                 <h4>一、页面入口与顶部栏</h4>
                 <ul>
-                    <li><strong>页面入口</strong>：在会场管理点击「＋ 新建会场」按钮或列表末尾虚线卡片进入本页。</li>
-                    <li><strong>顶部栏</strong>：展示 xxx会展云 logo 与当前登录用户「艺海科技」，点击用户可展开下拉菜单，支持退出登录回到登录页；顶部导航含「会场管理」入口并高亮，点击回到会场管理页。</li>
-                    <li><strong>返回会场管理</strong>：面包屑中的「首页 / 会场管理」、顶部导航「会场管理」及底部「取消」按钮均可返回会场管理。</li>
+                    <li><strong>页面入口</strong>：在会议管理点击「＋ 新建会议」按钮或列表末尾虚线卡片进入本页。</li>
+                    <li><strong>顶部栏</strong>：展示 xxx会展云 logo 与当前登录用户「艺海科技」，点击用户可展开下拉菜单，支持退出登录回到登录页；顶部导航含「会议管理」入口并高亮，点击回到会议管理页。</li>
+                    <li><strong>返回会议管理</strong>：面包屑中的「首页 / 会议管理」、顶部导航「会议管理」及底部「取消」按钮均可返回会议管理。</li>
                 </ul>
                 <h4>二、表单字段</h4>
                 <ul>
@@ -467,8 +467,8 @@
                 </ul>
                 <h4>三、提交与取消</h4>
                 <ul>
-                    <li><strong>创建会场</strong>：校验通过后提交，提示创建成功并自动返回会场管理（原型演示，不写入真实数据）。</li>
-                    <li><strong>取消</strong>：返回会场管理，不保存已填写内容。</li>
+                    <li><strong>创建会议</strong>：校验通过后提交，提示创建成功并自动返回会议管理（原型演示，不写入真实数据）。</li>
+                    <li><strong>取消</strong>：返回会议管理，不保存已填写内容。</li>
                 </ul>
                 <h4>四、校验提示</h4>
                 <ul>
@@ -633,9 +633,9 @@
             setTimeout(function () {
                 btn.disabled = false;
                 btn.classList.remove('loading');
-                btn.textContent = '创建会场';
-                showToast('会场创建成功，正在返回会场管理…');
-                setTimeout(function () { location.href = '会场管理.html'; }, 900);
+                btn.textContent = '创建会议';
+                showToast('会议创建成功，正在返回会议管理…');
+                setTimeout(function () { location.href = '会议管理.html'; }, 900);
             }, 700);
         }
     </script>

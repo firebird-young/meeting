@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>嘉宾管理 - xxx会展云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/venue-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --danger: #e5484d;
+            --success: #1a9f5b;
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #dcdfe6;
+            --border-light: #eef0f4;
+            --radius-card: 18px;
+            --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(20, 30, 60, 0.05);
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+
+        /* ===== 顶部栏 ===== */
+        .topbar {
+            position: sticky; top: 0; z-index: 60; height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; background: #fff; border-bottom: 1px solid #e8eaee;
+        }
+        .tb-left { display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0; }
+        .tb-brand { display: flex; align-items: center; gap: 9px; }
+        .tb-logo {
+            width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #0075e6, #0052a3);
+            box-shadow: 0 3px 8px rgba(0, 102, 204, 0.26);
+        }
+        .tb-logo svg { width: 17px; height: 17px; color: #fff; }
+        .tb-name { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; color: var(--ink); }
+        .tb-nav { display: flex; align-items: center; height: 100%; gap: 6px; }
+        .tb-nav-item {
+            position: relative; display: inline-flex; align-items: center; height: 100%;
+            padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--ink-muted);
+            white-space: nowrap; transition: color 0.16s;
+        }
+        .tb-nav-item:hover { color: var(--accent); }
+        .tb-nav-item.active { color: var(--accent); font-weight: 600; }
+        .tb-nav-item.active::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+            height: 2px; border-radius: 2px 2px 0 0; background: var(--accent);
+        }
+
+        .user-menu { position: relative; }
+        .user-trigger {
+            display: flex; align-items: center; gap: 8px; height: 40px;
+            padding: 4px 10px 4px 4px; border: none; border-radius: 999px;
+            background: transparent; cursor: pointer; font-family: inherit; transition: background 0.16s;
+        }
+        .user-trigger:hover { background: #f5f6f8; }
+        .user-avatar {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff;
+            font-size: 13px; font-weight: 600;
+        }
+        .user-name { font-size: 13.5px; font-weight: 500; color: var(--ink); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-caret { width: 14px; height: 14px; color: var(--ink-subtle); transition: transform 0.18s; }
+        .user-menu.open .user-caret { transform: rotate(180deg); }
+        .user-dropdown {
+            position: absolute; right: 0; top: calc(100% + 8px); width: 200px;
+            padding: 6px; background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 10px 32px rgba(20, 30, 60, 0.14);
+            display: none; animation: ddIn 0.16s ease;
+        }
+        .user-menu.open .user-dropdown { display: block; }
+        @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .ud-head { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 10px; border-bottom: 1px solid #f2f3f5; margin-bottom: 4px; }
+        .ud-head strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .ud-head span { font-size: 12px; color: var(--ink-subtle); }
+        .ud-item {
+            display: block; padding: 9px 10px; border-radius: 7px;
+            font-size: 13px; color: var(--ink-muted); transition: all 0.14s;
+        }
+        .ud-item:hover { background: #f5f6f8; color: var(--ink); }
+        .ud-item.danger { color: var(--danger); }
+        .ud-item.danger:hover { background: #fef2f2; color: var(--danger); }
+
+        /* ===== 面包屑与内容区 ===== */
+        .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb a { color: var(--ink-subtle); }
+        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+        .main { padding: 16px 24px 40px; }
+
+        /* ===== 详情布局：用户侧会议菜单 + 内容 ===== */
+        .detail-layout { display: flex; align-items: flex-start; gap: 16px; }
+        .detail-content { flex: 1; min-width: 0; }
+
+        /* ===== 页面标题 ===== */
+        .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+        .page-head h2 { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .page-head p { margin-top: 5px; font-size: 13px; color: var(--ink-subtle); line-height: 1.6; }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            height: 38px; padding: 0 18px; border: none; border-radius: 8px;
+            background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap; text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2); transition: all 0.18s;
+        }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* ===== 搜索与筛选 ===== */
+        .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .search-box { position: relative; flex: 1; min-width: 180px; max-width: 300px; }
+        .search-box svg {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 15px; height: 15px; color: #9aa0a6; pointer-events: none;
+        }
+        .search-box input {
+            width: 100%; height: 38px; padding: 0 12px 0 34px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 13px; font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: all 0.16s;
+        }
+        .search-box input::placeholder { color: #b3b7bf; }
+        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .filter-select { position: relative; }
+        .filter-select select {
+            height: 38px; min-width: 140px; padding: 0 32px 0 12px;
+            border: 1px solid var(--border); border-radius: 8px;
+            background: #fff; font-size: 13px; font-family: inherit; color: var(--ink);
+            appearance: none; -webkit-appearance: none; cursor: pointer; outline: none; transition: all 0.16s;
+        }
+        .filter-select select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .filter-select::after {
+            content: ''; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px;
+            border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
+            transform: translateY(-70%) rotate(45deg); pointer-events: none;
+        }
+        .list-bar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+        .list-bar h3 { font-size: 15px; font-weight: 600; color: var(--ink); display: inline; }
+        .sh-count { margin-left: 8px; font-size: 12.5px; color: var(--ink-subtle); }
+        .sh-count strong { color: var(--ink-muted); font-weight: 600; }
+
+        /* ===== 嘉宾卡片 ===== */
+        .guest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+        .guest-card {
+            display: flex; flex-direction: column; padding: 16px;
+            background: #fff; border-radius: 16px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .guest-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.14), 0 12px 26px rgba(20, 30, 60, 0.09);
+        }
+        .gc-head { display: flex; align-items: center; gap: 11px; }
+        .gc-avatar {
+            width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 16px; font-weight: 600;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc);
+        }
+        .gc-avatar.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
+        .gc-avatar.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
+        .gc-avatar.av3 { background: linear-gradient(150deg, #fbbf24, #d97706); }
+        .gc-avatar.av4 { background: linear-gradient(150deg, #f472b6, #db2777); }
+        .gc-avatar.has-photo { background: #eef0f4; overflow: hidden; }
+        .gc-avatar.has-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .gc-info { min-width: 0; flex: 1; }
+        .gc-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .gc-name { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .type-tag {
+            padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
+            line-height: 1.6; white-space: nowrap;
+        }
+        .type-tag.speech { background: rgba(0, 102, 204, 0.08); color: #0066cc; }
+        .type-tag.round { background: #f3e8ff; color: #7c3aed; }
+        .type-tag.host { background: #ccfbf1; color: #0f766e; }
+        .type-tag.vip { background: #fef3c7; color: #b45309; }
+        .gc-title {
+            margin-top: 3px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.55;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .gc-contact { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #f0f1f4; }
+        .gc-contact span {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 12.5px; color: var(--ink-subtle); line-height: 1.5;
+            min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .gc-contact svg { width: 13px; height: 13px; flex-shrink: 0; color: #9aa0a6; }
+        .gc-contact .none { color: #b0b4bb; }
+        .gc-foot {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+            margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f1f4;
+        }
+        .gc-ops { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+        .gc-show {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 11.5px; color: var(--ink-muted); line-height: 1.4;
+            cursor: pointer; user-select: none; white-space: nowrap; transition: color 0.16s;
+        }
+        .gc-show:hover { color: var(--ink); }
+        .gc-show.on { color: var(--accent); font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; cursor: pointer; }
+        .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .switch .slider { position: absolute; inset: 0; background: #cfd5de; border-radius: 999px; transition: background 0.18s; }
+        .switch .slider::before {
+            content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+            border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: transform 0.18s;
+        }
+        .switch input:checked + .slider { background: var(--accent); }
+        .switch input:checked + .slider::before { transform: translateX(16px); }
+        .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.2); }
+        .switch.sm { width: 32px; height: 18px; }
+        .switch.sm .slider::before { width: 12px; height: 12px; left: 3px; top: 3px; }
+        .switch.sm input:checked + .slider::before { transform: translateX(14px); }
+        .op-btn {
+            height: 28px; padding: 0 11px; border-radius: 7px; border: 1px solid transparent;
+            background: #fff; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer;
+            white-space: nowrap; transition: all 0.16s;
+        }
+        .op-btn.edit { border-color: #c9d6e8; color: var(--accent); }
+        .op-btn.edit:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .op-btn.del { border-color: #f2c4c6; color: var(--danger); }
+        .op-btn.del:hover { border-color: var(--danger); background: #fef2f2; }
+        .empty-state {
+            grid-column: 1 / -1;
+            background: #fff; border-radius: 16px; padding: 42px 20px; text-align: center;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
+            color: var(--ink-subtle); font-size: 13px; line-height: 1.8;
+        }
+
+        /* ===== 弹窗 ===== */
+        .modal-mask {
+            position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.5);
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-mask.show { display: flex; }
+        .modal {
+            width: 620px; max-width: 100%; max-height: 90vh; background: #fff;
+            border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 17px 22px; border-bottom: 1px solid var(--border-light); flex-shrink: 0;
+        }
+        .modal-head h3 { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .modal-close {
+            width: 28px; height: 28px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-subtle); font-size: 16px; line-height: 1; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.16s;
+        }
+        .modal-close:hover { background: #ececf0; color: var(--ink); }
+        .modal-body { flex: 1; overflow-y: auto; padding: 18px 22px 6px; }
+        .modal-body::-webkit-scrollbar { width: 5px; }
+        .modal-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .modal-foot {
+            display: flex; justify-content: flex-end; gap: 10px;
+            padding: 13px 22px; border-top: 1px solid var(--border-light); flex-shrink: 0; background: #fff;
+        }
+        .btn-plain {
+            height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; color: var(--ink-muted); font-size: 13.5px; font-weight: 500;
+            font-family: inherit; cursor: pointer; transition: all 0.16s;
+        }
+        .btn-plain:hover { border-color: #c5cad3; background: #fafbfc; color: var(--ink); }
+        .modal-foot .btn-primary { height: 38px; min-width: 96px; font-size: 13.5px; }
+
+        /* ===== 表单字段 ===== */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+        .form-grid .span-2 { grid-column: 1 / -1; }
+        .field { margin-bottom: 16px; }
+        .field > label, .field-label-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-bottom: 7px;
+        }
+        .req { color: var(--danger); margin-left: 2px; }
+        .hint { font-size: 12px; font-weight: 400; color: var(--ink-subtle); }
+        .control { position: relative; }
+        .control .ico {
+            position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+            width: 16px; height: 16px; color: #9aa0a6; pointer-events: none;
+        }
+        .control input, .control select, .field textarea {
+            width: 100%; border: 1px solid var(--border); border-radius: 8px;
+            font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .control input { height: 44px; padding: 0 14px 0 40px; font-size: 14px; }
+        .control input::placeholder, .field textarea::placeholder { color: #b3b7bf; }
+        .control input:hover, .control select:hover, .field textarea:hover { border-color: #c5cad3; }
+        .control input:focus, .control select:focus, .field textarea:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+        }
+        .select-wrap select {
+            height: 44px; padding: 0 36px 0 14px; font-size: 14px;
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+        }
+        .select-wrap select.placeholder { color: #b3b7bf; }
+        .select-wrap select option { color: var(--ink); }
+        .select-wrap::after {
+            content: ''; position: absolute; right: 17px; top: 50%; width: 7px; height: 7px;
+            border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
+            transform: translateY(-72%) rotate(45deg); pointer-events: none;
+        }
+        .field textarea { min-height: 88px; padding: 10px 12px; font-size: 13.5px; line-height: 1.7; resize: vertical; }
+        .err { display: none; margin-top: 5px; font-size: 12px; color: var(--danger); line-height: 1.5; }
+        .field.invalid .err { display: block; }
+        .field.invalid input, .field.invalid select { border-color: var(--danger); }
+        .field.invalid input:focus, .field.invalid select:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12); }
+        .field.invalid .ico { color: var(--danger); }
+
+        /* 嘉宾照片上传 */
+        .photo-upload { display: flex; align-items: center; gap: 14px; }
+        .photo-preview {
+            width: 76px; height: 76px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: #f5f6f8; border: 1.5px dashed #cfd5de; color: #9aa0a6;
+        }
+        .photo-preview.has-img { border-style: solid; border-color: var(--border-light); background: #fff; }
+        .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .photo-preview svg { width: 26px; height: 26px; }
+        .photo-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .photo-btn {
+            height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #c9d6e8;
+            background: #fff; color: var(--accent); font-size: 12.5px; font-weight: 500;
+            font-family: inherit; cursor: pointer; white-space: nowrap; transition: all 0.16s;
+        }
+        .photo-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .photo-btn.del { border-color: #f2c4c6; color: var(--danger); }
+        .photo-btn.del:hover { border-color: var(--danger); background: #fef2f2; }
+        .photo-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .photo-btn:disabled:hover { border-color: #f2c4c6; background: #fff; }
+        .photo-tip { margin-top: 8px; font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
+        .photo-tip.err-text { color: var(--danger); }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 1100;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 11px 18px 11px 14px;
+            background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== 响应式：顶部栏与两栏让位 ===== */
+        @media (min-width: 1024px) {
+            body.has-sidenav .topbar { margin-left: 232px; }
+            .topbar { margin-right: 340px; }
+            body.fp-collapsed .topbar { margin-right: 40px; }
+        }
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .breadcrumb { padding: 14px 16px 0; }
+            .main { padding: 14px 16px 32px; }
+            .modal-mask { padding: 12px; }
+            .modal-head { padding: 15px 16px; }
+            .modal-body { padding: 16px 16px 4px; }
+            .modal-foot { padding: 12px 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .search-box { max-width: none; }
+        }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20, 30, 60, 0.04);
+            display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright;
+            font-size: 13px; font-weight: 600; letter-spacing: 6px; color: var(--ink-subtle);
+            align-items: center; justify-content: center; font-family: inherit; transition: all 0.2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部栏 -->
+    <header class="topbar">
+        <div class="tb-left">
+            <div class="tb-brand">
+                <span class="tb-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+                <span class="tb-name">xxx会展云</span>
+            </div>
+            <nav class="tb-nav">
+                <a class="tb-nav-item active" href="会议管理.html">会议管理</a>
+            </nav>
+        </div>
+
+        <div class="user-menu" id="userMenu">
+            <button type="button" class="user-trigger" onclick="toggleUserMenu(event)">
+                <span class="user-avatar">艺</span>
+                <span class="user-name">艺海科技</span>
+                <svg class="user-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="user-dropdown">
+                <div class="ud-head">
+                    <strong>艺海科技</strong>
+                    <span>138****8888</span>
+                </div>
+                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
+                <a class="ud-item danger" href="登录.html">退出登录</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><a href="会议管理.html">会议管理</a><span class="sep">&gt;</span><span class="current">嘉宾管理</span>
+    </div>
+
+    <div class="main">
+        <div class="detail-layout">
+            <!-- 用户侧会议菜单（公用模块 venue-sidebar.js 注入） -->
+            <div id="venueSidebar" class="venue-sidebar-slot"></div>
+
+            <div class="detail-content">
+                <div class="page-head">
+                    <div>
+                        <h2>嘉宾管理</h2>
+                        <p>管理会议邀请嘉宾信息，嘉宾可在议程管理及子环节中选用</p>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="openGuestModal(-1)">＋ 添加嘉宾</button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                        <input type="text" id="searchInput" placeholder="搜索嘉宾姓名、职务或机构" oninput="applyFilter()">
+                    </div>
+                    <div class="filter-select">
+                        <select id="typeFilter" aria-label="按嘉宾类型筛选" onchange="applyFilter()">
+                            <option value="">全部嘉宾类型</option>
+                            <option value="演讲嘉宾">演讲嘉宾</option>
+                            <option value="圆桌嘉宾">圆桌嘉宾</option>
+                            <option value="主持嘉宾">主持嘉宾</option>
+                            <option value="特邀嘉宾">特邀嘉宾</option>
+                        </select>
+                    </div>
+                    <div class="filter-select">
+                        <select id="sortSelect" aria-label="排序方式" onchange="applyFilter()">
+                            <option value="default">默认排序</option>
+                            <option value="home">展示到主页优先</option>
+                            <option value="type">按嘉宾类型排序</option>
+                            <option value="name">按姓名排序</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="list-bar">
+                    <div><h3>嘉宾列表</h3><span class="sh-count">共 <strong id="guestCount">0</strong> 位</span></div>
+                </div>
+                <div class="guest-grid" id="guestGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加 / 编辑嘉宾弹窗 -->
+    <div class="modal-mask" id="guestMask" onclick="if (event.target === this) closeGuestModal()">
+        <div class="modal guest-modal" role="dialog" aria-modal="true" aria-labelledby="guestModalTitle">
+            <div class="modal-head">
+                <h3 id="guestModalTitle">添加嘉宾</h3>
+                <button type="button" class="modal-close" onclick="closeGuestModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="guestForm" novalidate onsubmit="submitGuest(event)">
+                    <div class="form-grid">
+                        <div class="field span-2">
+                            <div class="field-label-row">
+                                <label>嘉宾照片</label>
+                                <span class="hint">支持 JPG / PNG / WEBP，大小不超过 2MB</span>
+                            </div>
+                            <div class="photo-upload">
+                                <div class="photo-preview" id="photoPreview">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 8"/></svg>
+                                </div>
+                                <div class="photo-upload-main">
+                                    <div class="photo-btns">
+                                        <button type="button" class="photo-btn" onclick="pickGuestPhoto()">上传照片</button>
+                                        <button type="button" class="photo-btn del" id="photoRemoveBtn" onclick="removeGuestPhoto()">移除照片</button>
+                                    </div>
+                                    <p class="photo-tip" id="photoTip">未上传时默认展示姓名首字头像</p>
+                                    <input type="file" id="guestPhotoInput" accept="image/png,image/jpeg,image/webp" hidden onchange="handleGuestPhoto(event)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field" id="fieldGuestName">
+                            <label for="guestName">姓名 <span class="req">*</span></label>
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
+                                <input type="text" id="guestName" maxlength="20" autocomplete="off" placeholder="请输入嘉宾姓名" oninput="clearErr('fieldGuestName')">
+                            </div>
+                            <div class="err"></div>
+                        </div>
+                        <div class="field" id="fieldGuestType">
+                            <label for="guestType">嘉宾类型 <span class="req">*</span></label>
+                            <div class="control select-wrap">
+                                <select id="guestType" class="placeholder" onchange="this.classList.toggle('placeholder', !this.value); clearErr('fieldGuestType')">
+                                    <option value="" selected>请选择嘉宾类型</option>
+                                    <option value="演讲嘉宾">演讲嘉宾</option>
+                                    <option value="圆桌嘉宾">圆桌嘉宾</option>
+                                    <option value="主持嘉宾">主持嘉宾</option>
+                                    <option value="特邀嘉宾">特邀嘉宾</option>
+                                </select>
+                            </div>
+                            <div class="err"></div>
+                        </div>
+                        <div class="field">
+                            <label for="guestJob">职务/头衔</label>
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <input type="text" id="guestJob" maxlength="30" autocomplete="off" placeholder="例如：产品总监">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="guestOrg">所属机构</label>
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>
+                                <input type="text" id="guestOrg" maxlength="30" autocomplete="off" placeholder="例如：艺海科技">
+                            </div>
+                        </div>
+                        <div class="field" id="fieldGuestPhone">
+                            <label for="guestPhone">手机号</label>
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+                                <input type="tel" id="guestPhone" maxlength="11" autocomplete="off" placeholder="请输入 11 位手机号" oninput="clearErr('fieldGuestPhone')">
+                            </div>
+                            <div class="err"></div>
+                        </div>
+                        <div class="field" id="fieldGuestEmail">
+                            <label for="guestEmail">邮箱</label>
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                                <input type="text" id="guestEmail" maxlength="50" autocomplete="off" placeholder="例如：name@example.com" oninput="clearErr('fieldGuestEmail')">
+                            </div>
+                            <div class="err"></div>
+                        </div>
+                        <div class="field span-2">
+                            <div class="field-label-row">
+                                <label for="guestBio">个人简介</label>
+                                <span class="hint" id="bioCount">0 / 200</span>
+                            </div>
+                            <textarea id="guestBio" maxlength="200" placeholder="请输入嘉宾个人简介（选填）" oninput="updateBioCount()"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-plain" onclick="closeGuestModal()">取消</button>
+                <button type="button" class="btn-primary" onclick="submitGuest()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="t-ico">✓</span><span id="toastText"></span>
+    </div>
+
+    <!-- 右侧功能说明面板 -->
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、页面入口与顶部栏</h4>
+                <ul>
+                    <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 人员管理 › 嘉宾管理」或外层「会议功能目录 › 嘉宾管理」进入本页。</li>
+                    <li><strong>顶部栏</strong>：左侧展示 xxx会展云 logo 与顶部导航「会议管理」（点击返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
+                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 嘉宾管理」；点击「会议概览」「议程管理」可跳转对应页面，其余待制作子页面点击以轻提示占位。</li>
+                </ul>
+                <h4>二、嘉宾列表</h4>
+                <ul>
+                    <li><strong>卡片展示</strong>：展示已添加的嘉宾，包含嘉宾照片（未上传时展示姓名首字头像）、姓名、嘉宾类型标签（演讲嘉宾 / 圆桌嘉宾 / 主持嘉宾 / 特邀嘉宾）、职务与所属机构、脱敏手机号及邮箱；顶部显示嘉宾总数。</li>
+                    <li><strong>展示到主页</strong>：每张嘉宾卡片底部提供「展示到主页」开关，开启后该嘉宾将展示在会议主页（会议展示页）的嘉宾模块中；关闭则不在主页展示，切换后即时提示并同步状态，新增嘉宾默认关闭，编辑嘉宾不会改变该开关状态。</li>
+                    <li><strong>搜索与筛选</strong>：支持按姓名、职务、机构、邮箱关键词搜索，并按嘉宾类型筛选，结果实时更新；无结果或暂无数据时显示空状态提示。</li>
+                    <li><strong>排序</strong>：工具栏右侧提供排序下拉，支持「默认排序」（添加顺序）、「展示到主页优先」（开启展示到主页的嘉宾排前）、「按嘉宾类型排序」（演讲嘉宾 › 圆桌嘉宾 › 主持嘉宾 › 特邀嘉宾）、「按姓名排序」，可与搜索、类型筛选组合生效，仅调整展示顺序、不改变嘉宾本身数据。</li>
+                    <li><strong>编辑</strong>：点击卡片「编辑」打开弹窗并回填该嘉宾信息，保存后更新列表。</li>
+                    <li><strong>删除</strong>：点击「删除」二次确认后从列表移除（原型演示，仅当前页面数据）。</li>
+                </ul>
+                <h4>三、添加 / 编辑嘉宾弹窗</h4>
+                <ul>
+                    <li><strong>嘉宾照片</strong>：支持上传本地图片作为嘉宾照片（JPG / PNG / WEBP，大小不超过 2MB），选择后立即在弹窗内预览，保存后展示在嘉宾卡片头像及会议主页嘉宾展示中；可点击「移除照片」恢复为姓名首字头像，未上传照片时也默认展示姓名首字头像；格式或大小不符合要求时在下方红字提示。</li>
+                    <li><strong>姓名</strong>：必填，2-20 个字符。</li>
+                    <li><strong>嘉宾类型</strong>：必选，支持演讲嘉宾、圆桌嘉宾、主持嘉宾、特邀嘉宾。</li>
+                    <li><strong>职务/头衔、所属机构</strong>：选填，展示在嘉宾卡片头衔行。</li>
+                    <li><strong>手机号</strong>：选填，填写时校验 11 位手机号格式，列表中脱敏展示（如 138****1234）。</li>
+                    <li><strong>邮箱</strong>：选填，填写时校验邮箱格式。</li>
+                    <li><strong>个人简介</strong>：选填，最多 200 字，实时显示字数统计。</li>
+                </ul>
+                <h4>四、保存与说明</h4>
+                <ul>
+                    <li><strong>保存嘉宾</strong>：校验通过后新增或更新嘉宾并提示成功；取消 / 关闭弹窗不保存本次修改；校验失败字段下方红字提示并标红。</li>
+                    <li><strong>原型说明</strong>：数据仅保存在当前页面内，刷新后恢复示例数据；本页嘉宾列表即议程管理与子环节中「从已添加的嘉宾列表选择」的嘉宾来源。</li>
+                </ul>
+            </div>
+        </div>
+        <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+    </aside>
+
+    <script>
+        /* ── 右侧功能说明面板：收起 / 展开 ── */
+        function toggleFuncPanel() {
+            document.body.classList.toggle('fp-collapsed');
+        }
+
+        /* ── 基础工具 ── */
+        var toastTimer = null;
+        function $(id) { return document.getElementById(id); }
+        function val(id) { return $(id).value.trim(); }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function showToast(msg) {
+            $('toastText').textContent = msg;
+            $('toast').classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+        }
+        function setErr(fieldId, msg) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.add('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = msg;
+        }
+        function clearErr(fieldId) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.remove('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = '';
+        }
+        function clearFormErrors(formId) {
+            var form = $(formId);
+            if (!form) return;
+            form.querySelectorAll('.invalid').forEach(function (f) { f.classList.remove('invalid'); });
+            form.querySelectorAll('.err').forEach(function (e) { e.textContent = ''; });
+        }
+
+        /* ── 顶部用户下拉菜单 ── */
+        function toggleUserMenu(e) {
+            if (e) e.stopPropagation();
+            $('userMenu').classList.toggle('open');
+        }
+        function closeUserMenu() { $('userMenu').classList.remove('open'); }
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('#userMenu')) closeUserMenu();
+        });
+
+        function maskPhone(p) {
+            if (!p) return '';
+            return p.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+        }
+        function typeClass(t) {
+            if (t === '演讲嘉宾') return 'speech';
+            if (t === '圆桌嘉宾') return 'round';
+            if (t === '主持嘉宾') return 'host';
+            return 'vip';
+        }
+
+        /* ── 嘉宾示例数据 ── */
+        var GUESTS = [
+            { id: 'g1', name: '张伟', type: '演讲嘉宾', job: '产品总监', org: '艺海科技', phone: '13800001234', email: 'zhangwei@yihai-tech.com', bio: '深耕会展数字化产品设计 10 年，主导多个大型智慧会展项目。', showOnHome: true, photo: '../asset/avatars/avatar-1.svg' },
+            { id: 'g2', name: '李娜', type: '演讲嘉宾', job: '市场总监', org: '星辰传媒', phone: '13900005678', email: 'lina@xingchen-media.com', bio: '专注品牌营销与会展传播，拥有丰富的整合营销经验。', showOnHome: true, photo: '' },
+            { id: 'g3', name: '王强', type: '圆桌嘉宾', job: '技术专家', org: '领航科技', phone: '13700002468', email: 'wangqiang@linghang-tech.com', bio: '长期从事智慧场馆与物联网技术研发。', showOnHome: false, photo: '' },
+            { id: 'g4', name: '赵敏', type: '特邀嘉宾', job: '教授', org: '复旦大学', phone: '13600001357', email: 'zhaomin@fudan.edu.cn', bio: '会展经济与管理研究方向学者，多次参与行业标准制定。', showOnHome: true, photo: '../asset/avatars/avatar-2.svg' },
+            { id: 'g5', name: '陈晨', type: '主持嘉宾', job: '运营负责人', org: '艺海科技', phone: '13500008642', email: 'chenchen@yihai-tech.com', bio: '负责大型会议活动运营与现场统筹。', showOnHome: true, photo: '' },
+            { id: 'g6', name: '刘洋', type: '演讲嘉宾', job: '主编', org: '会展观察', phone: '13300009753', email: 'liuyang@huizhanguancha.com', bio: '长期跟踪报道会展行业动态与趋势。', showOnHome: false, photo: '' }
+        ];
+
+        /* ── 列表渲染与筛选 ── */
+        function renderGuestList() {
+            var keyword = val('searchInput').toLowerCase();
+            var type = $('typeFilter').value;
+            var sort = $('sortSelect').value;
+            var items = GUESTS.map(function (g, i) { return { g: g, i: i }; }).filter(function (item) {
+                var g = item.g;
+                if (type && g.type !== type) return false;
+                if (!keyword) return true;
+                var text = [g.name, g.type, g.job, g.org, g.email].join(' ').toLowerCase();
+                return text.indexOf(keyword) > -1;
+            });
+            if (sort === 'home') {
+                items.sort(function (a, b) {
+                    return (b.g.showOnHome ? 1 : 0) - (a.g.showOnHome ? 1 : 0) || a.i - b.i;
+                });
+            } else if (sort === 'type') {
+                var typeOrder = { '演讲嘉宾': 0, '圆桌嘉宾': 1, '主持嘉宾': 2, '特邀嘉宾': 3 };
+                items.sort(function (a, b) {
+                    return (typeOrder[a.g.type] - typeOrder[b.g.type]) || a.i - b.i;
+                });
+            } else if (sort === 'name') {
+                items.sort(function (a, b) {
+                    return a.g.name.localeCompare(b.g.name, 'zh-Hans-CN') || a.i - b.i;
+                });
+            }
+            $('guestCount').textContent = items.length;
+
+            var grid = $('guestGrid');
+            if (!items.length) {
+                grid.innerHTML = '<div class="empty-state">'
+                    + (GUESTS.length ? '未找到符合条件的嘉宾，请调整搜索或筛选条件' : '暂无嘉宾，点击右上角「＋ 添加嘉宾」添加第一位嘉宾')
+                    + '</div>';
+                return;
+            }
+            grid.innerHTML = items.map(function (item) {
+                var g = item.g;
+                var i = item.i;
+                var title = [g.job, g.org].filter(Boolean).join(' · ');
+                var phoneHtml = g.phone
+                    ? '<span title="' + esc(g.phone) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>' + esc(maskPhone(g.phone)) + '</span>'
+                    : '<span class="none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>未填写手机号</span>';
+                var emailHtml = g.email
+                    ? '<span title="' + esc(g.email) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>' + esc(g.email) + '</span>'
+                    : '<span class="none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>未填写邮箱</span>';
+
+                var avatarHtml = g.photo
+                    ? '<div class="gc-avatar has-photo"><img src="' + esc(g.photo) + '" alt="' + esc(g.name) + ' 照片"></div>'
+                    : '<div class="gc-avatar av' + (i % 5) + '">' + esc(g.name.charAt(0)) + '</div>';
+                return '<div class="guest-card">'
+                    + '<div class="gc-head">'
+                        + avatarHtml
+                        + '<div class="gc-info">'
+                            + '<div class="gc-name-row">'
+                                + '<span class="gc-name">' + esc(g.name) + '</span>'
+                                + '<span class="type-tag ' + typeClass(g.type) + '">' + esc(g.type) + '</span>'
+                            + '</div>'
+                            + '<div class="gc-title" title="' + esc(title || '未填写职务/机构') + '">' + esc(title || '未填写职务/机构') + '</div>'
+                        + '</div>'
+                    + '</div>'
+                    + '<div class="gc-contact">' + phoneHtml + emailHtml + '</div>'
+                    + '<div class="gc-foot">'
+                        + '<label class="gc-show' + (g.showOnHome ? ' on' : '') + '" title="开启后该嘉宾将展示在会议主页">'
+                            + '<span class="switch sm"><input type="checkbox" ' + (g.showOnHome ? 'checked' : '') + ' onchange="toggleShowOnHome(' + i + ', this.checked, this)"><span class="slider"></span></span>'
+                            + '<span>展示到主页</span>'
+                        + '</label>'
+                        + '<span class="gc-ops">'
+                            + '<button type="button" class="op-btn edit" onclick="openGuestModal(' + i + ')">编辑</button>'
+                            + '<button type="button" class="op-btn del" onclick="removeGuest(' + i + ')">删除</button>'
+                        + '</span>'
+                    + '</div>'
+                + '</div>';
+            }).join('');
+        }
+        function applyFilter() { renderGuestList(); }
+
+        function toggleShowOnHome(index, checked, input) {
+            var g = GUESTS[index];
+            if (!g) return;
+            g.showOnHome = !!checked;
+            if (input && input.closest) {
+                var label = input.closest('.gc-show');
+                if (label) label.classList.toggle('on', g.showOnHome);
+            }
+            showToast(g.showOnHome ? '「' + g.name + '」将展示在会议主页' : '已取消「' + g.name + '」在会议主页的展示');
+        }
+
+        function removeGuest(index) {
+            var g = GUESTS[index];
+            if (!g) return;
+            if (!confirm('确定删除嘉宾「' + g.name + '」吗？')) return;
+            GUESTS.splice(index, 1);
+            renderGuestList();
+            showToast('嘉宾已删除');
+        }
+
+        /* ── 嘉宾照片上传 ── */
+        var editingPhoto = '';
+        var PHOTO_PLACEHOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 8"/></svg>';
+        function renderPhotoPreview() {
+            var box = $('photoPreview');
+            var tip = $('photoTip');
+            tip.classList.remove('err-text');
+            if (editingPhoto) {
+                box.innerHTML = '<img src="' + esc(editingPhoto) + '" alt="嘉宾照片">';
+                box.classList.add('has-img');
+                $('photoRemoveBtn').disabled = false;
+                tip.textContent = '照片保存后将展示在嘉宾卡片与会议主页';
+            } else {
+                box.innerHTML = PHOTO_PLACEHOLDER;
+                box.classList.remove('has-img');
+                $('photoRemoveBtn').disabled = true;
+                tip.textContent = '未上传时默认展示姓名首字头像';
+            }
+        }
+        function pickGuestPhoto() {
+            $('guestPhotoInput').value = '';
+            $('guestPhotoInput').click();
+        }
+        function handleGuestPhoto(e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+                $('photoTip').textContent = '仅支持 JPG、PNG、WEBP 格式的图片';
+                $('photoTip').classList.add('err-text');
+                e.target.value = '';
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                $('photoTip').textContent = '图片大小不能超过 2MB，请压缩后重新上传';
+                $('photoTip').classList.add('err-text');
+                e.target.value = '';
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                editingPhoto = ev.target.result || '';
+                renderPhotoPreview();
+                $('photoTip').textContent = '照片已选择，保存后生效';
+            };
+            reader.readAsDataURL(file);
+        }
+        function removeGuestPhoto() {
+            editingPhoto = '';
+            $('guestPhotoInput').value = '';
+            renderPhotoPreview();
+            $('photoTip').textContent = '照片已移除，保存后生效';
+        }
+
+        /* ── 添加 / 编辑嘉宾弹窗 ── */
+        var editingIndex = -1;
+        function openGuestModal(index) {
+            closeUserMenu();
+            editingIndex = index;
+            clearFormErrors('guestForm');
+            if (index >= 0) {
+                var g = GUESTS[index];
+                $('guestModalTitle').textContent = '编辑嘉宾';
+                $('guestName').value = g.name;
+                $('guestType').value = g.type || '';
+                $('guestJob').value = g.job || '';
+                $('guestOrg').value = g.org || '';
+                $('guestPhone').value = g.phone || '';
+                $('guestEmail').value = g.email || '';
+                $('guestBio').value = g.bio || '';
+            } else {
+                $('guestModalTitle').textContent = '添加嘉宾';
+                $('guestForm').reset();
+                $('guestType').value = '';
+            }
+            editingPhoto = index >= 0 ? (GUESTS[index].photo || '') : '';
+            $('guestPhotoInput').value = '';
+            renderPhotoPreview();
+            $('guestType').classList.toggle('placeholder', !$('guestType').value);
+            updateBioCount();
+            $('guestMask').classList.add('show');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('guestName').focus(); }, 60);
+        }
+        function closeGuestModal() {
+            $('guestMask').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        function updateBioCount() {
+            $('bioCount').textContent = $('guestBio').value.length + ' / 200';
+        }
+
+        function submitGuest(e) {
+            if (e) e.preventDefault();
+            clearFormErrors('guestForm');
+            var name = val('guestName');
+            var type = $('guestType').value;
+            var phone = val('guestPhone');
+            var email = val('guestEmail');
+            var ok = true;
+
+            if (!name) {
+                setErr('fieldGuestName', '请输入嘉宾姓名');
+                ok = false;
+            } else if (name.length < 2 || name.length > 20) {
+                setErr('fieldGuestName', '嘉宾姓名长度需为 2-20 个字符');
+                ok = false;
+            }
+            if (!type) {
+                setErr('fieldGuestType', '请选择嘉宾类型');
+                ok = false;
+            }
+            if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+                setErr('fieldGuestPhone', '请输入正确的 11 位手机号');
+                ok = false;
+            }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setErr('fieldGuestEmail', '请输入正确的邮箱地址');
+                ok = false;
+            }
+            if (!ok) return;
+
+            var isEdit = editingIndex >= 0;
+            var obj = {
+                id: isEdit ? GUESTS[editingIndex].id : 'g' + Date.now(),
+                name: name,
+                type: type,
+                job: val('guestJob'),
+                org: val('guestOrg'),
+                phone: phone,
+                email: email,
+                bio: val('guestBio'),
+                showOnHome: isEdit ? !!GUESTS[editingIndex].showOnHome : false,
+                photo: editingPhoto || ''
+            };
+            if (isEdit) {
+                GUESTS[editingIndex] = obj;
+            } else {
+                GUESTS.push(obj);
+            }
+            closeGuestModal();
+            renderGuestList();
+            showToast(isEdit ? '嘉宾信息已更新' : '嘉宾已添加');
+        }
+
+        /* ── 全局 Esc 关闭 ── */
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if ($('guestMask').classList.contains('show')) {
+                closeGuestModal();
+            } else {
+                closeUserMenu();
+            }
+        });
+
+        /* ── 初始化 ── */
+        renderGuestList();
+    </script>
+    <script src="../asset/venue-sidebar.js"></script>
+    <script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>
