@@ -137,25 +137,6 @@
             border: solid #fff; border-width: 0 1.8px 1.8px 0; transform: rotate(40deg);
         }
 
-        /* 报名主体卡片 */
-        .reg-type-card {
-            display: flex; align-items: flex-start; gap: 10px; padding: 12px;
-            border: 1px solid var(--border); border-radius: 10px; background: #fff;
-            cursor: pointer; transition: all 0.16s;
-        }
-        .reg-type-card:hover { border-color: #b9c7db; }
-        .reg-type-card.active { border-color: var(--accent); background: #f4f9ff; box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.08); }
-        .reg-type-card .chk { margin-top: 3px; }
-        .rt-ico {
-            width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
-            display: inline-flex; align-items: center; justify-content: center;
-            background: var(--accent-soft); color: var(--accent);
-        }
-        .rt-ico svg { width: 17px; height: 17px; }
-        .rt-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-        .rt-info strong { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-        .rt-info em { font-style: normal; font-size: 12px; color: var(--ink-subtle); line-height: 1.55; }
-
         /* 开关 */
         .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; cursor: pointer; }
         .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
@@ -323,7 +304,7 @@
         /* ===== 报名列表 ===== */
         .list-card { padding: 0; overflow: hidden; }
         .table-wrap { overflow-x: auto; }
-        .reg-table { width: 100%; min-width: 900px; border-collapse: collapse; }
+        .reg-table { width: 100%; min-width: 960px; border-collapse: collapse; }
         .reg-table th {
             text-align: left; padding: 12px 14px; white-space: nowrap;
             background: #fafbfc; border-bottom: 1px solid var(--border-light);
@@ -339,12 +320,6 @@
         .rt-sub { margin-top: 2px; font-size: 12px; color: var(--ink-subtle); line-height: 1.5; }
         .rt-phone { font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
         .rt-time { font-size: 12.5px; color: var(--ink-subtle); white-space: nowrap; }
-        .biz-pill {
-            display: inline-block; padding: 2px 8px; border-radius: 6px;
-            font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1.7;
-        }
-        .biz-pill.company { background: #eaf3ff; color: var(--accent); }
-        .biz-pill.personal { background: #e9f7f1; color: #17865a; }
         .enter-pill {
             display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
             border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1.7;
@@ -413,7 +388,6 @@
         .review-meta { margin-top: 14px; font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
 
         /* 报名方式设置（弹窗内） */
-        .reg-types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
         .modal {
             width: 520px; max-width: 100%; max-height: 90vh; background: #fff;
             border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
@@ -511,7 +485,6 @@
             .breadcrumb { padding: 14px 16px 0; }
             .main { padding: 14px 16px 32px; }
             .card { padding: 18px 16px; }
-            .reg-types { grid-template-columns: 1fr; }
             .search-box { max-width: none; }
             .detail-grid { grid-template-columns: 1fr; }
             .modal-mask { padding: 12px; }
@@ -626,7 +599,6 @@
                 </div>
 
                 <div class="set-summary" id="setSummary">
-                    <span class="sm-chip"><em>报名主体</em><strong id="sumTypes">企业报名、个人报名</strong></span>
                     <span class="sm-chip"><em>多人报名</em><strong id="sumMulti">支持，最多 10 人/次</strong></span>
                     <span class="sm-chip"><em>报名表单</em><strong id="sumFields">启用 7 个字段</strong></span>
                 </div>
@@ -644,17 +616,10 @@
                         <input type="text" id="searchInput" placeholder="搜索报名人、公司名称或手机号" oninput="applyFilter()">
                     </div>
                     <div class="filter-select">
-                        <select id="typeFilter" aria-label="按报名主体筛选" onchange="applyFilter()">
-                            <option value="">全部报名主体</option>
-                            <option value="company">企业报名</option>
-                            <option value="personal">个人报名</option>
-                        </select>
-                    </div>
-                    <div class="filter-select">
-                        <select id="enterFilter" aria-label="按入场状态筛选" onchange="applyFilter()">
-                            <option value="">全部入场状态</option>
-                            <option value="in">已入场</option>
-                            <option value="out">未入场</option>
+                        <select id="enterFilter" aria-label="按签到状态筛选" onchange="applyFilter()">
+                            <option value="">全部签到状态</option>
+                            <option value="in">已签到</option>
+                            <option value="out">未签到</option>
                         </select>
                     </div>
                 </div>
@@ -668,11 +633,11 @@
                         <table class="reg-table">
                             <thead>
                                 <tr>
-                                    <th>报名主体</th>
                                     <th>报名人 / 单位</th>
                                     <th>联系方式</th>
                                     <th>报名人数</th>
-                                    <th>入场状态</th>
+                                    <th>签到状态</th>
+                                    <th>签到时间</th>
                                     <th>提交时间</th>
                                     <th>审核状态</th>
                                     <th>操作</th>
@@ -700,40 +665,13 @@
             <div class="modal-body">
                 <div class="set-sec">
                     <h4>报名方式设置</h4>
-                    <p class="card-sub">报名人可以是企业也可以是个人，请先设置开放的报名主体及多人报名规则</p>
-
-                    <div class="sub-block">
-                        <div class="block-label">报名主体 <span class="req">*</span></div>
-                        <div class="reg-types">
-                            <label class="reg-type-card active" id="cardCompany">
-                                <input type="checkbox" class="chk" id="typeCompany" checked onchange="syncTypeCards()">
-                                <span class="rt-ico">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>
-                                </span>
-                                <span class="rt-info">
-                                    <strong>企业报名</strong>
-                                    <em>以企业名义报名，支持一次性为多位参会人员报名</em>
-                                </span>
-                            </label>
-                            <label class="reg-type-card active" id="cardPersonal">
-                                <input type="checkbox" class="chk" id="typePersonal" checked onchange="syncTypeCards()">
-                                <span class="rt-ico">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
-                                </span>
-                                <span class="rt-info">
-                                    <strong>个人报名</strong>
-                                    <em>个人自主报名，同样支持一次性为多位参会人员报名</em>
-                                </span>
-                            </label>
-                        </div>
-                        <div class="inline-err" id="typeErr">请至少选择一种报名主体（企业报名 / 个人报名）</div>
-                    </div>
+                    <p class="card-sub">请设置多人报名规则，报名人统一填写报名表单</p>
 
                     <div class="sub-block">
                         <div class="multi-head">
                             <div>
                                 <div class="block-label">一次性报名多人</div>
-                                <div class="block-desc">企业报名与个人报名均适用；开启后，报名时可一次性添加多位参会人信息并统一提交报名</div>
+                                <div class="block-desc">开启后，报名时可一次性添加多位参会人信息并统一提交报名</div>
                             </div>
                             <label class="switch" title="开启/关闭一次性报名多人">
                                 <input type="checkbox" id="multiToggle" checked onchange="toggleMulti()">
@@ -902,25 +840,25 @@
                 </ul>
                 <h4>二、报名列表与筛选</h4>
                 <ul>
-                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括报名主体（企业 / 个人）、报名人 / 单位、联系方式（手机号脱敏展示）、报名人数、入场状态（已入场 / 未入场）、提交时间、审核状态及操作。</li>
+                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号脱敏展示）、报名人数、签到状态（已签到 / 未签到）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
                     <li><strong>状态页签</strong>：顶部页签按「全部 / 待审核 / 已通过 / 已驳回」筛选，页签数字实时统计各状态数量；审核操作后数量与状态同步更新。</li>
-                    <li><strong>搜索与筛选</strong>：支持按报名人姓名、公司名称、手机号搜索，并按报名主体（企业报名 / 个人报名）、入场状态（已入场 / 未入场）筛选，可与状态页签组合生效；无匹配时展示空状态提示。</li>
-                    <li><strong>设置摘要</strong>：标题下方展示当前生效的报名设置摘要（报名主体、多人报名规则、启用字段数），保存报名设置后同步更新。</li>
+                    <li><strong>搜索与筛选</strong>：支持按报名人姓名、公司名称、手机号搜索，并按签到状态（已签到 / 未签到）筛选，可与状态页签组合生效；无匹配时展示空状态提示。</li>
+                    <li><strong>设置摘要</strong>：标题下方展示当前生效的报名设置摘要（多人报名规则、启用字段数），保存报名设置后同步更新。</li>
                 </ul>
                 <h4>三、报名审核</h4>
                 <ul>
                     <li><strong>查看详情</strong>：点击「详情」查看报名人填写的完整表单信息（姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍等）及审核记录。</li>
                     <li><strong>通过</strong>：待审核的报名可在列表操作列或详情弹窗中点击「通过」，状态变为「已通过」并记录审核时间。</li>
                     <li><strong>驳回</strong>：点击「驳回」弹出驳回原因弹窗，驳回原因必填（最多 100 字），确认后状态变为「已驳回」，驳回原因展示在详情中。</li>
-                    <li><strong>入场状态</strong>：列表与详情展示报名人的入场情况（已入场 / 未入场），通过审核的报名可现场核验入场。</li>
+                    <li><strong>签到状态</strong>：列表与详情展示报名人的签到情况（已签到 / 未签到）及签到时间（未签到时显示「—」），通过审核的报名可现场核验签到。</li>
                     <li><strong>原型说明</strong>：审核结果仅保存在当前页面内，刷新后恢复初始示例数据。</li>
                 </ul>
                 <h4>四、报名设置弹窗</h4>
                 <ul>
                     <li><strong>入口</strong>：点击页面标题右侧「报名设置」按钮打开设置弹窗，点击取消、关闭按钮、遮罩或按 Esc 关闭且不保存本次修改。</li>
-                    <li><strong>报名方式设置</strong>：报名主体支持「企业报名」「个人报名」，至少选择一种，且两种报名主体均支持一次性报名多人；「一次性报名多人」开关开启后可设置「单次最多可报名人数」（2-100 整数）。</li>
+                    <li><strong>报名方式设置</strong>：所有报名人统一填写报名表单，不区分报名主体；「一次性报名多人」开关开启后可设置「单次最多可报名人数」（2-100 整数）。</li>
                     <li><strong>报名信息字段</strong>：默认包含姓名（必填）、年龄、所属公司、职位、行业（下拉选择）、公司介绍、个人介绍；可切换启用 / 必填、编辑、删除，或点击「＋ 添加字段」新增字段（名称 2-20 字且不重名，类型支持单行文本、多行文本、数字、下拉选择，选下拉时可填写选项）。</li>
-                    <li><strong>保存与恢复默认</strong>：保存设置时校验报名主体、人数上限与至少一个启用字段，保存成功后关闭弹窗并提示「报名设置已保存」；「恢复默认」二次确认后恢复默认报名方式与默认字段列表。</li>
+                    <li><strong>保存与恢复默认</strong>：保存设置时校验人数上限与至少一个启用字段，保存成功后关闭弹窗并提示「报名设置已保存」；「恢复默认」二次确认后恢复默认报名方式与默认字段列表。</li>
                 </ul>
             </div>
         </div>
@@ -998,12 +936,12 @@
         }
         var FIELDS = defaultFields();          // 已保存的报名信息字段
         var DRAFT_FIELDS = [];                 // 报名设置弹窗中正在编辑的字段草稿
-        var SETTINGS = { company: true, personal: true, multi: true, maxCount: 10 }; // 已保存的报名方式
+        var SETTINGS = { multi: true, maxCount: 10 }; // 已保存的报名方式
 
         /* ── 报名记录示例数据 ── */
         var REGS = [
             {
-                id: 'r1', type: 'company', name: '陈志远', company: '星河智能科技有限公司',
+                id: 'r1', name: '陈志远', company: '星河智能科技有限公司',
                 position: '市场总监', industry: '互联网/科技', phone: '13812342210', email: 'chenzy@xinghe-tech.cn',
                 count: 3, checkedIn: false, time: '2026-12-16 09:42', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
@@ -1014,7 +952,7 @@
                 ]
             },
             {
-                id: 'r2', type: 'personal', name: '林雅琪', company: '安和医疗科技有限公司',
+                id: 'r2', name: '林雅琪', company: '安和医疗科技有限公司',
                 position: '产品经理', industry: '医疗健康', phone: '13956787765', email: 'linyq@anhe-med.cn',
                 count: 2, checkedIn: false, time: '2026-12-16 09:15', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
@@ -1025,9 +963,9 @@
                 ]
             },
             {
-                id: 'r3', type: 'company', name: '王建国', company: '恒泰金融服务有限公司',
+                id: 'r3', name: '王建国', company: '恒泰金融服务有限公司',
                 position: '运营经理', industry: '金融', phone: '13688223301', email: 'wangjg@hengtai-fin.cn',
-                count: 2, checkedIn: true, time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
+                count: 2, checkedIn: true, checkInTime: '2026-12-18 09:12', time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
                 values: [
                     { k: '姓名', v: '王建国' }, { k: '年龄', v: '41' }, { k: '所属公司', v: '恒泰金融服务有限公司' },
                     { k: '职位', v: '运营经理' }, { k: '行业', v: '金融' },
@@ -1036,7 +974,7 @@
                 ]
             },
             {
-                id: 'r4', type: 'personal', name: '赵子涵', company: '自由职业',
+                id: 'r4', name: '赵子涵', company: '自由职业',
                 position: '独立设计师', industry: '文化传媒', phone: '13799001128', email: 'zhaozh@design.me',
                 count: 1, checkedIn: false, time: '2026-12-16 08:50', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
@@ -1047,7 +985,7 @@
                 ]
             },
             {
-                id: 'r5', type: 'company', name: '刘思雨', company: '博远教育集团',
+                id: 'r5', name: '刘思雨', company: '博远教育集团',
                 position: '培训主管', industry: '教育', phone: '13566120084', email: 'liusy@boyuan-edu.cn',
                 count: 5, checkedIn: false, time: '2026-12-15 14:30', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
@@ -1058,7 +996,7 @@
                 ]
             },
             {
-                id: 'r6', type: 'personal', name: '周文博', company: '',
+                id: 'r6', name: '周文博', company: '',
                 position: '', industry: '制造业', phone: '13012345678', email: '',
                 count: 1, checkedIn: false, time: '2026-12-14 19:26', status: 'rejected', reviewTime: '2026-12-15 10:02', rejectReason: '报名信息不完整，请补充所属公司与职位后重新提交。',
                 values: [
@@ -1069,9 +1007,9 @@
                 ]
             },
             {
-                id: 'r7', type: 'company', name: '孙丽娜', company: '云帆会展服务有限公司',
+                id: 'r7', name: '孙丽娜', company: '云帆会展服务有限公司',
                 position: '项目经理', industry: '会展服务', phone: '13177889900', email: 'sunln@yunfan-expo.cn',
-                count: 4, checkedIn: true, time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
+                count: 4, checkedIn: true, checkInTime: '2026-12-18 09:26', time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
                 values: [
                     { k: '姓名', v: '孙丽娜' }, { k: '年龄', v: '38' }, { k: '所属公司', v: '云帆会展服务有限公司' },
                     { k: '职位', v: '项目经理' }, { k: '行业', v: '会展服务' },
@@ -1080,7 +1018,7 @@
                 ]
             },
             {
-                id: 'r8', type: 'personal', name: '吴晓彤', company: '浙东师范大学',
+                id: 'r8', name: '吴晓彤', company: '浙东师范大学',
                 position: '会展专业学生', industry: '教育', phone: '15822114477', email: 'wuxiaotong@zdnu.edu.cn',
                 count: 1, checkedIn: false, time: '2026-12-13 15:40', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
@@ -1095,14 +1033,7 @@
         var detailId = null;
         var rejectingId = null;
 
-        /* ── 报名主体与多人报名 ── */
-        function syncTypeCards() {
-            $('cardCompany').classList.toggle('active', $('typeCompany').checked);
-            $('cardPersonal').classList.toggle('active', $('typePersonal').checked);
-            if ($('typeCompany').checked || $('typePersonal').checked) {
-                $('typeErr').classList.remove('show');
-            }
-        }
+        /* ── 多人报名 ── */
         function toggleMulti() {
             $('multiRow').classList.toggle('hide', !$('multiToggle').checked);
             if ($('multiToggle').checked) clearCountErr();
@@ -1297,11 +1228,9 @@
         function renderList() {
             renderCounts();
             var kw = val('searchInput').toLowerCase();
-            var type = $('typeFilter').value;
             var enter = $('enterFilter').value;
             var list = REGS.filter(function (r) {
                 if (activeStatus && r.status !== activeStatus) return false;
-                if (type && r.type !== type) return false;
                 if (enter === 'in' && !r.checkedIn) return false;
                 if (enter === 'out' && r.checkedIn) return false;
                 if (kw) {
@@ -1315,13 +1244,7 @@
             $('regEmpty').style.display = list.length ? 'none' : 'block';
             if (!list.length) { body.innerHTML = ''; return; }
             body.innerHTML = list.map(function (r) {
-                var main = r.type === 'company' ? r.company : r.name;
-                var sub;
-                if (r.type === 'company') {
-                    sub = '联系人：' + r.name + (r.position ? ' · ' + r.position : '');
-                } else {
-                    sub = [r.position, r.company].filter(Boolean).join(' · ') || '个人报名';
-                }
+                var sub = [r.position, r.company].filter(Boolean).join(' · ');
                 var ops = '';
                 if (r.status === 'pending') {
                     ops += '<button type="button" class="op-btn ok" onclick="approveReg(\'' + r.id + '\')">通过</button>'
@@ -1329,11 +1252,12 @@
                 }
                 ops += '<button type="button" class="op-btn view" onclick="openDetail(\'' + r.id + '\')">详情</button>';
                 return '<tr>'
-                    + '<td><span class="biz-pill ' + r.type + '">' + (r.type === 'company' ? '企业报名' : '个人报名') + '</span></td>'
-                    + '<td><div class="rt-main">' + esc(main) + '</div><div class="rt-sub">' + esc(sub) + '</div></td>'
+                    + '<td><div class="rt-main">' + esc(r.name) + '</div>'
+                        + (sub ? '<div class="rt-sub">' + esc(sub) + '</div>' : '') + '</td>'
                     + '<td><div class="rt-phone">' + esc(maskPhone(r.phone)) + '</div></td>'
                     + '<td>' + r.count + ' 人</td>'
-                    + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已入场' : '未入场') + '</span></td>'
+                    + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
+                    + '<td>' + (r.checkedIn && r.checkInTime ? '<span class="rt-time">' + esc(r.checkInTime) + '</span>' : '<span class="rt-time">—</span>') + '</td>'
                     + '<td><span class="rt-time">' + esc(r.time) + '</span></td>'
                     + '<td><span class="status-pill ' + r.status + '">' + statusText(r.status) + '</span></td>'
                     + '<td><div class="row-ops">' + ops + '</div></td>'
@@ -1358,11 +1282,11 @@
             items.push({ k: '手机号', v: r.phone });
             items.push({ k: '邮箱', v: r.email });
             items.push({ k: '报名人数', v: r.count + ' 人' });
-            items.push({ k: '入场状态', v: r.checkedIn ? '已入场' : '未入场' });
+            items.push({ k: '签到状态', v: r.checkedIn ? '已签到' : '未签到' });
+            items.push({ k: '签到时间', v: r.checkedIn && r.checkInTime ? r.checkInTime : '—' });
             items.push({ k: '提交时间', v: r.time });
 
             var html = '<div class="detail-top">'
-                + '<span class="biz-pill ' + r.type + '">' + (r.type === 'company' ? '企业报名' : '个人报名') + '</span>'
                 + '<span class="status-pill ' + r.status + '">' + statusText(r.status) + '</span>'
                 + '</div><div class="detail-grid">'
                 + items.map(function (it) {
@@ -1448,22 +1372,14 @@
 
         /* ── 报名设置弹窗 ── */
         function renderSummary() {
-            var types = [];
-            if (SETTINGS.company) types.push('企业报名');
-            if (SETTINGS.personal) types.push('个人报名');
-            $('sumTypes').textContent = types.length ? types.join('、') : '未开放';
             $('sumMulti').textContent = SETTINGS.multi ? ('支持，最多 ' + SETTINGS.maxCount + ' 人/次') : '仅支持单人报名';
             var n = FIELDS.filter(function (f) { return f.enabled; }).length;
             $('sumFields').textContent = '启用 ' + n + ' 个字段';
         }
         function syncSettingsUI() {
-            $('typeCompany').checked = !!SETTINGS.company;
-            $('typePersonal').checked = !!SETTINGS.personal;
             $('multiToggle').checked = !!SETTINGS.multi;
             $('maxCount').value = SETTINGS.maxCount;
-            $('typeErr').classList.remove('show');
             clearCountErr();
-            syncTypeCards();
             toggleMulti();
         }
         function openSettingsModal() {
@@ -1480,14 +1396,6 @@
             lockBody();
         }
         function saveSettings() {
-            var company = $('typeCompany').checked;
-            var personal = $('typePersonal').checked;
-            if (!company && !personal) {
-                $('typeErr').classList.add('show');
-                return;
-            }
-            $('typeErr').classList.remove('show');
-
             var multi = $('multiToggle').checked;
             var maxCount = 1;
             if (multi) {
@@ -1506,7 +1414,7 @@
                 showToast('请至少启用一个报名信息字段');
                 return;
             }
-            SETTINGS = { company: company, personal: personal, multi: multi, maxCount: maxCount };
+            SETTINGS = { multi: multi, maxCount: maxCount };
             FIELDS = cloneFields(DRAFT_FIELDS);
             closeSettingsModal();
             renderSummary();
@@ -1515,13 +1423,9 @@
         function resetSettings() {
             if (!confirm('确定恢复默认报名设置吗？已修改的报名方式与字段将恢复为默认值。')) return;
             DRAFT_FIELDS = defaultFields();
-            $('typeCompany').checked = true;
-            $('typePersonal').checked = true;
             $('multiToggle').checked = true;
             $('maxCount').value = 10;
             clearCountErr();
-            $('typeErr').classList.remove('show');
-            syncTypeCards();
             toggleMulti();
             renderFields();
             showToast('已恢复默认配置，点击「保存设置」后生效');

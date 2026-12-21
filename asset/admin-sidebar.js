@@ -29,6 +29,14 @@
             ]
         },
         {
+            group: '主办方移动端',
+            items: [
+                { name: '主办方登录 H5', href: '../organizer-h5/登录.html' },
+                { name: '会议列表 H5', href: '../organizer-h5/会议列表.html' },
+                { name: '报名签到记录 H5', href: '../organizer-h5/报名核验记录.html' }
+            ]
+        },
+        {
             group: '参会用户端',
             items: [
                 { name: '会议详情',   href: '../guest/会议详情.html' },
@@ -38,20 +46,27 @@
     ];
     /* ↑↑↑ MENU 配置到此为止 ↑↑↑ */
 
-    function currentFile() {
-        return decodeURIComponent(location.pathname.split('/').pop() || '').toLowerCase();
+    function normalize(s) {
+        return decodeURIComponent(s || '').toLowerCase();
+    }
+
+    function currentInfo() {
+        var segs = location.pathname.split('/');
+        return { file: normalize(segs.pop()), dir: normalize(segs.pop()) };
     }
 
     function render() {
-        var cur = currentFile();
+        var cur = currentInfo();
         var html = '<aside class="admin-sidenav">'
             + '<div class="sn-brand"><span class="sn-dot"></span>' + SIDEBAR_TITLE + '</div>';
 
         MENU.forEach(function (g) {
             html += '<div class="sn-group"><div class="sn-group-title">' + g.group + '</div>';
             g.items.forEach(function (it) {
-                var target = it.href.split('/').pop().toLowerCase();
-                var active = (target === cur) ? ' active' : '';
+                var parts = it.href.split('/');
+                var targetFile = normalize(parts.pop());
+                var targetDir = normalize(parts.pop());
+                var active = (targetFile === cur.file && targetDir === cur.dir) ? ' active' : '';
                 html += '<a class="sn-item' + active + '" href="' + it.href + '">'
                     + '<span>' + it.name + '</span></a>';
             });

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报名签到记录 - 会议管理平台</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-dark: #0047b3;
+            --accent-light: #4da3ff;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --accent-border: #cfe0f5;
+            --ink: #1d1d1f;
+            --ink-2: #666;
+            --ink-3: #999;
+            --line: #f0f0f0;
+            --page-bg: #f5f5f5;
+            --danger: #e5484d;
+            --success: #1a9f5b;
+            --warn: #b45309;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        button, input, select, textarea { font-family: inherit; }
+        body.detail-open { overflow: hidden; }
+
+        /* ===== 舞台说明（仅宽屏预览用，真机宽度隐藏） ===== */
+        .main { padding: 16px 24px 48px; }
+        .stage-tip {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .stage-tip .st-label { font-size: 13px; color: #86868b; }
+        .stage-tip .st-badge {
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: #fff; border: 1px solid var(--accent-border); border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        /* ===== 手机页面容器（无外框，平铺预览） ===== */
+        .app-container {
+            width: 100%; max-width: 430px; margin: 0 auto;
+            background: var(--page-bg); border-radius: 18px;
+            box-shadow: 0 10px 34px rgba(30, 60, 120, 0.14);
+        }
+        @media (max-width: 540px) {
+            .main { padding: 0; }
+            .stage-tip { display: none; }
+            .app-container { border-radius: 0; box-shadow: none; }
+            .page-top, .status-bar { border-radius: 0; }
+        }
+
+        /* ===== 顶部状态栏（时间/日期/信号/WiFi/电量） ===== */
+        .page-top {
+            position: sticky; top: 0; z-index: 80;
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 2px 10px rgba(20, 40, 90, 0.08);
+        }
+        .status-bar {
+            height: 44px; background: #fff; color: var(--ink);
+            border-radius: 18px 18px 0 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px;
+        }
+        .status-bar .sb-left { display: flex; align-items: baseline; gap: 8px; }
+        .status-bar .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+        .status-bar .sb-date { font-size: 12px; color: var(--ink-2); }
+        .status-bar .sb-right { display: flex; align-items: center; gap: 7px; }
+        .status-bar .sb-signal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+        .status-bar .sb-signal i { width: 3px; border-radius: 1px; background: currentColor; }
+        .status-bar .sb-signal i:nth-child(1) { height: 4px; }
+        .status-bar .sb-signal i:nth-child(2) { height: 6px; }
+        .status-bar .sb-signal i:nth-child(3) { height: 8px; }
+        .status-bar .sb-signal i:nth-child(4) { height: 11px; }
+        .status-bar .sb-wifi { width: 15px; height: 11px; position: relative; display: inline-block; }
+        .status-bar .sb-wifi::before {
+            content: ''; position: absolute; left: 50%; bottom: 0;
+            transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+        }
+        .status-bar .sb-wifi::after {
+            content: ''; position: absolute; left: 50%; bottom: 2px;
+            transform: translateX(-50%);
+            width: 14px; height: 14px; box-sizing: border-box;
+            border-top: 2px solid currentColor; border-radius: 50%;
+        }
+        .status-bar .sb-batt {
+            width: 25px; height: 12px; border: 1.4px solid currentColor;
+            border-radius: 3px; padding: 1.5px; box-sizing: border-box; position: relative;
+        }
+        .status-bar .sb-batt::after {
+            content: ''; position: absolute; right: -3.5px; top: 50%;
+            transform: translateY(-50%);
+            width: 2px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0;
+        }
+        .status-bar .sb-batt i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1px; }
+
+        /* ===== 顶部标题栏 ===== */
+        .top-nav {
+            position: relative; height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+        }
+        .top-nav .nav-back {
+            width: 32px; height: 32px; flex-shrink: 0; border: none; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14); color: #fff; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .top-nav .nav-back:hover { background: rgba(255, 255, 255, 0.24); }
+        .top-nav .nav-back:active { transform: scale(0.95); }
+        .top-nav .nav-back svg { width: 18px; height: 18px; }
+        .top-nav .nav-placeholder { width: 32px; height: 32px; flex-shrink: 0; }
+        .top-nav .top-nav-title {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 17px; font-weight: 600; color: #fff; white-space: nowrap; pointer-events: none;
+        }
+
+        /* ===== 内容区 ===== */
+        .page-body { padding-bottom: 36px; }
+
+        /* ===== 会议信息头部 + 统计 ===== */
+        .rec-hero {
+            position: relative; overflow: hidden;
+            padding: 16px 20px 38px;
+            background: linear-gradient(158deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: #fff;
+        }
+        .rec-hero::before {
+            content: ''; position: absolute; width: 190px; height: 190px; border-radius: 50%;
+            right: -70px; top: -84px; background: rgba(255, 255, 255, 0.09);
+        }
+        .rec-hero::after {
+            content: ''; position: absolute; width: 130px; height: 130px; border-radius: 50%;
+            left: -50px; bottom: -52px; background: rgba(255, 255, 255, 0.06);
+        }
+        .hero-brand {
+            position: relative; z-index: 1; display: flex; align-items: center; gap: 9px;
+            font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.94);
+        }
+        .hero-brand .logo-box {
+            width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+        }
+        .hero-brand .logo-box svg { width: 17px; height: 17px; }
+        .rec-hero h1 {
+            position: relative; z-index: 1; margin-top: 11px;
+            font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: 0.3px;
+            word-break: break-word;
+        }
+        .hero-sub {
+            position: relative; z-index: 1; margin-top: 4px;
+            font-size: 12px; color: rgba(255, 255, 255, 0.8); line-height: 1.6;
+        }
+        .hero-stats {
+            position: relative; z-index: 1; display: flex;
+            margin-top: 14px; padding: 11px 4px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+        }
+        .hs-item { flex: 1; text-align: center; }
+        .hs-item + .hs-item { border-left: 1px solid rgba(255, 255, 255, 0.16); }
+        .hs-item strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: 0.3px; }
+        .hs-item span { display: block; margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.78); }
+
+        /* ===== 筛选卡片（搜索 + 签到状态筛选） ===== */
+        .filter-card {
+            position: relative; z-index: 2;
+            margin: -24px 16px 0; padding: 12px 14px;
+            background: #fff; border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        .toolbar { display: flex; align-items: center; gap: 8px; }
+        .search-box { position: relative; flex: 1; min-width: 0; }
+        .search-box svg {
+            position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+            width: 14px; height: 14px; color: #9aa0a6; pointer-events: none;
+        }
+        .search-box input {
+            width: 100%; height: 36px; padding: 0 10px 0 31px;
+            border: 1px solid #e3e6eb; border-radius: 9px;
+            font-size: 12.5px; color: var(--ink); background: #f7f8fa;
+            outline: none; transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+        }
+        .search-box input::placeholder { color: #b3b7bf; }
+        .search-box input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1); }
+        .filter-select { position: relative; flex-shrink: 0; }
+        .filter-select select {
+            height: 36px; width: 126px; padding: 0 26px 0 10px;
+            border: 1px solid #e3e6eb; border-radius: 9px;
+            background: #f7f8fa; font-size: 12.5px; color: var(--ink);
+            appearance: none; -webkit-appearance: none; cursor: pointer; outline: none;
+            transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+        }
+        .filter-select select:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1); }
+        .filter-select::after {
+            content: ''; position: absolute; right: 11px; top: 50%; width: 6px; height: 6px;
+            border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
+            transform: translateY(-70%) rotate(45deg); pointer-events: none;
+        }
+
+        /* ===== 列表标题 + 签到时间排序 ===== */
+        .list-bar {
+            display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+            margin: 16px 18px 8px;
+        }
+        .list-bar h3 { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .list-note { margin-top: 2px; font-size: 11px; color: var(--ink-3); line-height: 1.5; }
+        .list-note strong { color: var(--accent); font-weight: 600; }
+        .sort-btn {
+            display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+            height: 32px; padding: 0 9px 0 10px;
+            border: 1px solid #d6e2f2; border-radius: 9px; background: #f5f9ff;
+            font-size: 11.5px; color: var(--ink-2); white-space: nowrap; cursor: pointer;
+            transition: border-color 0.16s, background 0.16s, transform 0.12s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sort-btn:hover { border-color: var(--accent); background: #fff; }
+        .sort-btn:active { transform: scale(0.97); }
+        .sort-key { color: var(--ink-2); }
+        .sort-val { color: var(--accent); font-weight: 600; }
+        .sort-arrow { width: 12px; height: 12px; color: var(--accent); transition: transform 0.18s; }
+        .sort-btn.asc .sort-arrow { transform: rotate(180deg); }
+
+        /* ===== 报名与签到列表 ===== */
+        .rec-list { margin: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+        .rg-card {
+            display: block; padding: 12px 14px 11px; background: #fff; border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); color: inherit; text-decoration: none;
+            cursor: pointer; transition: box-shadow 0.18s, transform 0.12s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .rg-card:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09); }
+        .rg-card:active { transform: scale(0.995); }
+        .rg-head { display: flex; align-items: center; gap: 10px; }
+        .rg-ava {
+            width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 600;
+        }
+        .rg-main { flex: 1; min-width: 0; }
+        .rg-main strong {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.4;
+        }
+        .rg-count {
+            font-style: normal; font-size: 11px; font-weight: 500; color: var(--accent);
+            background: var(--accent-soft); padding: 1px 6px; border-radius: 999px;
+            line-height: 1.5; white-space: nowrap;
+        }
+        .rg-sub {
+            display: block; margin-top: 2px;
+            font-size: 11.5px; color: var(--ink-3); line-height: 1.5;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .rg-info {
+            display: flex; gap: 10px; margin-top: 10px; padding: 8px 10px;
+            border-radius: 10px; background: #f7f8fa;
+        }
+        .rg-cell { flex: 1; min-width: 0; }
+        .rg-cell em { display: block; font-style: normal; font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
+        .rg-cell span {
+            display: block; margin-top: 1px;
+            font-size: 12px; font-weight: 500; color: var(--ink); line-height: 1.5;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        /* 卡片右上角签到状态徽标（更醒目） */
+        .check-badge {
+            display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+            padding: 5px 11px; border-radius: 999px;
+            font-size: 12.5px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+        }
+        .check-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
+        .check-badge.on {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff;
+            box-shadow: 0 4px 10px rgba(0, 102, 204, 0.26);
+        }
+        .check-badge.off { padding: 4px 10px; background: #fff4e5; color: #b45309; border: 1px solid #f4d5a8; }
+
+        /* 卡片底部签到时间条 */
+        .rg-check {
+            display: flex; align-items: center; gap: 8px;
+            margin-top: 10px; padding: 8px 10px; border-radius: 10px;
+            border: 1px solid #eef0f4; background: #f7f8fa;
+        }
+        .rg-check.on { border-color: #d6e6fa; background: #f0f7ff; }
+        .rg-check.off { border-color: #f7e3c4; background: #fffaf2; }
+        .check-ico {
+            width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .check-ico svg { width: 13px; height: 13px; }
+        .rg-check.on .check-ico { background: var(--accent); color: #fff; }
+        .rg-check.off .check-ico { background: #fde8c8; color: #b45309; }
+        .check-label { flex-shrink: 0; font-size: 11.5px; color: var(--ink-2); }
+        .check-time {
+            flex: 1; min-width: 0;
+            font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.5;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .rg-check.off .check-time { color: var(--warn); }
+        .rg-go { flex-shrink: 0; font-size: 11.5px; font-weight: 500; color: var(--ink-3); transition: color 0.16s; }
+        .rg-card:hover .rg-go { color: var(--accent); }
+
+        .rec-empty {
+            margin: 0 16px; padding: 34px 16px;
+            background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            text-align: center; font-size: 11.5px; color: var(--ink-3); line-height: 1.8;
+        }
+        .rec-empty strong { display: block; margin-bottom: 4px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+        .rec-empty span { display: block; }
+
+        .page-foot { margin: 14px 16px 0; text-align: center; font-size: 11px; color: #b3b7bf; line-height: 1.7; }
+
+        /* ===== 报名详情底部弹层 ===== */
+        .sheet-mask {
+            position: fixed; inset: 0; z-index: 150;
+            display: none; align-items: flex-end; justify-content: center;
+            background: rgba(6, 12, 24, 0.55);
+            -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+        }
+        .sheet-mask.show { display: flex; }
+        @media (min-width: 1024px) {
+            body.has-sidenav .sheet-mask { padding-left: 232px; }
+        }
+        .detail-sheet {
+            width: 100%; max-width: 430px; max-height: 88vh; overflow: hidden;
+            display: flex; flex-direction: column;
+            background: #fff; color: var(--ink);
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.28);
+            animation: sheetUp 0.24s ease;
+        }
+        @keyframes sheetUp { from { transform: translateY(26px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+        @media (min-width: 541px) {
+            .sheet-mask { padding-bottom: 14px; }
+            .detail-sheet { border-radius: 18px; }
+        }
+        .sheet-head {
+            flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 18px 10px;
+        }
+        .sheet-head h3 { font-size: 16px; font-weight: 600; color: var(--ink); }
+        .sheet-close {
+            width: 28px; height: 28px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-2); font-size: 17px; line-height: 1; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.16s, color 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .sheet-close:hover { background: #ececf0; color: var(--ink); }
+        .sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 18px 14px; }
+        .sheet-foot {
+            flex-shrink: 0; padding: 10px 18px calc(14px + env(safe-area-inset-bottom));
+            border-top: 1px solid #f0f0f0; background: #fff;
+        }
+        .sheet-btn {
+            width: 100%; height: 44px; border: none; border-radius: 999px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: box-shadow 0.16s, transform 0.12s; -webkit-tap-highlight-color: transparent;
+        }
+        .sheet-btn:active { transform: scale(0.98); }
+        .sheet-btn.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff;
+            box-shadow: 0 8px 18px rgba(0, 102, 204, 0.24);
+        }
+        .detail-top {
+            display: flex; align-items: center; gap: 10px;
+            padding: 11px 12px; margin-bottom: 12px; border-radius: 12px; background: #f7f8fa;
+        }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 16px; }
+        .dg-item { min-width: 0; }
+        .dg-item.full { grid-column: 1 / -1; }
+        .dg-item em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-3); margin-bottom: 2px; line-height: 1.5; }
+        .dg-val { font-size: 13px; color: var(--ink); line-height: 1.65; word-break: break-word; }
+        .dg-val.muted { color: #b3b7bf; }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 200;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 10px 16px;
+            background: rgba(29, 29, 31, 0.94); color: #fff; font-size: 12.5px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        @media (min-width: 1024px) {
+            body.has-sidenav .toast { left: calc(50% + 116px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
+    <div class="stage-tip">
+        <span class="st-label">报名与签到记录 · 主办方移动端 H5</span>
+        <span class="st-badge">主办方 H5</span>
+    </div>
+
+    <div class="app-container">
+
+        <!-- 顶部：状态栏 + 标题栏 -->
+        <header class="page-top">
+            <div class="status-bar">
+                <span class="sb-left">
+                    <span class="sb-time" id="sbTime">9:41</span>
+                    <span class="sb-date" id="sbDate">12月21日 星期一</span>
+                </span>
+                <span class="sb-right">
+                    <span class="sb-signal"><i></i><i></i><i></i><i></i></span>
+                    <span class="sb-wifi"></span>
+                    <span class="sb-batt"><i></i></span>
+                </span>
+            </div>
+            <div class="top-nav">
+                <button type="button" class="nav-back" onclick="goBack()" aria-label="返回会议列表">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="top-nav-title">报名签到记录</div>
+                <span class="nav-placeholder"></span>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <!-- 会议信息 + 汇总统计 -->
+            <section class="rec-hero">
+                <div class="hero-brand">
+                    <span class="logo-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                    </span>
+                    <span>xxx会展云 · 主办方中心</span>
+                </div>
+                <h1 id="mtName">艺海国际商贸会议</h1>
+                <p class="hero-sub" id="mtMeta"></p>
+                <div class="hero-stats">
+                    <div class="hs-item"><strong id="sumSignup">0</strong><span>报名人数（人）</span></div>
+                    <div class="hs-item"><strong id="sumChecked">0</strong><span>已签到（人）</span></div>
+                    <div class="hs-item"><strong id="sumRate">0%</strong><span>签到率</span></div>
+                </div>
+            </section>
+
+            <!-- 搜索 + 签到筛选 -->
+            <section class="filter-card">
+                <div class="toolbar">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                        <input type="text" id="searchInput" placeholder="搜索报名人、公司或手机号" aria-label="搜索报名人、公司名称或手机号" oninput="applyFilter()">
+                    </div>
+                    <div class="filter-select">
+                        <select id="verifyFilter" aria-label="按签到状态筛选" onchange="applyFilter()">
+                            <option value="">全部签到状态</option>
+                            <option value="in">已签到</option>
+                            <option value="out">未签到</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 列表标题 + 签到时间排序 -->
+            <div class="list-bar">
+                <div>
+                    <h3>报名与签到列表</h3>
+                    <p class="list-note">仅展示审核通过的报名 · 当前展示 <strong id="recCount">0</strong> 条</p>
+                </div>
+                <button type="button" class="sort-btn" id="sortBtn" onclick="toggleSort()" aria-label="切换签到时间排序" title="点击切换签到时间排序">
+                    <span class="sort-key">签到时间</span>
+                    <span class="sort-val" id="sortDir">最新在前</span>
+                    <svg class="sort-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M12 19l-4.5-4.5M12 19l4.5-4.5"/></svg>
+                </button>
+            </div>
+
+            <!-- 报名与签到列表（由脚本渲染） -->
+            <section class="rec-list" id="recList" aria-label="报名与签到列表"></section>
+            <div class="rec-empty" id="recEmpty" style="display:none;">
+                <strong>暂无符合条件的报名记录</strong>
+                <span>可调整签到筛选或搜索关键词</span>
+            </div>
+
+            <p class="page-foot">已签到状态与会议列表页扫码结果实时同步<br>原型演示：报名与签到均为示例数据</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- 报名详情底部弹层 -->
+<div class="sheet-mask" id="detailMask" onclick="if (event.target === this) closeDetail()">
+    <div class="detail-sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="sheet-head">
+            <h3 id="detailTitle">报名详情</h3>
+            <button type="button" class="sheet-close" onclick="closeDetail()" aria-label="关闭详情">×</button>
+        </div>
+        <div class="sheet-body" id="detailBody"></div>
+        <div class="sheet-foot">
+            <button type="button" class="sheet-btn primary" onclick="closeDetail()">关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="t-ico">✓</span><span id="toastText"></span>
+</div>
+
+<script src="h5-data.js"></script>
+<script>
+    /* ── 工具函数 ── */
+    var toastTimer = null;
+    var ICON = {
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function showToast(msg) {
+        $('toastText').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+    }
+
+    /* ── 状态栏时间 / 日期 ── */
+    function refreshStatusBar() {
+        var now = new Date();
+        var week = ['日', '一', '二', '三', '四', '五', '六'];
+        $('sbTime').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
+    }
+
+    function maskPhone(p) {
+        return p && p.length === 11 ? p.slice(0, 3) + '****' + p.slice(7) : (p || '');
+    }
+    function getMeeting(id) {
+        for (var i = 0; i < MEETINGS.length; i++) if (MEETINGS[i].id === id) return MEETINGS[i];
+        return null;
+    }
+    function attendees() {
+        return ATTENDEES[state.meetingId] || [];
+    }
+    function findAttendee(id) {
+        var list = attendees();
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        return null;
+    }
+
+    /* ── 会议统计：报名人数（含随行） / 已签到人数 / 签到率 ── */
+    function meetingStats() {
+        var list = attendees();
+        var signup = 0, verified = 0;
+        for (var i = 0; i < list.length; i++) {
+            signup += list[i].count;
+            if (list[i].verified) verified += list[i].count;
+        }
+        return { signup: signup, verified: verified, rate: signup ? Math.round(verified / signup * 100) : 0 };
+    }
+
+    /* ── 页面状态 ── */
+    var state = {
+        meetingId: 'm1',
+        sortDir: 'desc',
+        detailId: null
+    };
+
+    /* 读取 ?meeting=xxx，返回 true 表示参数无效已回退到默认会议 */
+    function applyQuery() {
+        var m = /[?&]meeting=([^&]*)/.exec(location.search);
+        var id = m ? decodeURIComponent(m[1]) : '';
+        if (id) {
+            if (getMeeting(id)) {
+                state.meetingId = id;
+                return false;
+            }
+            state.meetingId = MEETINGS[0].id;
+            return true;
+        }
+        state.meetingId = MEETINGS[0].id;
+        return false;
+    }
+
+    function renderHero() {
+        var m = getMeeting(state.meetingId);
+        if (!m) return;
+        var st = meetingStats();
+        $('mtName').textContent = m.name;
+        $('mtMeta').textContent = m.date + ' · ' + m.place;
+        $('sumSignup').textContent = st.signup;
+        $('sumChecked').textContent = st.verified;
+        $('sumRate').textContent = st.rate + '%';
+    }
+
+    function applyFilter() {
+        renderList();
+    }
+
+    /* 签到时间排序：已签到在前，未签到排在最后 */
+    function sortByCheckTime(list) {
+        var dir = state.sortDir === 'asc' ? 1 : -1;
+        return list.slice().sort(function (a, b) {
+            if (a.verified !== b.verified) return a.verified ? -1 : 1;
+            if (!a.verified) return 0;
+            var ta = a.verifyTime || '', tb = b.verifyTime || '';
+            if (ta === tb) return 0;
+            return ta < tb ? -dir : dir;
+        });
+    }
+
+    function updateSortUI() {
+        var desc = state.sortDir !== 'asc';
+        $('sortDir').textContent = desc ? '最新在前' : '最早在前';
+        if (desc) $('sortBtn').classList.remove('asc');
+        else $('sortBtn').classList.add('asc');
+    }
+
+    function toggleSort() {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        updateSortUI();
+        renderList();
+        showToast('签到时间：' + (state.sortDir === 'asc' ? '最早在前' : '最新在前'));
+    }
+
+    function cardHtml(a) {
+        var sub = [a.position, a.company].filter(Boolean).join(' · ');
+        var isIn = !!a.verified;
+        return '<a class="rg-card" href="javascript:;" onclick="openDetail(\'' + a.id + '\')" aria-label="查看 ' + esc(a.name) + ' 的报名与签到详情">'
+            + '<div class="rg-head">'
+            +   '<span class="rg-ava">' + esc(a.name.charAt(0)) + '</span>'
+            +   '<div class="rg-main"><strong>' + esc(a.name) + '<em class="rg-count">' + a.count + ' 人</em></strong>'
+            +     (sub ? '<span class="rg-sub">' + esc(sub) + '</span>' : '')
+            +   '</div>'
+            +   '<span class="check-badge ' + (isIn ? 'on' : 'off') + '">' + (isIn ? ICON.check : ICON.clock) + (isIn ? '已签到' : '未签到') + '</span>'
+            + '</div>'
+            + '<div class="rg-info">'
+            +   '<div class="rg-cell"><em>联系方式</em><span>' + esc(maskPhone(a.phone)) + '</span></div>'
+            +   '<div class="rg-cell"><em>提交时间</em><span>' + esc(a.submitTime) + '</span></div>'
+            + '</div>'
+            + '<div class="rg-check ' + (isIn ? 'on' : 'off') + '">'
+            +   '<span class="check-ico">' + (isIn ? ICON.check : ICON.clock) + '</span>'
+            +   '<span class="check-label">签到时间</span>'
+            +   '<span class="check-time">' + (isIn ? esc(a.verifyTime || '—') : '尚未签到') + '</span>'
+            +   '<span class="rg-go">详情 ›</span>'
+            + '</div>'
+            + '</a>';
+    }
+
+    function renderList() {
+        var kw = $('searchInput').value.trim().toLowerCase();
+        var vf = $('verifyFilter').value;
+        /* 仅展示审核通过的报名记录 */
+        var list = attendees().filter(function (a) {
+            if (a.status !== 'approved') return false;
+            if (vf === 'in' && !a.verified) return false;
+            if (vf === 'out' && a.verified) return false;
+            if (kw) {
+                var hay = (a.name + ' ' + a.company + ' ' + a.phone + ' ' + a.code).toLowerCase();
+                if (hay.indexOf(kw) === -1) return false;
+            }
+            return true;
+        });
+        list = sortByCheckTime(list);
+        $('recCount').textContent = list.length;
+        $('recEmpty').style.display = list.length ? 'none' : 'block';
+        if (!list.length) { $('recList').innerHTML = ''; return; }
+        $('recList').innerHTML = list.map(cardHtml).join('');
+    }
+
+    function refreshAll() {
+        renderHero();
+        renderList();
+    }
+
+    /* ── 报名详情弹层 ── */
+    function openDetail(id) {
+        var a = findAttendee(id);
+        if (!a) return;
+        state.detailId = id;
+        renderDetail();
+        $('detailMask').classList.add('show');
+        document.body.classList.add('detail-open');
+    }
+
+    function closeDetail() {
+        $('detailMask').classList.remove('show');
+        document.body.classList.remove('detail-open');
+        state.detailId = null;
+    }
+
+    function renderDetail() {
+        var a = findAttendee(state.detailId);
+        if (!a) return;
+        var sub = [a.position, a.company].filter(Boolean).join(' · ');
+        var isIn = !!a.verified;
+        var items = [
+            { k: '报名人', v: a.name },
+            { k: '手机号', v: a.phone },
+            { k: '所属单位', v: a.company || '未填写', full: true },
+            { k: '职位', v: a.position || '未填写' },
+            { k: '报名人数', v: a.count + ' 人' },
+            { k: '报名编号', v: a.code },
+            { k: '提交时间', v: a.submitTime },
+            { k: '审核通过时间', v: a.reviewTime || '—', muted: !a.reviewTime },
+            { k: '签到状态', html: '<span class="check-badge ' + (isIn ? 'on' : 'off') + '">' + (isIn ? ICON.check : ICON.clock) + (isIn ? '已签到' : '未签到') + '</span>' },
+            { k: '签到时间', v: isIn ? (a.verifyTime || '—') : '尚未签到', muted: !isIn }
+        ];
+        var html = '<div class="detail-top">'
+            + '<span class="rg-ava">' + esc(a.name.charAt(0)) + '</span>'
+            + '<div class="rg-main"><strong>' + esc(a.name) + '<em class="rg-count">' + a.count + ' 人</em></strong>'
+            + (sub ? '<span class="rg-sub">' + esc(sub) + '</span>' : '')
+            + '</div>'
+            + '</div>'
+            + '<div class="detail-grid">'
+            + items.map(function (it) {
+                var val = it.html || '<div class="dg-val' + (it.muted ? ' muted' : '') + '">' + esc(it.v || '未填写') + '</div>';
+                return '<div class="dg-item' + (it.full ? ' full' : '') + '"><em>' + esc(it.k) + '</em>' + val + '</div>';
+            }).join('')
+            + '</div>';
+        $('detailBody').innerHTML = html;
+    }
+
+    function goBack() {
+        if (window.history.length > 1 && document.referrer) history.back();
+        else location.href = '会议列表.html';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && $('detailMask').classList.contains('show')) closeDetail();
+    });
+
+    /* ── 初始化 ── */
+    refreshStatusBar();
+    h5RestoreStored();
+    var invalidMeeting = applyQuery();
+    updateSortUI();
+    refreshAll();
+    if (invalidMeeting) showToast('未找到该会议，已展示「' + getMeeting(state.meetingId).name + '」的记录');
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

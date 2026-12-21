@@ -17,7 +17,7 @@
 
     /* ↓↓↓ 当前会议信息（展示在用户菜单顶部）↓↓↓ */
     var VENUE = {
-        name: '艺海国际会议中心 · 主会议',
+        name: '艺海国际商贸会议',
         cover: '../asset/covers/cover-1.svg'
     };
 

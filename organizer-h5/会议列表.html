@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议列表 - 会议管理平台</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-dark: #0047b3;
+            --accent-light: #4da3ff;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --accent-border: #cfe0f5;
+            --ink: #1d1d1f;
+            --ink-2: #666;
+            --ink-3: #999;
+            --line: #f0f0f0;
+            --page-bg: #f5f5f5;
+            --danger: #e5484d;
+            --success: #1a9f5b;
+            --warn: #b45309;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        button, input, select, textarea { font-family: inherit; }
+        body.scan-open { overflow: hidden; }
+
+        /* ===== 舞台说明（仅宽屏预览用，真机宽度隐藏） ===== */
+        .main { padding: 16px 24px 48px; }
+        .stage-tip {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .stage-tip .st-label { font-size: 13px; color: #86868b; }
+        .stage-tip .st-badge {
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: #fff; border: 1px solid var(--accent-border); border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        /* ===== 手机页面容器（无外框，平铺预览） ===== */
+        .app-container {
+            width: 100%; max-width: 430px; margin: 0 auto;
+            background: var(--page-bg); border-radius: 18px;
+            box-shadow: 0 10px 34px rgba(30, 60, 120, 0.14);
+        }
+        @media (max-width: 540px) {
+            .main { padding: 0; }
+            .stage-tip { display: none; }
+            .app-container { border-radius: 0; box-shadow: none; }
+            .page-top, .status-bar { border-radius: 0; }
+        }
+
+        /* ===== 顶部状态栏（时间/日期/信号/WiFi/电量） ===== */
+        .page-top {
+            position: sticky; top: 0; z-index: 80;
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 2px 10px rgba(20, 40, 90, 0.08);
+        }
+        .status-bar {
+            height: 44px; background: #fff; color: var(--ink);
+            border-radius: 18px 18px 0 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px;
+        }
+        .status-bar .sb-left { display: flex; align-items: baseline; gap: 8px; }
+        .status-bar .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+        .status-bar .sb-date { font-size: 12px; color: var(--ink-2); }
+        .status-bar .sb-right { display: flex; align-items: center; gap: 7px; }
+        .status-bar .sb-signal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+        .status-bar .sb-signal i { width: 3px; border-radius: 1px; background: currentColor; }
+        .status-bar .sb-signal i:nth-child(1) { height: 4px; }
+        .status-bar .sb-signal i:nth-child(2) { height: 6px; }
+        .status-bar .sb-signal i:nth-child(3) { height: 8px; }
+        .status-bar .sb-signal i:nth-child(4) { height: 11px; }
+        .status-bar .sb-wifi { width: 15px; height: 11px; position: relative; display: inline-block; }
+        .status-bar .sb-wifi::before {
+            content: ''; position: absolute; left: 50%; bottom: 0;
+            transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+        }
+        .status-bar .sb-wifi::after {
+            content: ''; position: absolute; left: 50%; bottom: 2px;
+            transform: translateX(-50%);
+            width: 14px; height: 14px; box-sizing: border-box;
+            border-top: 2px solid currentColor; border-radius: 50%;
+        }
+        .status-bar .sb-batt {
+            width: 25px; height: 12px; border: 1.4px solid currentColor;
+            border-radius: 3px; padding: 1.5px; box-sizing: border-box; position: relative;
+        }
+        .status-bar .sb-batt::after {
+            content: ''; position: absolute; right: -3.5px; top: 50%;
+            transform: translateY(-50%);
+            width: 2px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0;
+        }
+        .status-bar .sb-batt i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1px; }
+
+        /* ===== 顶部标题栏 ===== */
+        .top-nav {
+            position: relative; height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex; align-items: center; padding: 0 16px;
+        }
+        .top-nav .nav-placeholder { width: 32px; height: 32px; flex-shrink: 0; }
+        .top-nav .top-nav-title {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 17px; font-weight: 600; color: #fff; white-space: nowrap; pointer-events: none;
+        }
+
+        /* ===== 内容区 ===== */
+        .page-body { padding-bottom: 118px; }
+
+        /* ===== 品牌头部 + 统计 ===== */
+        .list-hero {
+            position: relative; overflow: hidden;
+            padding: 18px 20px 38px;
+            background: linear-gradient(158deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: #fff;
+        }
+        .list-hero::before {
+            content: ''; position: absolute; width: 190px; height: 190px; border-radius: 50%;
+            right: -70px; top: -84px; background: rgba(255, 255, 255, 0.09);
+        }
+        .list-hero::after {
+            content: ''; position: absolute; width: 130px; height: 130px; border-radius: 50%;
+            left: -50px; bottom: -52px; background: rgba(255, 255, 255, 0.06);
+        }
+        .hero-brand {
+            position: relative; z-index: 1; display: flex; align-items: center; gap: 9px;
+            font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.94);
+        }
+        .hero-brand .logo-box {
+            width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+        }
+        .hero-brand .logo-box svg { width: 17px; height: 17px; }
+        .list-hero h1 {
+            position: relative; z-index: 1; margin-top: 12px;
+            font-size: 22px; font-weight: 700; line-height: 1.35; letter-spacing: 0.3px;
+        }
+        .hero-sub {
+            position: relative; z-index: 1; margin-top: 4px;
+            font-size: 12px; color: rgba(255, 255, 255, 0.8); line-height: 1.6;
+        }
+        .hero-stats {
+            position: relative; z-index: 1; display: flex;
+            margin-top: 15px; padding: 11px 4px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+        }
+        .hs-item { flex: 1; text-align: center; }
+        .hs-item + .hs-item { border-left: 1px solid rgba(255, 255, 255, 0.16); }
+        .hs-item strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: 0.3px; }
+        .hs-item span { display: block; margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.78); }
+
+        /* ===== 已发布会议卡片列表 ===== */
+        .meeting-list {
+            position: relative; z-index: 2;
+            margin: -24px 16px 0; display: flex; flex-direction: column; gap: 12px;
+        }
+        .mt-card {
+            display: block; overflow: hidden;
+            background: #fff; border-radius: 14px; color: inherit;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            transition: box-shadow 0.18s, transform 0.12s;
+            cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        .mt-card:active { transform: scale(0.995); }
+        .mt-card.selected { box-shadow: 0 0 0 2px var(--accent), 0 8px 22px rgba(0, 102, 204, 0.16); }
+        .mt-cover { position: relative; height: 120px; overflow: hidden; background: #0b3d7a; }
+        .mt-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .mt-status {
+            position: absolute; left: 10px; top: 10px; z-index: 1;
+            display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px;
+            border-radius: 999px; background: rgba(255, 255, 255, 0.94);
+            color: #17865a; font-size: 11px; font-weight: 600; letter-spacing: 0.2px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        .mt-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+        .mt-now {
+            position: absolute; right: 10px; top: 10px; z-index: 1;
+            display: none; align-items: center; height: 22px; padding: 0 10px;
+            border-radius: 999px; background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.2px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+        }
+        .mt-card.selected .mt-now { display: inline-flex; }
+        .mt-body { padding: 12px 14px 14px; }
+        .mt-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .mt-title-row h3 { flex: 1; font-size: 16.5px; font-weight: 600; line-height: 1.4; color: var(--ink); word-break: break-word; }
+        .mt-radio {
+            width: 20px; height: 20px; margin-top: 1px; flex-shrink: 0; border-radius: 50%;
+            border: 1.5px solid #d3d7de; background: #fff; position: relative;
+            transition: background 0.16s, border-color 0.16s;
+        }
+        .mt-card.selected .mt-radio { background: var(--accent); border-color: var(--accent); }
+        .mt-card.selected .mt-radio::after {
+            content: ''; position: absolute; left: 6px; top: 3px; width: 5px; height: 9px;
+            border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(40deg);
+        }
+        .mt-meta { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+        .mt-meta svg { width: 13px; height: 13px; margin-top: 2px; flex-shrink: 0; color: var(--ink-3); }
+        .mt-meta.mt-pub { margin-top: 4px; font-size: 11.5px; color: var(--ink-3); }
+        .mt-meta.mt-pub svg { margin-top: 1.5px; }
+        .mt-stats-link {
+            display: block; margin: 0 -6px; padding: 0 6px 2px; border-radius: 9px;
+            color: inherit; text-decoration: none; transition: background 0.16s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mt-stats-link:hover { background: #f5f8fd; }
+        .mt-stats-link:hover .mt-stats-go { color: var(--accent); }
+        .mt-stats {
+            display: flex; align-items: center; justify-content: flex-start; gap: 6px 12px; flex-wrap: wrap;
+            margin-top: 11px; padding-top: 10px; border-top: 1px solid #f2f3f5;
+            font-size: 11.5px; color: var(--ink-3); line-height: 1.5;
+        }
+        .mt-stats strong { font-size: 13px; font-weight: 600; color: var(--ink); }
+        .mt-stats strong.hl { color: var(--accent); }
+        .mt-stats-go {
+            margin-left: auto; display: inline-flex; align-items: center; gap: 1px;
+            font-size: 11px; font-weight: 500; color: var(--ink-2); white-space: nowrap;
+            transition: color 0.16s;
+        }
+        .mt-stats-go svg { width: 12px; height: 12px; }
+        .mt-progress { height: 4px; margin-top: 8px; border-radius: 2px; background: #eef1f5; overflow: hidden; }
+        .mt-progress i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width 0.3s ease; }
+
+        .list-tip { margin: 10px 16px 0; text-align: center; font-size: 11px; color: var(--ink-3); line-height: 1.6; }
+
+        /* ===== 最近核验记录 ===== */
+        .recent-sec { margin: 16px 16px 0; }
+        .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 2px; }
+        .sec-head h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
+        .sec-head span { font-size: 11px; color: var(--ink-3); }
+        .recent-list { background: #fff; border-radius: 14px; padding: 3px 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); }
+        .rc-item { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+        .rc-item:last-child { border-bottom: none; }
+        .rc-ava {
+            width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600;
+        }
+        .rc-main { flex: 1; min-width: 0; }
+        .rc-main strong { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .rc-main strong em {
+            font-style: normal; font-size: 11px; font-weight: 500; color: var(--accent);
+            background: var(--accent-soft); padding: 1px 6px; border-radius: 999px;
+        }
+        .rc-main > span { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rc-side { flex-shrink: 0; text-align: right; }
+        .rc-ok { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: #17865a; }
+        .rc-ok::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
+        .rc-side time { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-3); font-family: 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.2px; }
+        .rc-empty { padding: 24px 0; text-align: center; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+
+        .page-foot { margin: 14px 16px 0; text-align: center; font-size: 11px; color: #b3b7bf; line-height: 1.7; }
+
+        /* ===== 底部扫码核验栏 ===== */
+        .bottom-bar {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 75;
+            display: flex; justify-content: center; pointer-events: none;
+        }
+        .bottom-bar-inner {
+            pointer-events: auto; width: 100%; max-width: 430px;
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+            background: #fff; border-top: 1px solid #eef0f4; border-radius: 16px 16px 0 0;
+            box-shadow: 0 -6px 20px rgba(20, 40, 90, 0.1);
+        }
+        .bb-target { flex: 1; min-width: 0; }
+        .bb-label { display: block; font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
+        .bb-target strong { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .scan-btn {
+            flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            height: 44px; padding: 0 20px; border: none; border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff; font-size: 14.5px; font-weight: 600; letter-spacing: 0.4px; cursor: pointer;
+            box-shadow: 0 8px 18px rgba(0, 102, 204, 0.26); transition: transform 0.12s, box-shadow 0.16s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .scan-btn svg { width: 18px; height: 18px; }
+        .scan-btn:hover { box-shadow: 0 10px 22px rgba(0, 102, 204, 0.32); }
+        .scan-btn:active { transform: scale(0.97); }
+        @media (min-width: 541px) {
+            .bottom-bar { bottom: 10px; }
+            .bottom-bar-inner { border-radius: 16px; border-top: none; box-shadow: 0 8px 24px rgba(20, 40, 90, 0.16); }
+        }
+        @media (min-width: 1024px) {
+            body.has-sidenav .bottom-bar { left: 232px; }
+        }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 200;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 10px 16px;
+            background: rgba(29, 29, 31, 0.94); color: #fff; font-size: 12.5px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== 扫码核验全屏层 ===== */
+        .scan-mask {
+            position: fixed; inset: 0; z-index: 150;
+            display: none; justify-content: center;
+            background: rgba(6, 12, 24, 0.74);
+            -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+        }
+        .scan-mask.show { display: flex; }
+        .scanner {
+            position: relative; width: 100%; max-width: 430px; height: 100%;
+            background: #0b1324; color: #fff; display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        @media (min-width: 541px) {
+            .scanner { margin: 14px 0; height: calc(100vh - 28px); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5); }
+        }
+        @media (min-width: 1024px) {
+            body.has-sidenav .scan-mask { padding-left: 232px; }
+        }
+        .scan-head { flex-shrink: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px 16px 8px; }
+        .scan-head-main { min-width: 0; }
+        .scan-head-main strong { display: block; font-size: 17px; font-weight: 600; line-height: 1.4; }
+        .scan-head-main span { display: block; margin-top: 3px; font-size: 11px; color: rgba(255, 255, 255, 0.58); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .scan-close {
+            width: 30px; height: 30px; flex-shrink: 0; border: none; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.82);
+            font-size: 18px; line-height: 1; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .scan-close:hover { background: rgba(255, 255, 255, 0.18); }
+        .scan-stage { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 16px 12px; }
+        .viewfinder {
+            position: relative; width: 204px; height: 204px; border-radius: 18px; overflow: hidden;
+            background: radial-gradient(circle at 50% 42%, rgba(48, 86, 146, 0.55), rgba(9, 16, 32, 0.94));
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.35);
+            transition: box-shadow 0.2s;
+        }
+        .viewfinder.busy { box-shadow: inset 0 0 0 1.5px var(--accent-light), 0 0 0 4px rgba(77, 163, 255, 0.18), 0 10px 30px rgba(0, 0, 0, 0.35); }
+        .vf-corner { position: absolute; width: 20px; height: 20px; border: 0 solid var(--accent-light); z-index: 2; }
+        .vf-corner.tl { left: 10px; top: 10px; border-left-width: 3px; border-top-width: 3px; border-top-left-radius: 6px; }
+        .vf-corner.tr { right: 10px; top: 10px; border-right-width: 3px; border-top-width: 3px; border-top-right-radius: 6px; }
+        .vf-corner.bl { left: 10px; bottom: 10px; border-left-width: 3px; border-bottom-width: 3px; border-bottom-left-radius: 6px; }
+        .vf-corner.br { right: 10px; bottom: 10px; border-right-width: 3px; border-bottom-width: 3px; border-bottom-right-radius: 6px; }
+        .vf-line {
+            position: absolute; left: 16px; right: 16px; top: 12px; height: 2px; z-index: 3;
+            background: linear-gradient(90deg, transparent, var(--accent-light) 25%, var(--accent-light) 75%, transparent);
+            box-shadow: 0 0 12px rgba(77, 163, 255, 0.9); border-radius: 2px;
+            animation: scanMove 2.4s ease-in-out infinite alternate;
+        }
+        .viewfinder.busy .vf-line { animation-duration: 0.55s; }
+        @keyframes scanMove { from { transform: translateY(0); opacity: 0.55; } 50% { opacity: 1; } to { transform: translateY(178px); opacity: 0.55; } }
+        .vf-qr { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%); z-index: 1; color: rgba(255, 255, 255, 0.3); }
+        .scan-status { margin-top: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.72); line-height: 1.6; text-align: center; }
+        .viewfinder.busy + .scan-status { color: var(--accent-light); }
+
+        .scan-demos {
+            flex: 1 1 auto; min-height: 0; overflow-y: auto;
+            padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+            border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.04);
+        }
+        .sd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+        .sd-head span { font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, 0.9); }
+        .sd-head small { font-size: 10.5px; color: rgba(255, 255, 255, 0.45); }
+        .sd-list { display: flex; flex-direction: column; gap: 8px; }
+        .demo-qr {
+            display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 11px;
+            border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px;
+            background: rgba(255, 255, 255, 0.07); color: #fff; text-align: left;
+            cursor: pointer; transition: background 0.16s, border-color 0.16s, opacity 0.16s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button.demo-qr:hover:not(:disabled) { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.14); }
+        button.demo-qr:active:not(:disabled) { transform: scale(0.995); }
+        .demo-qr:disabled { opacity: 0.45; cursor: default; }
+        .demo-qr.is-disabled { opacity: 0.5; cursor: default; }
+        .dq-ico {
+            width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(77, 163, 255, 0.16); color: var(--accent-light);
+        }
+        .dq-ico svg { width: 18px; height: 18px; }
+        .dq-main { flex: 1; min-width: 0; }
+        .dq-main strong { display: block; font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dq-main small { display: block; margin-top: 1px; font-size: 11px; color: rgba(255, 255, 255, 0.5); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dq-tag { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+        .dq-tag.ok { background: rgba(52, 199, 89, 0.16); color: #5ee08a; }
+        .dq-tag.warn { background: rgba(255, 159, 10, 0.16); color: #ffb84d; }
+        .dq-tag.err { background: rgba(255, 69, 58, 0.16); color: #ff857c; }
+
+        /* ===== 核验结果底部卡片 ===== */
+        .scan-result-mask {
+            position: absolute; inset: 0; z-index: 6; display: none;
+            align-items: flex-end; justify-content: center;
+            background: rgba(5, 10, 20, 0.58);
+        }
+        .scan-result-mask.show { display: flex; }
+        .result-sheet {
+            width: 100%; max-height: 92%; overflow-y: auto;
+            background: #fff; color: var(--ink); border-radius: 18px 18px 0 0;
+            padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+            text-align: center; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.3);
+            animation: sheetUp 0.24s ease;
+        }
+        @keyframes sheetUp { from { transform: translateY(26px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+        .res-ico { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; }
+        .res-ico svg { width: 26px; height: 26px; }
+        .res-ico.ok { background: #e6f6ee; color: var(--success); }
+        .res-ico.warn { background: #fff4e5; color: #c47a12; }
+        .res-ico.err { background: #fdecec; color: var(--danger); }
+        .res-title { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+        .res-desc { margin: 6px auto 0; max-width: 320px; font-size: 12px; color: var(--ink-2); line-height: 1.7; }
+        .res-person { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 11px 12px; border-radius: 12px; background: #f7f8fa; text-align: left; }
+        .res-ava {
+            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 600;
+        }
+        .res-p-main { min-width: 0; }
+        .res-p-main strong { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+        .res-p-main strong em {
+            font-style: normal; font-size: 11px; font-weight: 500; color: var(--accent);
+            background: var(--accent-soft); padding: 1px 6px; border-radius: 999px;
+        }
+        .res-p-main small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+        .res-rows { margin-top: 10px; text-align: left; }
+        .res-row {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+            padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 12.5px; line-height: 1.6;
+        }
+        .res-row:last-child { border-bottom: none; }
+        .res-row > span { flex-shrink: 0; color: var(--ink-3); }
+        .res-row > strong { max-width: 70%; font-weight: 500; color: var(--ink); text-align: right; word-break: break-word; }
+        .res-tips { margin-top: 14px; padding: 11px 12px; border-radius: 12px; background: #f7f8fa; text-align: left; }
+        .res-tips p { font-size: 11.5px; color: var(--ink-2); line-height: 1.7; }
+        .res-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .res-btn {
+            flex: 1; height: 44px; border: none; border-radius: 999px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: box-shadow 0.16s, background 0.16s, transform 0.12s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .res-btn:active { transform: scale(0.98); }
+        .res-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; box-shadow: 0 8px 18px rgba(0, 102, 204, 0.24); }
+        .res-btn.primary:hover { box-shadow: 0 10px 22px rgba(0, 102, 204, 0.3); }
+        .res-btn.ghost { background: #f2f4f7; color: var(--ink-2); }
+        .res-btn.ghost:hover { background: #e9edf2; }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
+    <div class="stage-tip">
+        <span class="st-label">已发布会议 · 会议列表（主办方移动端 H5）</span>
+        <span class="st-badge">主办方 H5</span>
+    </div>
+
+    <div class="app-container">
+
+        <!-- 顶部：状态栏 + 标题栏 -->
+        <header class="page-top">
+            <div class="status-bar">
+                <span class="sb-left">
+                    <span class="sb-time" id="sbTime">9:41</span>
+                    <span class="sb-date" id="sbDate">12月21日 星期一</span>
+                </span>
+                <span class="sb-right">
+                    <span class="sb-signal"><i></i><i></i><i></i><i></i></span>
+                    <span class="sb-wifi"></span>
+                    <span class="sb-batt"><i></i></span>
+                </span>
+            </div>
+            <div class="top-nav">
+                <span class="nav-placeholder"></span>
+                <div class="top-nav-title">会议列表</div>
+                <span class="nav-placeholder"></span>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <!-- 品牌头部 + 汇总统计 -->
+            <section class="list-hero">
+                <div class="hero-brand">
+                    <span class="logo-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                    </span>
+                    <span>xxx会展云 · 主办方中心</span>
+                </div>
+                <h1>已发布会议</h1>
+                <p class="hero-sub">选择会议后，点击底部「扫码核验」核验参会者入场二维码</p>
+                <div class="hero-stats">
+                    <div class="hs-item"><strong id="sumCount">3</strong><span>已发布会议</span></div>
+                    <div class="hs-item"><strong id="sumSignup">31</strong><span>累计报名（人）</span></div>
+                    <div class="hs-item"><strong id="sumChecked">6</strong><span>已核验（人）</span></div>
+                </div>
+            </section>
+
+            <!-- 已发布会议卡片列表（由脚本渲染） -->
+            <section class="meeting-list" id="meetingList" aria-label="已发布会议列表"></section>
+            <p class="list-tip">点击会议卡片切换当前核验会议，点击卡片统计行查看报名与核验记录</p>
+
+            <!-- 最近核验记录 -->
+            <section class="recent-sec">
+                <div class="sec-head">
+                    <h2>最近核验记录</h2>
+                    <span id="recentCount">共 2 条</span>
+                </div>
+                <div class="recent-list" id="recentList"></div>
+            </section>
+
+            <p class="page-foot">主办方：艺海科技 · xxx会展云<br>原型演示：会议与参会者二维码均为示例数据</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- 底部扫码核验栏 -->
+<div class="bottom-bar">
+    <div class="bottom-bar-inner">
+        <div class="bb-target">
+            <span class="bb-label">当前核验会议</span>
+            <strong id="bbMeeting">艺海国际商贸会议</strong>
+        </div>
+        <button type="button" class="scan-btn" id="scanBtn" onclick="openScanner()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg>
+            <span>扫码核验</span>
+        </button>
+    </div>
+</div>
+
+<!-- 扫码核验全屏层 -->
+<div class="scan-mask" id="scanMask" onclick="if (event.target === this) closeScanner()">
+    <div class="scanner" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+        <div class="scan-head">
+            <div class="scan-head-main">
+                <strong id="scanTitle">扫码核验</strong>
+                <span id="scanMeeting"></span>
+            </div>
+            <button type="button" class="scan-close" onclick="closeScanner()" aria-label="关闭扫码">×</button>
+        </div>
+
+        <div class="scan-stage">
+            <div class="viewfinder" id="viewfinder">
+                <span class="vf-corner tl"></span><span class="vf-corner tr"></span>
+                <span class="vf-corner bl"></span><span class="vf-corner br"></span>
+                <svg class="vf-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M20 14v.01M14 20h.01M17 20h3v-3"/></svg>
+                <span class="vf-line"></span>
+            </div>
+            <p class="scan-status" id="scanStatus">将参会者入场二维码放入框内，即可自动识别</p>
+        </div>
+
+        <div class="scan-demos">
+            <div class="sd-head">
+                <span>模拟扫描（原型演示）</span>
+                <small>点击下方二维码模拟识别</small>
+            </div>
+            <div class="sd-list" id="scanDemoList"></div>
+        </div>
+
+        <!-- 核验结果底部卡片 -->
+        <div class="scan-result-mask" id="scanResultMask" onclick="if (event.target === this) continueScan()">
+            <div class="result-sheet" id="resultSheet" role="alertdialog" aria-modal="true" aria-labelledby="resTitle"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="t-ico">✓</span><span id="toastText"></span>
+</div>
+
+<script src="h5-data.js"></script>
+<script>
+    /* ── 工具函数 ── */
+    var toastTimer = null;
+    var scanTimer = null;
+
+    function $(id) { return document.getElementById(id); }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function fmtNow() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function showToast(msg) {
+        $('toastText').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+    }
+
+    /* ── 状态栏时间 / 日期 ── */
+    function refreshStatusBar() {
+        var now = new Date();
+        var week = ['日', '一', '二', '三', '四', '五', '六'];
+        $('sbTime').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
+    }
+
+    /* ── 图标 ── */
+    var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+    var ICON = {
+        cal: SVG_OPEN + '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>',
+        pin: SVG_OPEN + '<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+        send: SVG_OPEN + '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+        qr: SVG_OPEN + '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M20 14v.01M14 20h.01M17 20h3v-3"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+        warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6M12 17v.01"/></svg>',
+        err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+        chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+    };
+
+    /* ── 页面状态 ── */
+    var state = {
+        selectedId: 'm1',
+        scanMeetingId: null,
+        scanBusy: false,
+        scanToken: 0,
+        records: []
+    };
+
+    function getMeeting(id) {
+        for (var i = 0; i < MEETINGS.length; i++) if (MEETINGS[i].id === id) return MEETINGS[i];
+        return null;
+    }
+    function findAttendee(meetingId, fn) {
+        var list = ATTENDEES[meetingId] || [];
+        for (var i = 0; i < list.length; i++) if (fn(list[i])) return list[i];
+        return null;
+    }
+    function getAttendee(meetingId, attendeeId) {
+        return findAttendee(meetingId, function (a) { return a.id === attendeeId; });
+    }
+
+    /* ── 会议统计：报名人数（含随行） / 已核验人数 / 核验率 ── */
+    function meetingStats(id) {
+        var list = ATTENDEES[id] || [];
+        var signup = 0, verified = 0;
+        for (var i = 0; i < list.length; i++) {
+            signup += list[i].count;
+            if (list[i].verified) verified += list[i].count;
+        }
+        return { signup: signup, verified: verified, rate: signup ? Math.round(verified / signup * 100) : 0 };
+    }
+
+    function renderSummary() {
+        var signup = 0, verified = 0;
+        for (var i = 0; i < MEETINGS.length; i++) {
+            var st = meetingStats(MEETINGS[i].id);
+            signup += st.signup;
+            verified += st.verified;
+        }
+        $('sumCount').textContent = MEETINGS.length;
+        $('sumSignup').textContent = signup;
+        $('sumChecked').textContent = verified;
+    }
+
+    /* ── 会议卡片列表 ── */
+    function renderMeetings() {
+        var html = '';
+        for (var i = 0; i < MEETINGS.length; i++) {
+            var m = MEETINGS[i];
+            var st = meetingStats(m.id);
+            var sel = m.id === state.selectedId;
+            html += '<div class="mt-card' + (sel ? ' selected' : '') + '" role="button" tabindex="0" aria-pressed="' + (sel ? 'true' : 'false') + '" onclick="selectMeeting(\'' + m.id + '\')" onkeydown="cardKey(event, \'' + m.id + '\')">'
+                + '<div class="mt-cover">'
+                +   '<img src="' + esc(m.cover) + '" alt="' + esc(m.name) + ' 封面">'
+                +   '<span class="mt-status"><i></i>已发布</span>'
+                +   '<span class="mt-now">当前核验</span>'
+                + '</div>'
+                + '<div class="mt-body">'
+                +   '<div class="mt-title-row"><h3>' + esc(m.name) + '</h3><span class="mt-radio" aria-hidden="true"></span></div>'
+                +   '<p class="mt-meta">' + ICON.cal + '<span>' + esc(m.date) + '</span></p>'
+                +   '<p class="mt-meta">' + ICON.pin + '<span>' + esc(m.place) + '</span></p>'
+                +   '<p class="mt-meta mt-pub">' + ICON.send + '<span>发布于 ' + esc(m.publishedAt) + '</span></p>'
+                +   '<a class="mt-stats-link" href="报名核验记录.html?meeting=' + encodeURIComponent(m.id) + '" onclick="event.stopPropagation()" aria-label="查看「' + esc(m.name) + '」的报名与核验记录">'
+                +     '<div class="mt-stats">'
+                +       '<span>报名 <strong>' + st.signup + '</strong> 人</span>'
+                +       '<span>已核验 <strong class="hl">' + st.verified + '</strong> 人</span>'
+                +       '<span>核验率 <strong>' + st.rate + '%</strong></span>'
+                +       '<span class="mt-stats-go">记录' + ICON.chev + '</span>'
+                +     '</div>'
+                +     '<div class="mt-progress"><i style="width:' + st.rate + '%"></i></div>'
+                +   '</a>'
+                + '</div>'
+                + '</div>';
+        }
+        $('meetingList').innerHTML = html;
+    }
+
+    function cardKey(e, id) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target && e.target.closest && e.target.closest('.mt-stats-link')) return;
+        e.preventDefault();
+        selectMeeting(id);
+    }
+
+    function updateBottomBar() {
+        var m = getMeeting(state.selectedId);
+        $('bbMeeting').textContent = m ? m.name : '';
+    }
+
+    function selectMeeting(id) {
+        if (id === state.selectedId) return;
+        var m = getMeeting(id);
+        if (!m) return;
+        state.selectedId = id;
+        renderMeetings();
+        updateBottomBar();
+        showToast('已切换当前核验会议：' + m.name);
+    }
+
+    /* ── 最近核验记录 ── */
+    function renderRecent() {
+        var recs = state.records;
+        $('recentCount').textContent = '共 ' + recs.length + ' 条';
+        if (!recs.length) {
+            $('recentList').innerHTML = '<div class="rc-empty">暂无核验记录，点击下方「扫码核验」开始核验</div>';
+            return;
+        }
+        var html = '';
+        var max = Math.min(recs.length, 5);
+        for (var i = 0; i < max; i++) {
+            var r = recs[i];
+            html += '<div class="rc-item">'
+                + '<span class="rc-ava">' + esc(r.name.charAt(0)) + '</span>'
+                + '<div class="rc-main"><strong>' + esc(r.name) + '<em>' + r.count + ' 人</em></strong><span>' + esc(r.meetingName) + '</span></div>'
+                + '<div class="rc-side"><span class="rc-ok">核验成功</span><time>' + esc(r.time.slice(5)) + '</time></div>'
+                + '</div>';
+        }
+        $('recentList').innerHTML = html;
+    }
+
+    function refreshAll() {
+        renderSummary();
+        renderMeetings();
+        renderRecent();
+        updateBottomBar();
+    }
+
+    /* ── 扫码核验层 ── */
+    function openScanner() {
+        var m = getMeeting(state.selectedId);
+        if (!m) return;
+        state.scanMeetingId = m.id;
+        state.scanBusy = false;
+        state.scanToken++;
+        $('scanMeeting').textContent = m.name + ' · ' + m.date;
+        $('scanResultMask').classList.remove('show');
+        resetViewfinder();
+        renderScanDemos();
+        $('scanMask').classList.add('show');
+        document.body.classList.add('scan-open');
+    }
+
+    function closeScanner() {
+        state.scanBusy = false;
+        state.scanToken++;
+        clearTimeout(scanTimer);
+        $('scanMask').classList.remove('show');
+        $('scanResultMask').classList.remove('show');
+        document.body.classList.remove('scan-open');
+    }
+
+    function resetViewfinder() {
+        $('scanStatus').textContent = '将参会者入场二维码放入框内，即可自动识别';
+        $('viewfinder').classList.remove('busy');
+    }
+
+    function demoRow(att, kind, tag, cls) {
+        var sub = (att.company || '个人') + (att.position ? ' · ' + att.position : '');
+        return '<button type="button" class="demo-qr" onclick="simulateScan(\'' + kind + '\', \'' + att.id + '\')">'
+            + '<span class="dq-ico">' + ICON.qr + '</span>'
+            + '<span class="dq-main"><strong>' + esc(att.name) + ' · ' + att.count + ' 人</strong><small>' + esc(sub) + '</small></span>'
+            + '<span class="dq-tag ' + cls + '">' + tag + '</span>'
+            + '</button>';
+    }
+    function demoDisabled(title, sub, tag, cls) {
+        return '<div class="demo-qr is-disabled">'
+            + '<span class="dq-ico">' + ICON.qr + '</span>'
+            + '<span class="dq-main"><strong>' + esc(title) + '</strong><small>' + esc(sub) + '</small></span>'
+            + '<span class="dq-tag ' + cls + '">' + tag + '</span>'
+            + '</div>';
+    }
+
+    function renderScanDemos() {
+        var mid = state.scanMeetingId;
+        var valid = findAttendee(mid, function (a) { return a.status === 'approved' && !a.verified; });
+        var repeat = findAttendee(mid, function (a) { return a.status === 'approved' && a.verified; });
+        var blocked = findAttendee(mid, function (a) { return a.status !== 'approved'; });
+        var html = '';
+        if (valid) html += demoRow(valid, 'valid', '待核验', 'ok');
+        else html += demoDisabled('待核验参会者', '该会议参会者均已完成核验', '待核验', 'ok');
+        if (repeat) html += demoRow(repeat, 'repeat', '已核验', 'warn');
+        else html += demoDisabled('已核验二维码', '完成一次核验后可模拟重复扫码', '重复', 'warn');
+        if (blocked) html += demoRow(blocked, 'blocked', blocked.status === 'pending' ? '审核中' : '未通过', 'err');
+        else html += demoDisabled('未通过审核', '该会议暂无审核中或未通过的报名', '不可入场', 'err');
+        html += '<button type="button" class="demo-qr" onclick="simulateScan(null)">'
+            + '<span class="dq-ico">' + ICON.qr + '</span>'
+            + '<span class="dq-main"><strong>无效二维码</strong><small>非本会议报名凭证或无法识别</small></span>'
+            + '<span class="dq-tag err">无效</span>'
+            + '</button>';
+        $('scanDemoList').innerHTML = html;
+    }
+
+    function simulateScan(kind, attendeeId) {
+        if (state.scanBusy || $('scanResultMask').classList.contains('show')) return;
+        state.scanBusy = true;
+        var token = ++state.scanToken;
+        $('viewfinder').classList.add('busy');
+        $('scanStatus').textContent = '正在识别二维码…';
+        var btns = document.querySelectorAll('#scanDemoList button.demo-qr');
+        for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+        scanTimer = setTimeout(function () {
+            if (token !== state.scanToken) return;
+            state.scanBusy = false;
+            resetViewfinder();
+            handleScanResult(kind, attendeeId);
+        }, 700);
+    }
+
+    function handleScanResult(kind, attendeeId) {
+        var meeting = getMeeting(state.scanMeetingId);
+        var att = attendeeId ? getAttendee(state.scanMeetingId, attendeeId) : null;
+        var res;
+
+        if (!meeting || !att || kind === 'invalid') {
+            res = {
+                type: 'err', key: 'invalid', title: '二维码无效',
+                desc: '无法识别该二维码，或二维码不属于当前核验会议「' + (meeting ? meeting.name : '') + '」，请确认后重试。'
+            };
+            showScanResult(res, null);
+            return;
+        }
+        if (att.status === 'pending') {
+            res = {
+                type: 'warn', key: 'pending', title: '暂不可入场',
+                desc: '该报名尚在审核中，请先在「报名管理」中审核通过后再进行入场核验。'
+            };
+            showScanResult(res, att);
+            return;
+        }
+        if (att.status !== 'approved') {
+            res = {
+                type: 'err', key: 'rejected', title: '无法核验入场',
+                desc: '该报名未通过审核，无法核验入场，请引导参会者联系主办方处理。'
+            };
+            showScanResult(res, att);
+            return;
+        }
+        if (att.verified) {
+            res = {
+                type: 'warn', key: 'repeat', title: '重复核验',
+                desc: '该二维码已于 ' + att.verifyTime + ' 完成核验，请勿重复入场。'
+            };
+            showScanResult(res, att);
+            return;
+        }
+
+        /* 核验成功：更新参会者核验状态、记录与统计 */
+        att.verified = true;
+        att.verifyTime = fmtNow();
+        state.records.unshift({
+            name: att.name, count: att.count,
+            meetingId: meeting.id, meetingName: meeting.name, time: att.verifyTime
+        });
+        h5SaveStored(state.records);
+        refreshAll();
+        res = { type: 'ok', key: 'success', title: '核验成功', desc: '已确认参会资格，请引导参会者入场。' };
+        showScanResult(res, att);
+    }
+
+    function resRow(k, v) {
+        return '<div class="res-row"><span>' + esc(k) + '</span><strong>' + esc(v) + '</strong></div>';
+    }
+
+    function showScanResult(res, att) {
+        var meeting = getMeeting(state.scanMeetingId);
+        var html = '<div class="res-ico ' + res.type + '">'
+            + (res.type === 'ok' ? ICON.check : res.type === 'warn' ? ICON.warn : ICON.err)
+            + '</div>'
+            + '<h3 class="res-title" id="resTitle">' + esc(res.title) + '</h3>'
+            + '<p class="res-desc">' + esc(res.desc) + '</p>';
+
+        if (att) {
+            var sub = (att.company || '个人') + (att.position ? ' · ' + att.position : '');
+            html += '<div class="res-person">'
+                + '<span class="res-ava">' + esc(att.name.charAt(0)) + '</span>'
+                + '<div class="res-p-main"><strong>' + esc(att.name) + '<em>' + att.count + ' 人</em></strong><small>' + esc(sub) + '</small></div>'
+                + '</div>'
+                + '<div class="res-rows">'
+                + resRow('报名编号', att.code)
+                + resRow('参会人数', att.count + ' 人')
+                + resRow('核验会议', meeting ? meeting.name : '');
+            if (res.key === 'success' || res.key === 'repeat') {
+                html += resRow('核验时间', att.verifyTime);
+            } else {
+                html += resRow('报名状态', att.status === 'pending' ? '审核中' : '未通过审核');
+            }
+            html += '</div>';
+        } else {
+            html += '<div class="res-tips">'
+                + '<p>· 请确认扫描的是当前会议参会者的入场二维码</p>'
+                + '<p>· 二维码模糊或反光时，可调整角度后重新扫描</p>'
+                + '</div>';
+        }
+
+        html += '<div class="res-actions">'
+            + '<button type="button" class="res-btn primary" onclick="continueScan()">继续扫码</button>'
+            + '<button type="button" class="res-btn ghost" onclick="closeScanner()">完成</button>'
+            + '</div>';
+        $('resultSheet').innerHTML = html;
+        $('scanResultMask').classList.add('show');
+    }
+
+    function continueScan() {
+        $('scanResultMask').classList.remove('show');
+        resetViewfinder();
+        renderScanDemos();
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if ($('scanResultMask').classList.contains('show')) continueScan();
+        else if ($('scanMask').classList.contains('show')) closeScanner();
+    });
+
+    /* ── 初始化 ── */
+    refreshStatusBar();
+    var storedRecs = h5RestoreStored();
+    state.records = storedRecs !== null ? storedRecs.slice() : SEED_RECORDS.slice();
+    refreshAll();
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

@@ -194,30 +194,6 @@
         .step.done .step-dot::before { content: '✓'; font-size: 10px; }
         .step-line { flex: 1; height: 1px; background: #eef0f4; min-width: 6px; }
 
-        /* ===== 报名主体 ===== */
-        .type-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .type-opts.single { grid-template-columns: 1fr; }
-        .type-opt {
-            position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
-            padding: 11px 10px; border: 1.5px solid #eceef2; border-radius: 12px; background: #fafbfc;
-            text-align: left; cursor: pointer; transition: all 0.16s;
-        }
-        .type-opt .to-ico {
-            width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
-            background: #eef2f8; color: #6b7280; transition: all 0.16s;
-        }
-        .type-opt .to-ico svg { width: 15px; height: 15px; }
-        .type-opt .to-name { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-        .type-opt .to-desc { font-size: 10.5px; color: var(--ink-3); line-height: 1.45; }
-        .type-opt.active { border-color: var(--accent); background: #f4f9ff; box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.08); }
-        .type-opt.active .to-ico { background: var(--accent); color: #fff; }
-        .type-opt.active::after {
-            content: '✓'; position: absolute; right: 8px; top: 8px; width: 16px; height: 16px;
-            border-radius: 50%; background: var(--accent); color: #fff;
-            font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-        }
-        .type-hint { margin-top: 9px; font-size: 11px; color: var(--ink-3); line-height: 1.6; }
-
         /* ===== 报名人数 ===== */
         .count-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .count-row .count-label { font-size: 13px; color: var(--ink); }
@@ -497,14 +473,6 @@
 
             <!-- 报名表单 -->
             <div id="formView">
-                <div class="card">
-                    <div class="card-head">
-                        <span class="card-title">报名主体</span>
-                    </div>
-                    <div class="type-opts" id="typeOpts"></div>
-                    <p class="type-hint" id="typeHint"></p>
-                </div>
-
                 <div class="card" id="countCard">
                     <div class="card-head">
                         <span class="card-title">报名人数</span>
@@ -741,8 +709,6 @@
 
     /* ── 报名配置（对应「报名管理 › 报名设置」当前配置） ── */
     var FORM_CONFIG = {
-        company: true,      // 开放企业报名
-        personal: true,     // 开放个人报名
         multi: true,        // 开启一次性报名多人
         maxCount: 10,       // 单次最多可报名人数
         fields: [
@@ -755,54 +721,12 @@
             { key: 'selfIntro', name: '个人介绍', type: 'textarea', enabled: true, required: false, placeholder: '简要介绍个人背景与参会意向（选填）' }
         ]
     };
-    var TYPE_META = {
-        company: {
-            name: '企业报名',
-            desc: '以企业为单位，可多人报名',
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M9 21v-4h6v4"/></svg>'
-        },
-        personal: {
-            name: '个人报名',
-            desc: '以个人身份报名参会',
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>'
-        }
-    };
 
     var state = {
-        type: 'company',    // company | personal
         count: 1,
         status: 'form',     // form | pending | approved
         record: null
     };
-
-    /* ── 报名主体 ── */
-    function allowedTypes() {
-        var list = [];
-        if (FORM_CONFIG.company) list.push('company');
-        if (FORM_CONFIG.personal) list.push('personal');
-        return list.length ? list : ['company'];
-    }
-    function renderTypeOpts() {
-        var types = allowedTypes();
-        if (types.indexOf(state.type) === -1) state.type = types[0];
-        $('typeOpts').classList.toggle('single', types.length === 1);
-        $('typeOpts').innerHTML = types.map(function (t) {
-            var m = TYPE_META[t];
-            return '<button type="button" class="type-opt' + (state.type === t ? ' active' : '') + '" data-type="' + t + '" onclick="setType(\'' + t + '\')">'
-                + '<span class="to-ico">' + m.icon + '</span>'
-                + '<span class="to-name">' + m.name + '</span>'
-                + '<span class="to-desc">' + m.desc + '</span>'
-                + '</button>';
-        }).join('');
-        $('typeHint').textContent = state.type === 'company'
-            ? '企业报名：请填写企业联系人及参会信息，可一次性为多人报名。'
-            : '个人报名：请填写参会人个人信息，提交后由主办方审核。';
-    }
-    function setType(t) {
-        if (allowedTypes().indexOf(t) === -1) return;
-        state.type = t;
-        renderTypeOpts();
-    }
 
     /* ── 报名人数 ── */
     function syncCount() {
@@ -912,7 +836,6 @@
         }
         state.record = {
             id: makeRegNo(),
-            type: state.type,
             count: FORM_CONFIG.multi ? state.count : 1,
             phone: guestUser,
             name: values.name || '',
@@ -947,9 +870,7 @@
         });
     }
     function infoRowsHtml(r) {
-        var typeName = r.type === 'company' ? '企业报名' : '个人报名';
         var lines = [];
-        lines.push({ k: '报名主体', v: typeName });
         lines.push({ k: '报名人', v: r.name });
         lines.push({ k: '手机号', v: maskPhone(r.phone) });
         lines.push({ k: '报名人数', v: r.count + ' 人' });
@@ -967,7 +888,6 @@
     function renderResult() {
         var r = state.record;
         if (!r) return;
-        var typeName = r.type === 'company' ? '企业报名' : '个人报名';
         var infoHtml = '<div class="card"><div class="card-head"><span class="card-title">报名信息</span><span class="card-sub">报名编号：' + esc(r.id) + '</span></div><div class="info-list">' + infoRowsHtml(r) + '</div></div>';
         if (state.status === 'pending') {
             $('resultView').innerHTML =
@@ -994,7 +914,7 @@
                 + '</div>'
                 + '<div class="card qr-card">'
                 +   '<div class="qr-box"><canvas id="qrCanvas" width="232" height="232" aria-label="入场二维码"></canvas></div>'
-                +   '<div class="qr-name">' + esc(r.name) + ' · ' + esc(typeName) + ' · ' + r.count + ' 人</div>'
+                +   '<div class="qr-name">' + esc(r.name) + ' · ' + r.count + ' 人</div>'
                 +   '<div class="qr-no">报名编号：' + esc(r.id) + '</div>'
                 +   '<p class="qr-tip">入场二维码仅限本人使用，请勿转发分享</p>'
                 + '</div>'
@@ -1122,7 +1042,6 @@
     } catch (err) {}
     refreshStatusBar();
     renderNavUser();
-    renderTypeOpts();
     syncCount();
     renderFields();
     updateSteps();
