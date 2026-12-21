@@ -93,3 +93,69 @@
 @media (max-width: 1023.98px) {
     .admin-sidenav { display: none; }
 }
+
+/* ===== 顶部导航：一级菜单 + 二级下拉（如「数据资产 › AI数据助手」） ===== */
+.tb-nav-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+.tb-nav-drop .tb-nav-drop-toggle {
+    gap: 5px;
+    cursor: pointer;
+}
+.tb-nav-caret {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+}
+.tb-nav-drop:hover .tb-nav-caret,
+.tb-nav-drop.open .tb-nav-caret { transform: rotate(180deg); }
+.tb-nav-sub {
+    display: none;
+    position: absolute;
+    left: -10px;
+    top: 100%;
+    min-width: 168px;
+    padding: 6px;
+    background: #ffffff;
+    border: 1px solid #eef0f4;
+    border-radius: 12px;
+    box-shadow: 0 10px 32px rgba(20, 30, 60, 0.14);
+    z-index: 80;
+    animation: navSubIn 0.16s ease;
+}
+.tb-nav-drop:hover .tb-nav-sub,
+.tb-nav-drop.open .tb-nav-sub { display: block; }
+@keyframes navSubIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
+.tb-nav-sub-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #3f424b;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.14s, color 0.14s;
+}
+.tb-nav-sub-item::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #c0c6d0;
+    flex-shrink: 0;
+    transition: background 0.14s;
+}
+.tb-nav-sub-item:hover { background: #f5f6f8; color: #0066cc; }
+.tb-nav-sub-item:hover::before { background: #0066cc; }
+.tb-nav-sub-item.active { background: rgba(0, 102, 204, 0.08); color: #0066cc; font-weight: 600; }
+.tb-nav-sub-item.active::before { background: #0066cc; }

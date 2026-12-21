@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI数据助手 - xxx会展云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --danger: #e5484d;
+            --success: #1a9f5b;
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #dcdfe6;
+            --border-light: #eef0f4;
+            --radius-card: 18px;
+            --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(20, 30, 60, 0.05);
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+
+        /* ===== 顶部栏 ===== */
+        .topbar {
+            position: sticky; top: 0; z-index: 60; height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; background: #fff; border-bottom: 1px solid #e8eaee;
+        }
+        .tb-brand { display: flex; align-items: center; gap: 9px; }
+        .tb-logo {
+            width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #0075e6, #0052a3);
+            box-shadow: 0 3px 8px rgba(0, 102, 204, 0.26);
+        }
+        .tb-logo svg { width: 17px; height: 17px; color: #fff; }
+        .tb-name { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; color: var(--ink); }
+        .tb-left { display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0; }
+        .tb-nav { display: flex; align-items: center; height: 100%; gap: 6px; }
+        .tb-nav-item {
+            position: relative; display: inline-flex; align-items: center; height: 100%;
+            padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--ink-muted);
+            white-space: nowrap; transition: color 0.16s;
+        }
+        .tb-nav-item:hover { color: var(--accent); }
+        .tb-nav-item.active { color: var(--accent); font-weight: 600; }
+        .tb-nav-item.active::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+            height: 2px; border-radius: 2px 2px 0 0; background: var(--accent);
+        }
+
+        .user-menu { position: relative; }
+        .user-trigger {
+            display: flex; align-items: center; gap: 8px; height: 40px;
+            padding: 4px 10px 4px 4px; border: none; border-radius: 999px;
+            background: transparent; cursor: pointer; font-family: inherit; transition: background 0.16s;
+        }
+        .user-trigger:hover { background: #f5f6f8; }
+        .user-avatar {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff;
+            font-size: 13px; font-weight: 600;
+        }
+        .user-name { font-size: 13.5px; font-weight: 500; color: var(--ink); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-caret { width: 14px; height: 14px; color: var(--ink-subtle); transition: transform 0.18s; }
+        .user-menu.open .user-caret { transform: rotate(180deg); }
+        .user-dropdown {
+            position: absolute; right: 0; top: calc(100% + 8px); width: 200px;
+            padding: 6px; background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 10px 32px rgba(20, 30, 60, 0.14);
+            display: none; animation: ddIn 0.16s ease;
+        }
+        .user-menu.open .user-dropdown { display: block; }
+        @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .ud-head { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 10px; border-bottom: 1px solid #f2f3f5; margin-bottom: 4px; }
+        .ud-head strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .ud-head span { font-size: 12px; color: var(--ink-subtle); }
+        .ud-item {
+            display: block; padding: 9px 10px; border-radius: 7px;
+            font-size: 13px; color: var(--ink-muted); transition: all 0.14s;
+        }
+        .ud-item:hover { background: #f5f6f8; color: var(--ink); }
+        .ud-item.danger { color: var(--danger); }
+        .ud-item.danger:hover { background: #fef2f2; color: var(--danger); }
+
+        /* ===== 面包屑与内容区 ===== */
+        .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb a { color: var(--ink-subtle); }
+        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+        .main { padding: 16px 24px 40px; }
+
+        /* ===== 主区：左对话 / 右对话记录 ===== */
+        .assistant-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 16px;
+            height: calc(100vh - 152px);
+            min-height: 560px;
+        }
+        .chat-card, .history-card {
+            background: #fff; border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            display: flex; flex-direction: column;
+            min-height: 0; min-width: 0; overflow: hidden;
+        }
+
+        /* ── 左侧对话卡片 ── */
+        .assistant-head { display: flex; gap: 14px; padding: 22px 24px 16px; flex-shrink: 0; }
+        .assistant-avatar { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+        .assistant-avatar .av-img {
+            width: 56px; height: 56px; border-radius: 50%; overflow: hidden;
+            border: 2px solid #fff; background: #fdeee9;
+            box-shadow: 0 4px 12px rgba(20, 30, 60, 0.14);
+        }
+        .assistant-avatar .av-img svg { width: 100%; height: 100%; display: block; }
+        .assistant-avatar .online-dot {
+            position: absolute; right: 0; bottom: 1px;
+            width: 14px; height: 14px; border-radius: 50%;
+            background: #22c55e; border: 2px solid #fff;
+        }
+        .assistant-intro { min-width: 0; padding-top: 2px; }
+        .assistant-intro h2 {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+            font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.5;
+        }
+        .assistant-intro h2 .wave { font-size: 17px; line-height: 1; }
+        .assistant-intro p {
+            margin-top: 6px; font-size: 13px; color: #6b6f76; line-height: 1.75;
+        }
+
+        .meeting-picker {
+            padding: 0 24px 16px; flex-shrink: 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .meeting-picker select {
+            width: 100%; height: 42px;
+            padding: 0 38px 0 13px;
+            border: 1px solid var(--border); border-radius: 9px;
+            background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path fill='%2390949c' d='M3 5.2l4 4 4-4z'/></svg>") no-repeat right 13px center;
+            appearance: none; -webkit-appearance: none;
+            font-family: inherit; font-size: 13.5px; color: var(--ink);
+            cursor: pointer; outline: none;
+            transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .meeting-picker select:hover { border-color: #b9c2d0; }
+        .meeting-picker select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .meeting-picker select:invalid { color: var(--ink-subtle); }
+        .meeting-picker select option { color: var(--ink); }
+
+        .chat-body {
+            flex: 1; min-height: 0; overflow-y: auto;
+            padding: 20px 24px;
+            display: flex; flex-direction: column; gap: 14px;
+            background: #fff;
+        }
+        .chat-body::-webkit-scrollbar { width: 5px; }
+        .chat-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+
+        .chat-empty {
+            margin: auto; text-align: center;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            color: var(--ink-subtle); font-size: 13px; line-height: 1.7;
+        }
+        .chat-empty .ce-ico {
+            width: 52px; height: 52px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent);
+            margin-bottom: 2px;
+        }
+        .chat-empty .ce-ico svg { width: 25px; height: 25px; }
+        .chat-empty strong { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+        .chat-empty em { font-style: normal; color: var(--ink-subtle); }
+
+        .msg { display: flex; align-items: flex-start; gap: 9px; max-width: 88%; }
+        .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+        .msg-avatar {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: #fff;
+        }
+        .msg.ai .msg-avatar { background: linear-gradient(150deg, #5b8df7, #3f6ee8); }
+        .msg.user .msg-avatar { background: linear-gradient(150deg, #2a8cf0, #0066cc); }
+        .msg-bubble {
+            padding: 10px 14px; border-radius: 12px;
+            font-size: 13.5px; line-height: 1.75;
+            white-space: pre-line; word-break: break-word;
+        }
+        .msg.user .msg-bubble {
+            background: var(--accent); color: #fff;
+            border-top-right-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.18);
+        }
+        .msg.ai .msg-bubble {
+            background: #f4f6f9; color: var(--ink);
+            border-top-left-radius: 4px;
+        }
+        .msg.ai.pending .msg-bubble { color: var(--ink-subtle); }
+        .msg.ai.pending .msg-bubble::after {
+            content: ''; display: inline-block; width: 12px;
+            animation: dots 1.2s steps(4, end) infinite;
+        }
+        @keyframes dots {
+            0% { content: ''; }
+            25% { content: '.'; }
+            50% { content: '..'; }
+            75% { content: '...'; }
+        }
+
+        .chat-inputbar {
+            display: flex; align-items: center; gap: 10px;
+            padding: 14px 16px; flex-shrink: 0;
+            border-top: 1px solid var(--border-light); background: #fff;
+        }
+        .chat-inputbar input {
+            flex: 1; min-width: 0; height: 42px;
+            padding: 0 14px; border: 1px solid var(--border); border-radius: 9px;
+            background: #f7f8fa; font-family: inherit; font-size: 13.5px; color: var(--ink);
+            outline: none; transition: all 0.16s;
+        }
+        .chat-inputbar input::placeholder { color: #a8adb8; }
+        .chat-inputbar input:focus {
+            background: #fff; border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+        }
+        .btn-send {
+            height: 42px; padding: 0 24px; flex-shrink: 0;
+            border: none; border-radius: 9px;
+            background: var(--accent); color: #fff;
+            font-family: inherit; font-size: 13.5px; font-weight: 500;
+            cursor: pointer; transition: all 0.16s;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+        }
+        .btn-send:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .btn-send:active { transform: scale(0.98); }
+
+        /* ── 右侧对话记录 ── */
+        .history-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 20px 14px; flex-shrink: 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .history-head h3 { font-size: 16px; font-weight: 700; color: var(--ink); }
+        .history-count { font-size: 12.5px; color: var(--ink-subtle); }
+        .history-list {
+            flex: 1; min-height: 0; overflow-y: auto;
+            padding: 10px; display: flex; flex-direction: column; gap: 6px;
+        }
+        .history-list::-webkit-scrollbar { width: 5px; }
+        .history-list::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .history-item {
+            display: block; width: 100%; text-align: left;
+            padding: 12px; border: 1px solid transparent; border-radius: 10px;
+            background: transparent; cursor: pointer; font-family: inherit;
+            transition: background 0.16s, border-color 0.16s;
+        }
+        .history-item:hover { background: #f7f8fa; }
+        .history-item.active { background: var(--accent-soft); border-color: rgba(0, 102, 204, 0.22); }
+        .hi-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+        .hi-title {
+            min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--ink);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .history-item.active .hi-title { color: var(--accent); }
+        .hi-time { flex-shrink: 0; font-size: 11.5px; color: var(--ink-subtle); }
+        .hi-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--ink-subtle); }
+        .hi-meeting {
+            display: inline-flex; align-items: center; max-width: 178px;
+            padding: 1px 8px; border-radius: 999px;
+            background: #f0f2f5; color: var(--ink-muted);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .history-item.active .hi-meeting { background: #fff; color: var(--accent); }
+        .hi-msgs { flex-shrink: 0; }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 1100;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 11px 18px 11px 14px;
+            background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (min-width: 1024px) {
+            body.has-sidenav .topbar { margin-left: 232px; }
+            .topbar { margin-right: 340px; }
+            body.fp-collapsed .topbar { margin-right: 40px; }
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1320px) {
+            .assistant-layout { grid-template-columns: 1fr; height: auto; min-height: 0; }
+            .chat-card { height: 600px; }
+            .history-card { max-height: 420px; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .breadcrumb { padding: 14px 16px 0; }
+            .main { padding: 14px 16px 32px; }
+            .assistant-head { padding: 18px 18px 14px; }
+            .meeting-picker { padding: 0 18px 14px; }
+            .chat-body { padding: 16px 18px; }
+            .chat-card { height: 560px; }
+        }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20, 30, 60, 0.04);
+            display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright;
+            font-size: 13px; font-weight: 600; letter-spacing: 6px; color: var(--ink-subtle);
+            align-items: center; justify-content: center; font-family: inherit; transition: all 0.2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部栏 -->
+    <header class="topbar">
+        <div class="tb-left">
+            <div class="tb-brand">
+                <span class="tb-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+                <span class="tb-name">xxx会展云</span>
+            </div>
+            <nav class="tb-nav">
+                <a class="tb-nav-item" href="会议管理.html">会议管理</a>
+                <div class="tb-nav-drop">
+                    <a class="tb-nav-item tb-nav-drop-toggle active" href="javascript:;" aria-haspopup="true">数据资产
+                        <svg class="tb-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                    </a>
+                    <div class="tb-nav-sub">
+                        <a class="tb-nav-sub-item active" href="AI数据助手.html">AI数据助手</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <div class="user-menu" id="userMenu">
+            <button type="button" class="user-trigger" onclick="toggleUserMenu(event)">
+                <span class="user-avatar">艺</span>
+                <span class="user-name">艺海科技</span>
+                <svg class="user-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="user-dropdown">
+                <div class="ud-head">
+                    <strong>艺海科技</strong>
+                    <span>138****8888</span>
+                </div>
+                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
+                <a class="ud-item danger" href="登录.html">退出登录</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><span>数据资产</span><span class="sep">&gt;</span><span class="current">AI数据助手</span>
+    </div>
+
+    <div class="main">
+        <div class="assistant-layout">
+            <!-- 左侧：对话区 -->
+            <section class="chat-card" aria-label="AI数据助手对话区">
+                <div class="assistant-head">
+                    <div class="assistant-avatar">
+                        <span class="av-img">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="asstBg" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0" stop-color="#ffe9e3"/><stop offset="1" stop-color="#fdd9d0"/>
+                                    </linearGradient>
+                                    <linearGradient id="asstTop" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0" stop-color="#5b8df7"/><stop offset="1" stop-color="#3f6ee8"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="64" height="64" fill="url(#asstBg)"/>
+                                <path d="M14 34c0-12 7-22 18-22s18 10 18 22c0 7-2 11-4 14H18c-2-3-4-7-4-14z" fill="#3f2a26"/>
+                                <path d="M8 64c0-9 8-15 18-17h12c10 2 18 8 18 17z" fill="url(#asstTop)"/>
+                                <rect x="27" y="40" width="10" height="9" rx="4" fill="#f0c2ac"/>
+                                <ellipse cx="32" cy="30" rx="12" ry="14" fill="#f9d7c6"/>
+                                <path d="M20 28c1-9 6-14 12-14 7 0 11 6 12 14-3-4-6-6-9-6-3 3-9 5-15 6z" fill="#3f2a26"/>
+                                <circle cx="27" cy="31" r="1.5" fill="#3f2a26"/><circle cx="37" cy="31" r="1.5" fill="#3f2a26"/>
+                                <path d="M29 37c2 1.6 4 1.6 6 0" fill="none" stroke="#c96b61" stroke-width="1.4" stroke-linecap="round"/>
+                                <circle cx="23.5" cy="35" r="2" fill="#f7b3a6" opacity=".7"/><circle cx="40.5" cy="35" r="2" fill="#f7b3a6" opacity=".7"/>
+                            </svg>
+                        </span>
+                        <span class="online-dot" title="在线"></span>
+                    </div>
+                    <div class="assistant-intro">
+                        <h2><span class="wave" aria-hidden="true">👋</span>你好，我是你的智能资源查询助手</h2>
+                        <p>我可以帮你处理资源查询工作，你可以用一句话描述你想找的资源属性，例如“我想找数字展会服务商”。</p>
+                    </div>
+                </div>
+
+                <div class="meeting-picker">
+                    <select id="meetingSelect" aria-label="选择已发布的会议" required>
+                        <option value="" selected disabled>请选择已发布的会议</option>
+                    </select>
+                </div>
+
+                <div class="chat-body" id="chatBody"></div>
+
+                <div class="chat-inputbar">
+                    <input type="text" id="chatInput" placeholder="和XX公司相似的企业有哪些" autocomplete="off" aria-label="输入资源查询内容">
+                    <button type="button" class="btn-send" onclick="sendMessage()">发送</button>
+                </div>
+            </section>
+
+            <!-- 右侧：对话记录 -->
+            <aside class="history-card" aria-label="对话记录">
+                <div class="history-head">
+                    <h3>对话记录</h3>
+                    <span class="history-count" id="historyCount">共 0 条</span>
+                </div>
+                <div class="history-list" id="historyList"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="t-ico">✓</span><span id="toastText"></span>
+    </div>
+
+    <!-- 右侧功能说明面板 -->
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、顶部栏</h4>
+                <ul>
+                    <li><strong>品牌展示</strong>：左侧展示 xxx会展云 logo 与名称。</li>
+                    <li><strong>顶部导航</strong>：顶部导航包含「会议管理」与「数据资产」两个同级菜单；「数据资产」支持悬停或点击展开二级菜单「AI数据助手」，当前位于该页面时高亮「数据资产」及二级菜单「AI数据助手」，点击「会议管理」可返回会议管理页。</li>
+                    <li><strong>当前登录用户</strong>：右侧展示当前登录用户头像与主办方名称「艺海科技」，点击展开下拉菜单，含账号资料（原型占位）和退出登录（返回主办方登录页）。</li>
+                </ul>
+                <h4>二、左侧对话区</h4>
+                <ul>
+                    <li><strong>助手信息</strong>：展示助手头像（含在线标识）、问候语及能力说明，提示用户可以用一句话描述想找的资源属性。</li>
+                    <li><strong>会议选择</strong>：下拉框仅可选择已发布的会议（艺海国际商贸会议、第三届艺海数字资产研讨会、艺海科创交流会），用于限定本次资源查询的会议范围；未选择会议时不可发送。</li>
+                    <li><strong>对话输入</strong>：底部输入框输入自然语言查询，点击「发送」或按回车提交；未选择会议或输入为空时给出轻提示。</li>
+                    <li><strong>对话消息</strong>：用户消息居右蓝色气泡，助手回复居左浅灰气泡；发送后先展示「正在查询资源…」占位，返回结果后自动滚动至最新消息。</li>
+                </ul>
+                <h4>三、右侧对话记录</h4>
+                <ul>
+                    <li><strong>记录列表</strong>：按时间倒序展示历史查询记录，每条包含问题标题、查询所属会议、对话条数与时间；标题过长时省略显示。</li>
+                    <li><strong>查看历史</strong>：点击任意记录，左侧自动回填对应会议并展示该次完整对话，当前记录高亮显示。</li>
+                    <li><strong>新增记录</strong>：在对话区发送新问题后自动生成对话记录并置顶；切换会议下拉框后开始新的对话，不覆盖原有记录。</li>
+                    <li><strong>记录计数</strong>：标题右侧展示当前对话记录总条数。</li>
+                </ul>
+                <h4>四、原型说明</h4>
+                <ul>
+                    <li><strong>模拟数据</strong>：助手回复为原型演示用的模拟内容；刷新页面后本次新增的对话记录会重置为初始示例记录。</li>
+                </ul>
+            </div>
+        </div>
+        <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+    </aside>
+
+    <script>
+        /* ── 右侧功能说明面板：收起 / 展开 ── */
+        function toggleFuncPanel() {
+            document.body.classList.toggle('fp-collapsed');
+        }
+
+        /* ── 轻提示 ── */
+        var toastTimer = null;
+        function showToast(msg) {
+            document.getElementById('toastText').textContent = msg;
+            document.getElementById('toast').classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () {
+                document.getElementById('toast').classList.remove('show');
+            }, 2200);
+        }
+
+        /* ── 顶部用户下拉菜单 ── */
+        function toggleUserMenu(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('userMenu').classList.toggle('open');
+        }
+        function closeUserMenu() {
+            document.getElementById('userMenu').classList.remove('open');
+        }
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('#userMenu')) closeUserMenu();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeUserMenu();
+        });
+
+        /* ===== AI数据助手 ===== */
+        /* 已发布的会议（可在此增删） */
+        var PUBLISHED_MEETINGS = ['艺海国际商贸会议', '第三届艺海数字资产研讨会', '艺海科创交流会'];
+
+        /* 初始对话记录（示例数据，最新在前） */
+        var HISTORY = [
+            {
+                id: 'h1', title: '和XX公司相似的企业有哪些', meeting: '艺海国际商贸会议', time: '12-20 14:32',
+                messages: [
+                    { role: 'user', text: '和XX公司相似的企业有哪些' },
+                    { role: 'ai', text: '已基于「艺海国际商贸会议」为你匹配到 3 家相似企业：\n\n• 星河智能科技有限公司（市场总监 陈志远）\n• 安和医疗科技有限公司（产品经理 林雅琪）\n• 恒泰金融服务有限公司（运营经理 王建国）\n\n以上企业在行业方向、团队规模与业务模式上与目标企业较为接近，可进一步查看联系人信息。' }
+                ]
+            },
+            {
+                id: 'h2', title: '我想找数字展会服务商', meeting: '艺海国际商贸会议', time: '12-19 10:15',
+                messages: [
+                    { role: 'user', text: '我想找数字展会服务商' },
+                    { role: 'ai', text: '已基于「艺海国际商贸会议」为你筛选出 3 家数字展会服务商：\n\n• 云帆会展服务有限公司（项目经理 孙丽娜）\n• 星图文化传媒（品牌经理 唐可欣）\n• 艺海科创中心运营团队\n\n其中「云帆会展服务有限公司」支持全流程数字展会搭建，匹配度最高。' }
+                ]
+            },
+            {
+                id: 'h3', title: '参会者里有哪些智能硬件企业', meeting: '第三届艺海数字资产研讨会', time: '12-18 16:48',
+                messages: [
+                    { role: 'user', text: '参会者里有哪些智能硬件企业' },
+                    { role: 'ai', text: '在「第三届艺海数字资产研讨会」的参会者中，共有 3 位来自智能硬件相关企业：\n\n• 周启明 · 云链数字科技有限公司 · 技术总监\n• 沈梦瑶 · 启航智能科技 · 产品总监\n• 叶知秋 · 浙东数字金融研究院 · 研究员\n\n可继续按地区或职位进一步筛选。' }
+                ]
+            },
+            {
+                id: 'h4', title: '帮我查一下华东地区的展商', meeting: '艺海科创交流会', time: '12-16 09:20',
+                messages: [
+                    { role: 'user', text: '帮我查一下华东地区的展商' },
+                    { role: 'ai', text: '已基于「艺海科创交流会」筛选出华东地区展商 6 家，主要集中在智能硬件与数字营销领域：\n\n• 浙江 3 家 · 上海 2 家 · 江苏 1 家\n\n如需查看具体企业与联系人，可以继续告诉我关注的细分行业。' }
+                ]
+            }
+        ];
+
+        var activeHistoryId = null;
+        var chatBody = document.getElementById('chatBody');
+        var historyList = document.getElementById('historyList');
+        var meetingSelect = document.getElementById('meetingSelect');
+        var chatInput = document.getElementById('chatInput');
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function fmtNow() {
+            var d = new Date();
+            function p(n) { return n < 10 ? '0' + n : '' + n; }
+            return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+        }
+
+        function renderEmptyChat() {
+            chatBody.innerHTML = '<div class="chat-empty">'
+                + '<span class="ce-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.8 8.8 0 0 1-4-.9L3 21l1.7-4.6A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></span>'
+                + '<strong>选择已发布的会议，开始资源查询</strong>'
+                + '<span>例如：<em>我想找数字展会服务商</em></span>'
+                + '</div>';
+        }
+
+        function renderMessages(record) {
+            if (!record || !record.messages.length) { renderEmptyChat(); return; }
+            chatBody.innerHTML = record.messages.map(function (m) {
+                var isUser = m.role === 'user';
+                return '<div class="msg ' + (isUser ? 'user' : 'ai') + (m.pending ? ' pending' : '') + '">'
+                    + '<span class="msg-avatar">' + (isUser ? '艺' : 'AI') + '</span>'
+                    + '<div class="msg-bubble">' + escapeHtml(m.text) + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        function scrollChat() {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = HISTORY.map(function (r) {
+                return '<button type="button" class="history-item' + (r.id === activeHistoryId ? ' active' : '') + '" onclick="openHistory(\'' + r.id + '\')">'
+                    + '<div class="hi-title-row">'
+                    + '<span class="hi-title">' + escapeHtml(r.title) + '</span>'
+                    + '<span class="hi-time">' + r.time + '</span>'
+                    + '</div>'
+                    + '<div class="hi-meta">'
+                    + '<span class="hi-meeting">' + escapeHtml(r.meeting) + '</span>'
+                    + '<span class="hi-msgs">' + r.messages.length + ' 条对话</span>'
+                    + '</div>'
+                    + '</button>';
+            }).join('');
+            document.getElementById('historyCount').textContent = '共 ' + HISTORY.length + ' 条';
+        }
+
+        function openHistory(id) {
+            var record = HISTORY.find(function (r) { return r.id === id; });
+            if (!record) return;
+            activeHistoryId = id;
+            meetingSelect.value = record.meeting;
+            renderMessages(record);
+            renderHistory();
+            scrollChat();
+        }
+
+        function startNewConversation() {
+            activeHistoryId = null;
+            renderEmptyChat();
+            renderHistory();
+        }
+
+        function buildReply(meeting, q) {
+            return '已基于「' + meeting + '」为你完成查询，与“' + q + '”相关的资源共 12 条：\n\n'
+                + '• 展商 5 家：星河智能科技有限公司、云链数字科技有限公司等\n'
+                + '• 参会者 7 位：陈志远（市场总监）、林雅琪（产品经理）、周启明（技术总监）等\n\n'
+                + '如需更精准的结果，可以继续补充行业、地区、职位或公司规模等条件。';
+        }
+
+        function sendMessage() {
+            var meeting = meetingSelect.value;
+            var q = chatInput.value.trim();
+            if (!meeting) { showToast('请先选择已发布的会议'); meetingSelect.focus(); return; }
+            if (!q) { showToast('请输入你想查询的资源属性'); chatInput.focus(); return; }
+
+            var record = activeHistoryId
+                ? HISTORY.find(function (r) { return r.id === activeHistoryId; })
+                : null;
+            if (!record) {
+                record = {
+                    id: 'h' + Date.now(),
+                    title: q.length > 18 ? q.slice(0, 18) + '…' : q,
+                    meeting: meeting,
+                    time: fmtNow(),
+                    messages: []
+                };
+                HISTORY.unshift(record);
+                activeHistoryId = record.id;
+            }
+
+            record.messages.push({ role: 'user', text: q });
+            chatInput.value = '';
+            var pending = { role: 'ai', text: '正在查询资源', pending: true };
+            record.messages.push(pending);
+            renderMessages(record);
+            renderHistory();
+            scrollChat();
+
+            var replyText = buildReply(meeting, q);
+            setTimeout(function () {
+                var idx = record.messages.indexOf(pending);
+                if (idx >= 0) record.messages[idx] = { role: 'ai', text: replyText };
+                if (activeHistoryId === record.id) {
+                    renderMessages(record);
+                    scrollChat();
+                }
+                renderHistory();
+            }, 700);
+        }
+
+        /* ── 初始化 ── */
+        (function init() {
+            PUBLISHED_MEETINGS.forEach(function (name) {
+                var opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                meetingSelect.appendChild(opt);
+            });
+
+            meetingSelect.addEventListener('change', startNewConversation);
+            chatInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
+            });
+
+            renderEmptyChat();
+            renderHistory();
+        })();
+    </script>
+    <script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

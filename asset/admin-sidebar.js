@@ -25,7 +25,8 @@
                 { name: '议程管理',   href: '../organizer/议程管理.html' },
                 { name: '嘉宾管理',   href: '../organizer/嘉宾管理.html' },
                 { name: '工作人员管理', href: '../organizer/工作人员管理.html' },
-                { name: '报名管理',   href: '../organizer/报名管理.html' }
+                { name: '报名管理',   href: '../organizer/报名管理.html' },
+                { name: 'AI数据助手', href: '../organizer/AI数据助手.html' }
             ]
         },
         {
@@ -83,4 +84,27 @@
     } else {
         render();
     }
+
+    /* ── 顶部导航二级菜单：悬停显示，点击切换，点击外部/Esc 关闭 ── */
+    function closeNavDrops(except) {
+        var drops = document.querySelectorAll('.tb-nav-drop');
+        for (var i = 0; i < drops.length; i++) {
+            if (drops[i] !== except) drops[i].classList.remove('open');
+        }
+    }
+    document.addEventListener('click', function (e) {
+        var toggle = e.target.closest ? e.target.closest('.tb-nav-drop-toggle') : null;
+        if (toggle) {
+            e.preventDefault();
+            var drop = toggle.closest('.tb-nav-drop');
+            var willOpen = !drop.classList.contains('open');
+            closeNavDrops(drop);
+            drop.classList.toggle('open', willOpen);
+            return;
+        }
+        if (!e.target.closest || !e.target.closest('.tb-nav-drop')) closeNavDrops(null);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeNavDrops(null);
+    });
 })();
