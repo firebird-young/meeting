@@ -455,8 +455,8 @@
                 </div>
 
                 <div class="meeting-picker">
-                    <select id="meetingSelect" aria-label="选择已发布的会议" required>
-                        <option value="" selected disabled>请选择已发布的会议</option>
+                    <select id="meetingSelect" aria-label="选择查询会议范围">
+                        <option value="全部" selected>全部</option>
                     </select>
                 </div>
 
@@ -501,8 +501,8 @@
                 <h4>二、左侧对话区</h4>
                 <ul>
                     <li><strong>助手信息</strong>：展示助手头像（含在线标识）、问候语及能力说明，提示用户可以用一句话描述想找的资源属性。</li>
-                    <li><strong>会议选择</strong>：下拉框仅可选择已发布的会议（艺海国际商贸会议、第三届艺海数字资产研讨会、艺海科创交流会），用于限定本次资源查询的会议范围；未选择会议时不可发送。</li>
-                    <li><strong>对话输入</strong>：底部输入框输入自然语言查询，点击「发送」或按回车提交；未选择会议或输入为空时给出轻提示。</li>
+                    <li><strong>会议选择</strong>：下拉框默认选中「全部」，可选择查询全部已发布的会议，或指定某一个已发布的会议（艺海国际商贸会议、第三届艺海数字资产研讨会、艺海科创交流会），用于限定本次资源查询的会议范围。</li>
+                    <li><strong>对话输入</strong>：底部输入框输入自然语言查询，点击「发送」或按回车提交；输入为空时给出轻提示。</li>
                     <li><strong>对话消息</strong>：用户消息居右蓝色气泡，助手回复居左浅灰气泡；发送后先展示「正在查询资源…」占位，返回结果后自动滚动至最新消息。</li>
                 </ul>
                 <h4>三、右侧对话记录</h4>
@@ -663,7 +663,11 @@
         }
 
         function buildReply(meeting, q) {
-            return '已基于「' + meeting + '」为你完成查询，与“' + q + '”相关的资源共 12 条：\n\n'
+            var scope = meeting === '全部'
+                ? '全部已发布的会议（艺海国际商贸会议、第三届艺海数字资产研讨会、艺海科创交流会）'
+                : '「' + meeting + '」';
+            var total = meeting === '全部' ? 36 : 12;
+            return '已基于' + scope + '为你完成查询，与“' + q + '”相关的资源共 ' + total + ' 条：\n\n'
                 + '• 展商 5 家：星河智能科技有限公司、云链数字科技有限公司等\n'
                 + '• 参会者 7 位：陈志远（市场总监）、林雅琪（产品经理）、周启明（技术总监）等\n\n'
                 + '如需更精准的结果，可以继续补充行业、地区、职位或公司规模等条件。';
@@ -672,7 +676,7 @@
         function sendMessage() {
             var meeting = meetingSelect.value;
             var q = chatInput.value.trim();
-            if (!meeting) { showToast('请先选择已发布的会议'); meetingSelect.focus(); return; }
+            if (!meeting) { showToast('请选择查询会议范围'); meetingSelect.focus(); return; }
             if (!q) { showToast('请输入你想查询的资源属性'); chatInput.focus(); return; }
 
             var record = activeHistoryId
