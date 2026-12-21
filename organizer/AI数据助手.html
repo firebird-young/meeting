@@ -142,24 +142,48 @@
             margin-top: 6px; font-size: 13px; color: #6b6f76; line-height: 1.75;
         }
 
+        /* ── 会议选择（多选下拉） ── */
         .meeting-picker {
+            position: relative; z-index: 5;
             padding: 0 24px 16px; flex-shrink: 0;
             border-bottom: 1px solid var(--border-light);
         }
-        .meeting-picker select {
-            width: 100%; height: 42px;
-            padding: 0 38px 0 13px;
+        .ms-wrap { position: relative; }
+        .ms-trigger {
+            display: flex; align-items: center; gap: 8px;
+            width: 100%; height: 42px; padding: 0 13px;
             border: 1px solid var(--border); border-radius: 9px;
-            background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path fill='%2390949c' d='M3 5.2l4 4 4-4z'/></svg>") no-repeat right 13px center;
-            appearance: none; -webkit-appearance: none;
+            background: #fff; cursor: pointer; outline: none;
             font-family: inherit; font-size: 13.5px; color: var(--ink);
-            cursor: pointer; outline: none;
-            transition: border-color 0.16s, box-shadow 0.16s;
+            text-align: left; transition: border-color 0.16s, box-shadow 0.16s;
         }
-        .meeting-picker select:hover { border-color: #b9c2d0; }
-        .meeting-picker select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
-        .meeting-picker select:invalid { color: var(--ink-subtle); }
-        .meeting-picker select option { color: var(--ink); }
+        .ms-trigger:hover { border-color: #b9c2d0; }
+        .ms-wrap.open .ms-trigger,
+        .ms-trigger:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .ms-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ms-value.placeholder { color: var(--ink-subtle); }
+        .ms-caret { width: 14px; height: 14px; flex-shrink: 0; color: #90949c; transition: transform 0.18s ease; }
+        .ms-wrap.open .ms-caret { transform: rotate(180deg); }
+        .ms-menu {
+            display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 50;
+            padding: 6px; background: #fff; border: 1px solid var(--border-light); border-radius: 11px;
+            box-shadow: 0 12px 32px rgba(20, 30, 60, 0.16);
+            max-height: 260px; overflow-y: auto;
+        }
+        .ms-wrap.open .ms-menu { display: block; animation: ddIn 0.16s ease; }
+        .ms-option {
+            display: flex; align-items: center; gap: 9px;
+            padding: 9px 10px; border-radius: 8px; cursor: pointer;
+            font-size: 13.5px; color: var(--ink); line-height: 1.4;
+            user-select: none; transition: background 0.12s;
+        }
+        .ms-option:hover { background: #f5f7fa; }
+        .ms-option input[type="checkbox"] {
+            width: 15px; height: 15px; margin: 0; flex-shrink: 0;
+            accent-color: var(--accent); cursor: pointer;
+        }
+        .ms-option .ms-label { flex: 1; min-width: 0; }
+        .ms-divider { height: 1px; background: var(--border-light); margin: 4px 6px; }
 
         .chat-body {
             flex: 1; min-height: 0; overflow-y: auto;
@@ -455,9 +479,20 @@
                 </div>
 
                 <div class="meeting-picker">
-                    <select id="meetingSelect" aria-label="选择查询会议范围">
-                        <option value="全部" selected>全部</option>
-                    </select>
+                    <div class="ms-wrap" id="meetingDropdown">
+                        <button type="button" class="ms-trigger" id="msTrigger" onclick="toggleMeetingMenu(event)" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="ms-value" id="msValue">全部</span>
+                            <svg class="ms-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="ms-menu" id="msMenu" role="listbox" aria-multiselectable="true">
+                            <label class="ms-option">
+                                <input type="checkbox" id="msAll" checked onchange="toggleAllMeetings(this.checked)">
+                                <span class="ms-label">全部</span>
+                            </label>
+                            <div class="ms-divider"></div>
+                            <div id="msOptions"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="chat-body" id="chatBody"></div>
@@ -501,15 +536,15 @@
                 <h4>二、左侧对话区</h4>
                 <ul>
                     <li><strong>助手信息</strong>：展示助手头像（含在线标识）、问候语及能力说明，提示用户可以用一句话描述想找的资源属性。</li>
-                    <li><strong>会议选择</strong>：下拉框默认选中「全部」，可选择查询全部已发布的会议，或指定某一个已发布的会议（艺海国际商贸会议、第三届艺海数字资产研讨会、艺海科创交流会），用于限定本次资源查询的会议范围。</li>
-                    <li><strong>对话输入</strong>：底部输入框输入自然语言查询，点击「发送」或按回车提交；输入为空时给出轻提示。</li>
+                    <li><strong>会议选择</strong>：多选下拉框默认勾选「全部」，支持勾选多个已发布的会议（艺海国际商贸会议、第三届艺海数字资产研讨会、艺海科创交流会）；勾选「全部」即选中全部会议，取消勾选任意会议后「全部」同步取消；未勾选任何会议时不可发送。</li>
+                    <li><strong>对话输入</strong>：底部输入框输入自然语言查询，点击「发送」或按回车提交；未选择会议或输入为空时给出轻提示。</li>
                     <li><strong>对话消息</strong>：用户消息居右蓝色气泡，助手回复居左浅灰气泡；发送后先展示「正在查询资源…」占位，返回结果后自动滚动至最新消息。</li>
                 </ul>
                 <h4>三、右侧对话记录</h4>
                 <ul>
                     <li><strong>记录列表</strong>：按时间倒序展示历史查询记录，每条包含问题标题、查询所属会议、对话条数与时间；标题过长时省略显示。</li>
-                    <li><strong>查看历史</strong>：点击任意记录，左侧自动回填对应会议并展示该次完整对话，当前记录高亮显示。</li>
-                    <li><strong>新增记录</strong>：在对话区发送新问题后自动生成对话记录并置顶；切换会议下拉框后开始新的对话，不覆盖原有记录。</li>
+                    <li><strong>查看历史</strong>：点击任意记录，左侧自动回填对应会议（多选）并展示该次完整对话，当前记录高亮显示。</li>
+                    <li><strong>新增记录</strong>：在对话区发送新问题后自动生成对话记录并置顶；修改会议多选后开始新的对话，不覆盖原有记录。</li>
                     <li><strong>记录计数</strong>：标题右侧展示当前对话记录总条数。</li>
                 </ul>
                 <h4>四、原型说明</h4>
@@ -560,28 +595,28 @@
         /* 初始对话记录（示例数据，最新在前） */
         var HISTORY = [
             {
-                id: 'h1', title: '和XX公司相似的企业有哪些', meeting: '艺海国际商贸会议', time: '12-20 14:32',
+                id: 'h1', title: '和XX公司相似的企业有哪些', meetings: ['艺海国际商贸会议'], time: '12-20 14:32',
                 messages: [
                     { role: 'user', text: '和XX公司相似的企业有哪些' },
                     { role: 'ai', text: '已基于「艺海国际商贸会议」为你匹配到 3 家相似企业：\n\n• 星河智能科技有限公司（市场总监 陈志远）\n• 安和医疗科技有限公司（产品经理 林雅琪）\n• 恒泰金融服务有限公司（运营经理 王建国）\n\n以上企业在行业方向、团队规模与业务模式上与目标企业较为接近，可进一步查看联系人信息。' }
                 ]
             },
             {
-                id: 'h2', title: '我想找数字展会服务商', meeting: '艺海国际商贸会议', time: '12-19 10:15',
+                id: 'h2', title: '我想找数字展会服务商', meetings: ['艺海国际商贸会议'], time: '12-19 10:15',
                 messages: [
                     { role: 'user', text: '我想找数字展会服务商' },
                     { role: 'ai', text: '已基于「艺海国际商贸会议」为你筛选出 3 家数字展会服务商：\n\n• 云帆会展服务有限公司（项目经理 孙丽娜）\n• 星图文化传媒（品牌经理 唐可欣）\n• 艺海科创中心运营团队\n\n其中「云帆会展服务有限公司」支持全流程数字展会搭建，匹配度最高。' }
                 ]
             },
             {
-                id: 'h3', title: '参会者里有哪些智能硬件企业', meeting: '第三届艺海数字资产研讨会', time: '12-18 16:48',
+                id: 'h3', title: '参会者里有哪些智能硬件企业', meetings: ['第三届艺海数字资产研讨会'], time: '12-18 16:48',
                 messages: [
                     { role: 'user', text: '参会者里有哪些智能硬件企业' },
                     { role: 'ai', text: '在「第三届艺海数字资产研讨会」的参会者中，共有 3 位来自智能硬件相关企业：\n\n• 周启明 · 云链数字科技有限公司 · 技术总监\n• 沈梦瑶 · 启航智能科技 · 产品总监\n• 叶知秋 · 浙东数字金融研究院 · 研究员\n\n可继续按地区或职位进一步筛选。' }
                 ]
             },
             {
-                id: 'h4', title: '帮我查一下华东地区的展商', meeting: '艺海科创交流会', time: '12-16 09:20',
+                id: 'h4', title: '帮我查一下华东地区的展商', meetings: ['艺海科创交流会'], time: '12-16 09:20',
                 messages: [
                     { role: 'user', text: '帮我查一下华东地区的展商' },
                     { role: 'ai', text: '已基于「艺海科创交流会」筛选出华东地区展商 6 家，主要集中在智能硬件与数字营销领域：\n\n• 浙江 3 家 · 上海 2 家 · 江苏 1 家\n\n如需查看具体企业与联系人，可以继续告诉我关注的细分行业。' }
@@ -592,8 +627,13 @@
         var activeHistoryId = null;
         var chatBody = document.getElementById('chatBody');
         var historyList = document.getElementById('historyList');
-        var meetingSelect = document.getElementById('meetingSelect');
         var chatInput = document.getElementById('chatInput');
+        var meetingDropdown = document.getElementById('meetingDropdown');
+        var msTrigger = document.getElementById('msTrigger');
+        var msValue = document.getElementById('msValue');
+        var msAll = document.getElementById('msAll');
+        var msOptions = document.getElementById('msOptions');
+        var selectedMeetings = PUBLISHED_MEETINGS.slice();
 
         function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, function (c) {
@@ -630,6 +670,59 @@
             chatBody.scrollTop = chatBody.scrollHeight;
         }
 
+        /* ── 会议多选下拉 ── */
+        function meetingLabel(r) {
+            if (!r.meetings || !r.meetings.length || r.meetings.length === PUBLISHED_MEETINGS.length) return '全部';
+            return r.meetings.join('、');
+        }
+
+        function syncMeetingPicker() {
+            var all = PUBLISHED_MEETINGS.length;
+            msAll.checked = selectedMeetings.length === all;
+            msOptions.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+                cb.checked = selectedMeetings.indexOf(cb.value) >= 0;
+            });
+            var text, placeholder = false;
+            if (!selectedMeetings.length) {
+                text = '请选择已发布的会议'; placeholder = true;
+            } else if (selectedMeetings.length === all) {
+                text = '全部';
+            } else if (selectedMeetings.length <= 2) {
+                text = selectedMeetings.join('、');
+            } else {
+                text = '已选 ' + selectedMeetings.length + ' 个会议';
+            }
+            msValue.textContent = text;
+            msValue.classList.toggle('placeholder', placeholder);
+        }
+
+        function toggleMeetingMenu(e) {
+            if (e) e.stopPropagation();
+            var open = meetingDropdown.classList.toggle('open');
+            msTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function closeMeetingMenu() {
+            if (!meetingDropdown.classList.contains('open')) return;
+            meetingDropdown.classList.remove('open');
+            msTrigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleAllMeetings(checked) {
+            selectedMeetings = checked ? PUBLISHED_MEETINGS.slice() : [];
+            syncMeetingPicker();
+            startNewConversation();
+        }
+
+        function toggleMeeting(name, checked) {
+            var idx = selectedMeetings.indexOf(name);
+            if (checked && idx < 0) selectedMeetings.push(name);
+            if (!checked && idx >= 0) selectedMeetings.splice(idx, 1);
+            selectedMeetings = PUBLISHED_MEETINGS.filter(function (m) { return selectedMeetings.indexOf(m) >= 0; });
+            syncMeetingPicker();
+            startNewConversation();
+        }
+
         function renderHistory() {
             historyList.innerHTML = HISTORY.map(function (r) {
                 return '<button type="button" class="history-item' + (r.id === activeHistoryId ? ' active' : '') + '" onclick="openHistory(\'' + r.id + '\')">'
@@ -638,7 +731,7 @@
                     + '<span class="hi-time">' + r.time + '</span>'
                     + '</div>'
                     + '<div class="hi-meta">'
-                    + '<span class="hi-meeting">' + escapeHtml(r.meeting) + '</span>'
+                    + '<span class="hi-meeting">' + escapeHtml(meetingLabel(r)) + '</span>'
                     + '<span class="hi-msgs">' + r.messages.length + ' 条对话</span>'
                     + '</div>'
                     + '</button>';
@@ -650,7 +743,9 @@
             var record = HISTORY.find(function (r) { return r.id === id; });
             if (!record) return;
             activeHistoryId = id;
-            meetingSelect.value = record.meeting;
+            selectedMeetings = (record.meetings || []).slice();
+            syncMeetingPicker();
+            closeMeetingMenu();
             renderMessages(record);
             renderHistory();
             scrollChat();
@@ -662,11 +757,12 @@
             renderHistory();
         }
 
-        function buildReply(meeting, q) {
-            var scope = meeting === '全部'
-                ? '全部已发布的会议（艺海国际商贸会议、第三届艺海数字资产研讨会、艺海科创交流会）'
-                : '「' + meeting + '」';
-            var total = meeting === '全部' ? 36 : 12;
+        function buildReply(meetings, q) {
+            var isAll = meetings.length === PUBLISHED_MEETINGS.length;
+            var scope = isAll
+                ? '全部已发布的会议（' + PUBLISHED_MEETINGS.join('、') + '）'
+                : '「' + meetings.join('」「') + '」';
+            var total = 12 * meetings.length;
             return '已基于' + scope + '为你完成查询，与“' + q + '”相关的资源共 ' + total + ' 条：\n\n'
                 + '• 展商 5 家：星河智能科技有限公司、云链数字科技有限公司等\n'
                 + '• 参会者 7 位：陈志远（市场总监）、林雅琪（产品经理）、周启明（技术总监）等\n\n'
@@ -674,10 +770,11 @@
         }
 
         function sendMessage() {
-            var meeting = meetingSelect.value;
+            var meetings = selectedMeetings.slice();
             var q = chatInput.value.trim();
-            if (!meeting) { showToast('请选择查询会议范围'); meetingSelect.focus(); return; }
+            if (!meetings.length) { showToast('请先选择要查询的会议'); msTrigger.focus(); return; }
             if (!q) { showToast('请输入你想查询的资源属性'); chatInput.focus(); return; }
+            closeMeetingMenu();
 
             var record = activeHistoryId
                 ? HISTORY.find(function (r) { return r.id === activeHistoryId; })
@@ -686,7 +783,7 @@
                 record = {
                     id: 'h' + Date.now(),
                     title: q.length > 18 ? q.slice(0, 18) + '…' : q,
-                    meeting: meeting,
+                    meetings: meetings,
                     time: fmtNow(),
                     messages: []
                 };
@@ -702,7 +799,7 @@
             renderHistory();
             scrollChat();
 
-            var replyText = buildReply(meeting, q);
+            var replyText = buildReply(meetings, q);
             setTimeout(function () {
                 var idx = record.messages.indexOf(pending);
                 if (idx >= 0) record.messages[idx] = { role: 'ai', text: replyText };
@@ -716,18 +813,24 @@
 
         /* ── 初始化 ── */
         (function init() {
-            PUBLISHED_MEETINGS.forEach(function (name) {
-                var opt = document.createElement('option');
-                opt.value = name;
-                opt.textContent = name;
-                meetingSelect.appendChild(opt);
-            });
+            msOptions.innerHTML = PUBLISHED_MEETINGS.map(function (name) {
+                return '<label class="ms-option">'
+                    + '<input type="checkbox" value="' + escapeHtml(name) + '" onchange="toggleMeeting(this.value, this.checked)">'
+                    + '<span class="ms-label">' + escapeHtml(name) + '</span>'
+                    + '</label>';
+            }).join('');
 
-            meetingSelect.addEventListener('change', startNewConversation);
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('#meetingDropdown')) closeMeetingMenu();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeMeetingMenu();
+            });
             chatInput.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
             });
 
+            syncMeetingPicker();
             renderEmptyChat();
             renderHistory();
         })();
