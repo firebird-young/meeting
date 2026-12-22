@@ -10,6 +10,7 @@
             --accent: #0066cc;
             --accent-dark: #0047b3;
             --accent-border: #cfe0f5;
+            --accent-soft: rgba(0, 102, 204, 0.08);
             --ink: #1d1d1f;
             --ink-2: #666;
             --ink-3: #999;
@@ -243,6 +244,29 @@
             background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
             display: inline-flex; align-items: center; justify-content: center;
         }
+        /* ===== 微信小程序样式覆盖 ===== */
+        .status-bar { padding: 0 16px; }
+        .page-top { box-shadow: none; border-bottom: 1px solid #ededed; }
+        .top-nav { background: #fff; border-bottom: 1px solid #ededed; padding: 0 12px; }
+        .top-nav .top-nav-title { color: var(--ink) !important; font-weight: 600; }
+        .nav-capsule {
+            position: absolute; right: 10px; top: 9px; width: 78px; height: 32px; padding: 0;
+            display: flex; align-items: center; border: 1px solid #e5e5e5; border-radius: 16px;
+            background: rgba(255,255,255,.92); color: #333; overflow: hidden; font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-capsule .cap-more { flex: 1; text-align: center; font-size: 17px; line-height: 1; letter-spacing: 1px; }
+        .nav-capsule .cap-o { width: 43%; display: flex; align-items: center; justify-content: center; border-left: 1px solid #e5e5e5; }
+        .nav-capsule .cap-o i { width: 14px; height: 14px; border: 2px solid #333; border-radius: 50%; position: relative; }
+        .nav-capsule .cap-o i::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #333; border-radius: 50%; }
+        .auth-hero { background: #fff !important; color: var(--ink) !important; padding: 16px 20px 20px !important; }
+        .auth-hero::before, .auth-hero::after { display: none; }
+        .hero-brand { color: var(--ink-2) !important; }
+        .hero-brand .logo-box { background: var(--accent-soft) !important; color: var(--accent) !important; box-shadow: none !important; }
+        .auth-hero h1 { color: var(--ink) !important; font-size: 20px !important; margin-top: 12px !important; }
+        .auth-hero p { color: var(--ink-2) !important; }
+        .auth-card { margin: 12px 16px 0 !important; box-shadow: 0 2px 10px rgba(0,0,0,.05) !important; }
+        .submit-btn { background: var(--accent) !important; box-shadow: none !important; border-radius: 10px !important; }
     </style>
 </head>
 <body>
@@ -250,8 +274,8 @@
 <div class="main">
     <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
     <div class="stage-tip">
-        <span class="st-label">主办方登录（主办方移动端 H5）</span>
-        <span class="st-badge">主办方 H5</span>
+        <span class="st-label">主办方登录（主办方小程序）</span>
+        <span class="st-badge">主办方小程序</span>
     </div>
 
     <div class="app-container">
@@ -272,7 +296,10 @@
             <div class="top-nav">
                 <span class="nav-placeholder"></span>
                 <div class="top-nav-title">主办方登录</div>
-                <span class="nav-placeholder"></span>
+                <button type="button" class="nav-capsule" onclick="showToast('微信小程序胶囊菜单（原型占位）')" aria-label="小程序菜单">
+                    <span class="cap-more">···</span>
+                    <span class="cap-o"><i></i></span>
+                </button>
             </div>
         </header>
 

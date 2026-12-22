@@ -144,6 +144,12 @@
         }
         .module-body { flex: 1; overflow-y: auto; padding: 18px 22px 8px; }
         .mod-intro { font-size: 12.5px; color: var(--ink-subtle); margin-bottom: 14px; }
+        .mod-subtitle { font-size: 14px; font-weight: 600; color: var(--ink); margin: 20px 0 8px; }
+        .mod-table { width: 100%; border-collapse: collapse; }
+        .mod-table th, .mod-table td { padding: 10px 12px; font-size: 12.5px; text-align: left; border-bottom: 1px solid var(--border-light); }
+        .mod-table th { color: var(--ink-subtle); font-weight: 600; }
+        .mod-table td { color: var(--ink-muted); }
+        .mod-table tr:last-child td { border-bottom: none; }
         .agenda-card, .info-card {
             border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; background: #fff;
         }
@@ -333,7 +339,7 @@
                         <span class="mc-icon">员</span>
                         <span class="mc-title">工作人员管理</span>
                         <span class="mc-count">共 6 位</span>
-                        <span class="mc-desc">姓名、岗位、分组、手机号与职责备注</span>
+                        <span class="mc-desc">姓名、性别、手机号与备注；含工作分组安排</span>
                         <span class="mc-arrow">›</span>
                     </button>
                 </div>
@@ -386,7 +392,7 @@
                 <ul>
                     <li><strong>议程管理</strong>：按议程卡片展示封面、名称、时间、地点、子环节、关联嘉宾、会议资料与环节介绍。</li>
                     <li><strong>嘉宾管理</strong>：按嘉宾卡片展示照片/首字头像、姓名、嘉宾类型、职务、机构、脱敏手机号、邮箱、个人简介及是否展示到主页。</li>
-                    <li><strong>工作人员管理</strong>：按人员卡片展示姓名首字头像、姓名、岗位、所属分组、脱敏手机号与职责备注。</li>
+                    <li><strong>工作人员管理</strong>：先按表格一行一人展示姓名、性别、脱敏手机号与备注；再展示工作分组安排，包含工作组名称、工作内容与加入人员。</li>
                     <li><strong>关闭</strong>：点卡片浮层右上角 ×、底部「关闭」或浮层外部返回会议详情；Esc 逐层关闭。</li>
                 </ul>
                 <h4>五、数据来源</h4>
@@ -428,12 +434,17 @@
             { id: 'g6', name: '刘洋', type: '演讲嘉宾', job: '主编', org: '会展观察', phone: '13300009753', email: 'liuyang@huizhanguancha.com', bio: '长期跟踪报道会展行业动态与趋势。', showOnHome: false, photo: '' }
         ];
         var STAFF = [
-            { name: '王芳', role: '签到核验', group: '签到处', phone: '13600001111', remark: '负责主会议入口签到与证件核验' },
-            { name: '李强', role: '现场引导', group: '引导组', phone: '13800002222', remark: '负责会议动线引导与座位指引' },
-            { name: '周敏', role: '会务接待', group: '会务组', phone: '13900003333', remark: '负责嘉宾接待与物料发放' },
-            { name: '吴磊', role: '设备保障', group: '技术组', phone: '13700004444', remark: '负责音响、灯光及大屏设备保障' },
-            { name: '徐静', role: '签到核验', group: '签到处', phone: '13500005555', remark: '负责分会议签到与入场核验' },
-            { name: '孙涛', role: '安保人员', group: '安保组', phone: '13300006666', remark: '负责现场秩序维护与应急处置' }
+            { name: '王芳', gender: '女', phone: '13600001111', remark: '负责主会议入口签到与证件核验' },
+            { name: '李强', gender: '男', phone: '13800002222', remark: '负责会议动线引导与座位指引' },
+            { name: '周敏', gender: '女', phone: '13900003333', remark: '负责嘉宾接待与物料发放' },
+            { name: '吴磊', gender: '男', phone: '13700004444', remark: '负责音响、灯光及大屏设备保障' },
+            { name: '徐静', gender: '女', phone: '13500005555', remark: '负责分会议签到与入场核验' },
+            { name: '孙涛', gender: '男', phone: '13300006666', remark: '负责现场秩序维护与应急处置' }
+        ];
+        var STAFF_GROUPS = [
+            { name: '签到核验组', content: '负责主会议入口签到、证件核验及签到数据汇总。', members: ['王芳', '徐静'] },
+            { name: '接待引导组', content: '负责嘉宾接待、动线引导与座位安排，处理现场咨询。', members: ['李强', '周敏'] },
+            { name: '现场保障组', content: '负责音响、灯光、大屏设备保障与现场秩序应急。', members: ['吴磊', '孙涛'] }
         ];
         var AGENDAS = [
             {
@@ -601,16 +612,22 @@
         }
 
         function renderStaffModule() {
-            return '<p class="mod-intro">共 ' + STAFF.length + ' 位工作人员；展示岗位、所属分组/部门、脱敏手机号与职责备注。</p>'
-                + '<div class="staff-grid">' + STAFF.map(function (s) {
+            return '<p class="mod-intro">共 ' + STAFF.length + ' 位工作人员；一行一人，展示姓名、性别、脱敏手机号与备注。</p>'
+                + '<table class="mod-table"><thead><tr><th>姓名</th><th>性别</th><th>手机号</th><th>备注</th></tr></thead><tbody>'
+                + STAFF.map(function (s) {
+                    return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.gender || '未填写') + '</td>'
+                        + '<td>' + esc(maskPhone(s.phone)) + '</td><td>' + esc(s.remark || '未填写') + '</td></tr>';
+                }).join('')
+                + '</tbody></table>'
+                + '<h4 class="mod-subtitle">工作分组安排</h4>'
+                + '<p class="mod-intro">共 ' + STAFF_GROUPS.length + ' 个工作组；展示工作组名称、工作内容与加入人员。</p>'
+                + '<div class="staff-grid">' + STAFF_GROUPS.map(function (g) {
                     return '<article class="info-card">'
-                        + '<div class="card-top"><span class="avatar">' + esc(s.name.charAt(0)) + '</span><b>' + esc(s.name) + '</b>'
-                        + '<span class="role-tag">' + esc(s.role) + '</span></div>'
+                        + '<div class="card-top"><b>' + esc(g.name) + '</b>'
+                        + '<span class="role-tag">' + g.members.length + ' 人</span></div>'
                         + '<dl class="info-list">'
-                        + '<dt>岗位</dt><dd>' + esc(s.role) + '</dd>'
-                        + '<dt>所属分组</dt><dd>' + esc(s.group || '未填写') + '</dd>'
-                        + '<dt>手机号</dt><dd>' + esc(maskPhone(s.phone)) + '</dd>'
-                        + '<dt>备注</dt><dd>' + esc(s.remark || '未填写') + '</dd>'
+                        + '<dt>工作内容</dt><dd>' + esc(g.content || '未填写') + '</dd>'
+                        + '<dt>加入人员</dt><dd>' + esc(g.members.join('、') || '暂无成员') + '</dd>'
                         + '</dl></article>';
                 }).join('') + '</div>';
         }

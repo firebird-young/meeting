@@ -131,66 +131,31 @@
         }
         .search-box input::placeholder { color: #b3b7bf; }
         .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
-        .filter-select { position: relative; }
-        .filter-select select {
-            height: 38px; min-width: 140px; padding: 0 32px 0 12px;
-            border: 1px solid var(--border); border-radius: 8px;
-            background: #fff; font-size: 13px; font-family: inherit; color: var(--ink);
-            appearance: none; -webkit-appearance: none; cursor: pointer; outline: none; transition: all 0.16s;
-        }
-        .filter-select select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
-        .filter-select::after {
-            content: ''; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px;
-            border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
-            transform: translateY(-70%) rotate(45deg); pointer-events: none;
-        }
         .list-bar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
         .list-bar h3 { font-size: 15px; font-weight: 600; color: var(--ink); display: inline; }
         .sh-count { margin-left: 8px; font-size: 12.5px; color: var(--ink-subtle); }
         .sh-count strong { color: var(--ink-muted); font-weight: 600; }
 
-        /* ===== 工作人员卡片 ===== */
-        .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-        .staff-card {
-            display: flex; flex-direction: column; padding: 16px;
-            background: #fff; border-radius: 16px;
-            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        /* ===== 工作人员表格 ===== */
+        .table-wrap { border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; background: #fff; }
+        .table-scroll { overflow-x: auto; }
+        .staff-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+        .staff-table th {
+            padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--ink-subtle);
+            text-align: left; white-space: nowrap; background: #fafafc; border-bottom: 1px solid var(--border-light);
         }
-        .staff-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.14), 0 12px 26px rgba(20, 30, 60, 0.09);
+        .staff-table td {
+            padding: 11px 14px; font-size: 13px; color: var(--ink-muted);
+            border-bottom: 1px solid #f2f3f6; white-space: nowrap;
         }
-        .sc-head { display: flex; align-items: center; gap: 11px; }
-        .sc-avatar {
-            width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center;
-            color: #fff; font-size: 16px; font-weight: 600;
-            background: linear-gradient(150deg, #2a8cf0, #0066cc);
-        }
-        .sc-avatar.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
-        .sc-avatar.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
-        .sc-avatar.av3 { background: linear-gradient(150deg, #fbbf24, #d97706); }
-        .sc-avatar.av4 { background: linear-gradient(150deg, #f472b6, #db2777); }
-        .sc-info { min-width: 0; flex: 1; }
-        .sc-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-        .sc-name { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-        .role-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; line-height: 1.6; white-space: nowrap; }
-        .role-tag.check { background: rgba(0, 102, 204, 0.08); color: #0066cc; }
-        .role-tag.guide { background: #ccfbf1; color: #0f766e; }
-        .role-tag.recept { background: #f3e8ff; color: #7c3aed; }
-        .role-tag.tech { background: #fef3c7; color: #b45309; }
-        .role-tag.sec { background: #fee2e2; color: #b91c1c; }
-        .role-tag.flex { background: #dcfce7; color: #15803d; }
-        .sc-group { margin-top: 3px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .sc-contact { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #f0f1f4; }
-        .sc-contact span {
-            display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.5;
-            min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .sc-contact svg { width: 13px; height: 13px; flex-shrink: 0; color: #9aa0a6; }
-        .sc-contact .none { color: #b0b4bb; }
-        .sc-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f1f4; }
+        .staff-table tbody tr:last-child td { border-bottom: none; }
+        .staff-table tbody tr:hover { background: #fafbff; }
+        .table-name { font-weight: 600; color: var(--ink); }
+        .gender-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; line-height: 1.6; }
+        .gender-tag.male { background: rgba(0, 102, 204, 0.08); color: #0066cc; }
+        .gender-tag.female { background: #fdf2f8; color: #db2777; }
+        .cell-muted { color: var(--ink-subtle); }
+        .table-empty td { text-align: center; padding: 36px 16px; color: var(--ink-subtle); }
         .op-btn {
             height: 28px; padding: 0 11px; border-radius: 7px; border: 1px solid transparent;
             background: #fff; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer;
@@ -200,12 +165,72 @@
         .op-btn.edit:hover { border-color: var(--accent); background: var(--accent-soft); }
         .op-btn.del { border-color: #f2c4c6; color: var(--danger); }
         .op-btn.del:hover { border-color: var(--danger); background: #fef2f2; }
-        .empty-state {
-            grid-column: 1 / -1;
-            background: #fff; border-radius: 16px; padding: 42px 20px; text-align: center;
-            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(20, 30, 60, 0.04);
-            color: var(--ink-subtle); font-size: 13px; line-height: 1.8;
+
+        /* ===== 两步流程与分区 ===== */
+        .flow-steps { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -2px 0 16px; }
+        .flow-step {
+            display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+            border: 1px solid var(--border-light); border-radius: 999px; background: #fff;
+            font-size: 12.5px; color: var(--ink-subtle);
         }
+        .flow-step b {
+            width: 18px; height: 18px; border-radius: 50%; background: #f0f1f4; color: var(--ink-muted);
+            display: inline-flex; align-items: center; justify-content: center; font-size: 11px;
+        }
+        .flow-step.active { border-color: rgba(0, 102, 204, 0.22); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+        .flow-step.active b { background: var(--accent); color: #fff; }
+        .flow-arrow { color: #c0c4cc; font-size: 16px; }
+        .work-section {
+            background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(20, 30, 60, 0.03);
+        }
+        .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .section-head h3 { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+        .section-head p { margin-top: 4px; font-size: 12.5px; color: var(--ink-subtle); line-height: 1.6; }
+        .section-count { font-size: 12.5px; color: var(--ink-subtle); }
+        .section-count strong { font-size: 14px; color: var(--ink); }
+
+        /* ===== 工作分组安排 ===== */
+        .group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+        .group-card {
+            display: flex; flex-direction: column; gap: 10px; padding: 15px;
+            background: #fff; border: 1px solid var(--border-light); border-radius: 14px;
+            transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .group-card:hover { border-color: rgba(0, 102, 204, 0.25); box-shadow: 0 8px 20px rgba(20, 30, 60, 0.06); }
+        .gc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .gc-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+        .gc-count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 500; }
+        .gc-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .gc-content { font-size: 12.5px; color: var(--ink-muted); line-height: 1.7; }
+        .gc-members { display: flex; flex-wrap: wrap; gap: 6px; }
+        .member-chip {
+            display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+            border-radius: 999px; background: #f5f6f8; color: var(--ink-muted); font-size: 12px;
+        }
+        .member-chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+        .group-empty {
+            grid-column: 1 / -1; padding: 32px 16px; text-align: center;
+            border: 1px dashed var(--border); border-radius: 12px;
+            color: var(--ink-subtle); font-size: 13px; line-height: 1.7;
+        }
+
+        /* ===== 人员选择列表 ===== */
+        .picker-list { max-height: 232px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 6px; }
+        .picker-list::-webkit-scrollbar { width: 5px; }
+        .picker-list::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .picker-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background 0.14s; }
+        .picker-item:hover { background: #f7f9fc; }
+        .picker-item input { width: 15px; height: 15px; accent-color: var(--accent); flex-shrink: 0; }
+        .picker-avatar {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff; font-size: 12px; font-weight: 600;
+        }
+        .picker-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .picker-info b { font-size: 13px; font-weight: 600; color: var(--ink); }
+        .picker-info em { font-style: normal; font-size: 11.5px; color: var(--ink-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .picker-empty { padding: 24px 12px; text-align: center; color: var(--ink-subtle); font-size: 12.5px; line-height: 1.7; }
 
         /* ===== 弹窗 ===== */
         .modal-mask {
@@ -425,33 +450,67 @@
                 <div class="page-head">
                     <div>
                         <h2>工作人员管理</h2>
-                        <p>管理会议工作人员信息与岗位分工，保障现场执行有序进行</p>
+                        <p>先添加人员信息形成人员列表，再按工作内容建立工作组并安排成员</p>
                     </div>
                     <button type="button" class="btn-primary" onclick="openStaffModal(-1)">＋ 添加工作人员</button>
                 </div>
 
-                <div class="toolbar">
-                    <div class="search-box">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                        <input type="text" id="searchInput" placeholder="搜索姓名、岗位、分组或手机号" oninput="applyFilter()">
-                    </div>
-                    <div class="filter-select">
-                        <select id="roleFilter" aria-label="按岗位筛选" onchange="applyFilter()">
-                            <option value="">全部岗位</option>
-                            <option value="签到核验">签到核验</option>
-                            <option value="现场引导">现场引导</option>
-                            <option value="会务接待">会务接待</option>
-                            <option value="设备保障">设备保障</option>
-                            <option value="安保人员">安保人员</option>
-                            <option value="机动支持">机动支持</option>
-                        </select>
-                    </div>
+                <div class="flow-steps">
+                    <span class="flow-step active"><b>1</b>添加人员信息</span>
+                    <span class="flow-arrow">›</span>
+                    <span class="flow-step"><b>2</b>工作分组安排</span>
                 </div>
 
-                <div class="list-bar">
-                    <div><h3>工作人员列表</h3><span class="sh-count">共 <strong id="staffCount">0</strong> 位</span></div>
-                </div>
-                <div class="staff-grid" id="staffGrid"></div>
+                <section class="work-section">
+                    <div class="section-head">
+                        <div>
+                            <h3>一、人员信息</h3>
+                            <p>添加工作人员后形成人员列表，供后续工作分组选择使用</p>
+                        </div>
+                        <span class="section-count">共 <strong id="staffCountTop">0</strong> 位人员</span>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                            <input type="text" id="searchInput" placeholder="搜索姓名、性别、手机号或备注" oninput="applyFilter()">
+                        </div>
+                    </div>
+
+                    <div class="list-bar">
+                        <div><h3>人员列表</h3><span class="sh-count">共 <strong id="staffCount">0</strong> 位</span></div>
+                    </div>
+                    <div class="table-wrap">
+                        <div class="table-scroll">
+                            <table class="staff-table">
+                                <thead>
+                                    <tr>
+                                        <th>姓名</th>
+                                        <th>性别</th>
+                                        <th>手机号</th>
+                                        <th>备注</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="work-section group-section">
+                    <div class="section-head">
+                        <div>
+                            <h3>二、工作分组安排</h3>
+                            <p>自定义工作组名称与工作内容，从上方人员列表中选择成员加入</p>
+                        </div>
+                        <button type="button" class="btn-primary" onclick="openGroupModal(-1)">＋ 新建工作组</button>
+                    </div>
+                    <div class="list-bar">
+                        <div><h3>工作组列表</h3><span class="sh-count">共 <strong id="groupCount">0</strong> 个</span></div>
+                    </div>
+                    <div class="group-grid" id="groupGrid"></div>
+                </section>
             </div>
         </div>
     </div>
@@ -473,27 +532,16 @@
                         </div>
                         <div class="err"></div>
                     </div>
-                    <div class="field" id="fieldStaffRole">
-                        <label for="staffRole">岗位 <span class="req">*</span></label>
+                    <div class="field" id="fieldStaffGender">
+                        <label for="staffGender">性别 <span class="req">*</span></label>
                         <div class="control select-wrap">
-                            <select id="staffRole" class="placeholder" onchange="this.classList.toggle('placeholder', !this.value); clearErr('fieldStaffRole')">
-                                <option value="" selected>请选择岗位</option>
-                                <option value="签到核验">签到核验</option>
-                                <option value="现场引导">现场引导</option>
-                                <option value="会务接待">会务接待</option>
-                                <option value="设备保障">设备保障</option>
-                                <option value="安保人员">安保人员</option>
-                                <option value="机动支持">机动支持</option>
+                            <select id="staffGender" class="placeholder" onchange="this.classList.toggle('placeholder', !this.value); clearErr('fieldStaffGender')">
+                                <option value="" selected>请选择性别</option>
+                                <option value="男">男</option>
+                                <option value="女">女</option>
                             </select>
                         </div>
                         <div class="err"></div>
-                    </div>
-                    <div class="field">
-                        <label for="staffGroup">所属分组/部门</label>
-                        <div class="control">
-                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                            <input type="text" id="staffGroup" maxlength="20" autocomplete="off" placeholder="例如：签到处 / 会务组">
-                        </div>
                     </div>
                     <div class="field" id="fieldStaffPhone">
                         <label for="staffPhone">手机号</label>
@@ -519,6 +567,45 @@
         </div>
     </div>
 
+    <!-- 新建 / 编辑工作组弹窗 -->
+    <div class="modal-mask" id="groupMask" onclick="if (event.target === this) closeGroupModal()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+            <div class="modal-head">
+                <h3 id="groupModalTitle">新建工作组</h3>
+                <button type="button" class="modal-close" onclick="closeGroupModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="groupForm" novalidate onsubmit="submitGroup(event)">
+                    <div class="field" id="fieldGroupName">
+                        <label for="groupName">工作组名称 <span class="req">*</span></label>
+                        <div class="control">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <input type="text" id="groupName" maxlength="20" autocomplete="off" placeholder="例如：签到处工作组" oninput="clearErr('fieldGroupName')">
+                        </div>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field" id="fieldGroupContent">
+                        <label for="groupContent">工作内容 <span class="req">*</span></label>
+                        <textarea id="groupContent" maxlength="200" placeholder="填写该工作组负责的工作内容与现场职责" oninput="clearErr('fieldGroupContent')"></textarea>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field" id="fieldGroupMembers">
+                        <div class="field-label-row">
+                            <label>选择人员加入 <span class="req">*</span></label>
+                            <span class="hint" id="memberCount">已选 0 人</span>
+                        </div>
+                        <div class="picker-list" id="memberPicker"></div>
+                        <div class="err"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-plain" onclick="closeGroupModal()">取消</button>
+                <button type="button" class="btn-primary" onclick="submitGroup()">保存</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 轻提示 -->
     <div class="toast" id="toast" role="status" aria-live="polite">
         <span class="t-ico">✓</span><span id="toastText"></span>
@@ -538,24 +625,34 @@
                     <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
                     <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 工作人员管理」；点击「会议概览」「议程管理」「嘉宾管理」「报名管理」可跳转对应页面，其余待制作子页面点击以轻提示占位。</li>
                 </ul>
-                <h4>二、工作人员列表</h4>
+                <h4>二、步骤一：添加人员信息</h4>
                 <ul>
-                    <li><strong>卡片展示</strong>：展示已添加的工作人员，包含姓名首字头像、姓名、岗位标签、所属分组/部门、手机号与备注摘要；顶部显示当前数量。</li>
-                    <li><strong>岗位标识</strong>：签到核验、现场引导、会务接待、设备保障、安保人员、机动支持，不同岗位使用不同颜色标签区分。</li>
-                    <li><strong>搜索与筛选</strong>：支持按姓名、岗位、分组、手机号关键词搜索，并按岗位筛选，结果实时更新；无结果或暂无数据时显示空状态。</li>
-                    <li><strong>编辑与删除</strong>：编辑回填弹窗修改；删除二次确认后移除（原型演示，仅当前页面数据）。</li>
+                    <li><strong>表格列表</strong>：添加工作人员后以表格展示，一行一人，列为姓名、性别、手机号、备注与操作；顶部显示当前数量。</li>
+                    <li><strong>搜索</strong>：支持按姓名、性别、手机号、备注关键词搜索，结果实时更新；无结果或暂无数据时显示空状态。</li>
+                    <li><strong>编辑与删除</strong>：编辑回填弹窗修改；删除二次确认后移除，并同步清理其在工作组中的成员关系。</li>
                 </ul>
                 <h4>三、添加 / 编辑工作人员弹窗</h4>
                 <ul>
                     <li><strong>姓名</strong>：必填，2-20 个字符。</li>
-                    <li><strong>岗位</strong>：必选，支持签到核验、现场引导、会务接待、设备保障、安保人员、机动支持。</li>
-                    <li><strong>所属分组/部门</strong>：选填，用于区分工作组，如签到处、会务组。</li>
+                    <li><strong>性别</strong>：必选，男 / 女。</li>
                     <li><strong>手机号</strong>：选填，填写时校验 11 位手机号格式，列表中脱敏展示。</li>
                     <li><strong>备注</strong>：选填，最多 100 字，实时显示字数统计。</li>
                 </ul>
-                <h4>四、保存与说明</h4>
+                <h4>四、步骤二：工作分组安排</h4>
                 <ul>
-                    <li><strong>保存工作人员</strong>：校验通过后新增或更新并提示成功；取消 / 关闭弹窗不保存本次修改；校验失败字段下方红字提示并标红。</li>
+                    <li><strong>两步流程</strong>：页面顶部提示「1 添加人员信息 › 2 工作分组安排」，先形成人员列表，再创建工作组。</li>
+                    <li><strong>分组列表</strong>：卡片展示工作组名称、成员人数、工作内容与已加入成员；支持编辑、删除。</li>
+                    <li><strong>成员来源</strong>：成员从上方人员列表勾选，弹窗按姓名与性别展示，同一人员可加入多个工作组；删除工作人员时同步从各工作组移除。</li>
+                </ul>
+                <h4>五、新建 / 编辑工作组弹窗</h4>
+                <ul>
+                    <li><strong>工作组名称</strong>：必填，2-20 个字符。</li>
+                    <li><strong>工作内容</strong>：必填，最多 200 字，描述该工作组负责的具体工作。</li>
+                    <li><strong>选择人员加入</strong>：从已添加工作人员中多选，至少选择 1 人；弹窗实时显示已选人数。</li>
+                </ul>
+                <h4>六、保存与说明</h4>
+                <ul>
+                    <li><strong>保存工作人员 / 工作组</strong>：校验通过后新增或更新并提示成功；取消 / 关闭弹窗不保存本次修改；校验失败字段下方红字提示并标红。</li>
                     <li><strong>原型说明</strong>：数据仅保存在当前页面内，刷新后恢复示例数据。</li>
                 </ul>
             </div>
@@ -619,72 +716,61 @@
             if (!p) return '';
             return p.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
         }
-        function roleClass(role) {
-            if (role === '签到核验') return 'check';
-            if (role === '现场引导') return 'guide';
-            if (role === '会务接待') return 'recept';
-            if (role === '设备保障') return 'tech';
-            if (role === '安保人员') return 'sec';
-            return 'flex';
-        }
-
         /* ── 工作人员示例数据 ── */
         var STAFF = [
-            { id: 's1', name: '王芳', role: '签到核验', group: '签到处', phone: '13600001111', remark: '负责主会议入口签到与证件核验' },
-            { id: 's2', name: '李强', role: '现场引导', group: '引导组', phone: '13800002222', remark: '负责会议动线引导与座位指引' },
-            { id: 's3', name: '周敏', role: '会务接待', group: '会务组', phone: '13900003333', remark: '负责嘉宾接待与物料发放' },
-            { id: 's4', name: '吴磊', role: '设备保障', group: '技术组', phone: '13700004444', remark: '负责音响、灯光及大屏设备保障' },
-            { id: 's5', name: '徐静', role: '签到核验', group: '签到处', phone: '13500005555', remark: '负责分会议签到与入场核验' },
-            { id: 's6', name: '孙涛', role: '安保人员', group: '安保组', phone: '13300006666', remark: '负责现场秩序维护与应急处置' }
+            { id: 's1', name: '王芳', gender: '女', phone: '13600001111', remark: '负责主会议入口签到与证件核验' },
+            { id: 's2', name: '李强', gender: '男', phone: '13800002222', remark: '负责会议动线引导与座位指引' },
+            { id: 's3', name: '周敏', gender: '女', phone: '13900003333', remark: '负责嘉宾接待与物料发放' },
+            { id: 's4', name: '吴磊', gender: '男', phone: '13700004444', remark: '负责音响、灯光及大屏设备保障' },
+            { id: 's5', name: '徐静', gender: '女', phone: '13500005555', remark: '负责分会议签到与入场核验' },
+            { id: 's6', name: '孙涛', gender: '男', phone: '13300006666', remark: '负责现场秩序维护与应急处置' }
+        ];
+
+        /* ── 工作分组示例数据（members 对应工作人员 id） ── */
+        var GROUPS = [
+            { id: 'wg1', name: '签到核验组', content: '负责主会议入口签到、证件核验及签到数据汇总。', members: ['s1', 's5'] },
+            { id: 'wg2', name: '接待引导组', content: '负责嘉宾接待、动线引导与座位安排，处理现场咨询。', members: ['s2', 's3'] },
+            { id: 'wg3', name: '现场保障组', content: '负责音响、灯光、大屏设备保障与现场秩序应急。', members: ['s4', 's6'] }
         ];
 
         /* ── 列表渲染与筛选 ── */
         function renderStaffList() {
             var keyword = val('searchInput').toLowerCase();
-            var role = $('roleFilter').value;
             var items = STAFF.map(function (s, i) { return { s: s, i: i }; }).filter(function (item) {
                 var s = item.s;
-                if (role && s.role !== role) return false;
                 if (!keyword) return true;
-                var text = [s.name, s.role, s.group, s.phone].join(' ').toLowerCase();
-                return text.indexOf(keyword) > -1;
+                return [s.name, s.gender, s.phone, s.remark].join(' ').toLowerCase().indexOf(keyword) > -1;
             });
             $('staffCount').textContent = items.length;
+            $('staffCountTop').textContent = STAFF.length;
 
-            var grid = $('staffGrid');
+            var tbody = $('staffTbody');
             if (!items.length) {
-                grid.innerHTML = '<div class="empty-state">'
-                    + (STAFF.length ? '未找到符合条件的工作人员，请调整搜索或筛选条件' : '暂无工作人员，点击右上角「＋ 添加工作人员」添加第一位工作人员')
-                    + '</div>';
+                tbody.innerHTML = '<tr class="table-empty"><td colspan="5">'
+                    + (STAFF.length ? '未找到符合条件的工作人员，请调整搜索条件' : '暂无工作人员，点击右上角「＋ 添加工作人员」添加第一位工作人员')
+                    + '</td></tr>';
                 return;
             }
-            grid.innerHTML = items.map(function (item) {
+            tbody.innerHTML = items.map(function (item) {
                 var s = item.s;
                 var i = item.i;
                 var phoneHtml = s.phone
-                    ? '<span title="' + esc(s.phone) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>' + esc(maskPhone(s.phone)) + '</span>'
-                    : '<span class="none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>未填写手机号</span>';
-                var remarkHtml = s.remark
-                    ? '<span title="' + esc(s.remark) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h10"/></svg>' + esc(s.remark) + '</span>'
-                    : '';
-
-                return '<div class="staff-card">'
-                    + '<div class="sc-head">'
-                        + '<div class="sc-avatar av' + (i % 5) + '">' + esc(s.name.charAt(0)) + '</div>'
-                        + '<div class="sc-info">'
-                            + '<div class="sc-name-row">'
-                                + '<span class="sc-name">' + esc(s.name) + '</span>'
-                                + '<span class="role-tag ' + roleClass(s.role) + '">' + esc(s.role) + '</span>'
-                            + '</div>'
-                            + '<div class="sc-group" title="' + esc(s.group || '未填写分组/部门') + '">' + esc(s.group || '未填写分组/部门') + '</div>'
-                        + '</div>'
-                    + '</div>'
-                    + '<div class="sc-contact">' + phoneHtml + remarkHtml + '</div>'
-                    + '<div class="sc-foot">'
-                        + '<button type="button" class="op-btn edit" onclick="openStaffModal(' + i + ')">编辑</button>'
+                    ? '<span title="' + esc(s.phone) + '">' + esc(maskPhone(s.phone)) + '</span>'
+                    : '<span class="cell-muted">未填写</span>';
+                var genderHtml = s.gender
+                    ? '<span class="gender-tag ' + (s.gender === '男' ? 'male' : 'female') + '">' + esc(s.gender) + '</span>'
+                    : '<span class="cell-muted">未填写</span>';
+                var remarkHtml = s.remark ? esc(s.remark) : '<span class="cell-muted">未填写</span>';
+                return '<tr>'
+                    + '<td><span class="table-name">' + esc(s.name) + '</span></td>'
+                    + '<td>' + genderHtml + '</td>'
+                    + '<td>' + phoneHtml + '</td>'
+                    + '<td>' + remarkHtml + '</td>'
+                    + '<td>'
+                        + '<button type="button" class="op-btn edit" onclick="openStaffModal(' + i + ')">编辑</button> '
                         + '<button type="button" class="op-btn del" onclick="removeStaff(' + i + ')">删除</button>'
-                    + '</div>'
-                + '</div>';
+                    + '</td>'
+                + '</tr>';
             }).join('');
         }
         function applyFilter() { renderStaffList(); }
@@ -692,10 +778,14 @@
         function removeStaff(index) {
             var s = STAFF[index];
             if (!s) return;
-            if (!confirm('确定删除工作人员「' + s.name + '」吗？')) return;
+            if (!confirm('确定删除工作人员「' + s.name + '」吗？其所在工作组也会同步移除')) return;
             STAFF.splice(index, 1);
+            GROUPS.forEach(function (g) {
+                g.members = g.members.filter(function (id) { return id !== s.id; });
+            });
             renderStaffList();
-            showToast('工作人员已删除');
+            renderGroupList();
+            showToast('工作人员已删除，工作组已同步更新');
         }
 
         /* ── 添加 / 编辑工作人员弹窗 ── */
@@ -708,16 +798,15 @@
                 var s = STAFF[index];
                 $('staffModalTitle').textContent = '编辑工作人员';
                 $('staffName').value = s.name;
-                $('staffRole').value = s.role || '';
-                $('staffGroup').value = s.group || '';
+                $('staffGender').value = s.gender || '';
                 $('staffPhone').value = s.phone || '';
                 $('staffRemark').value = s.remark || '';
             } else {
                 $('staffModalTitle').textContent = '添加工作人员';
                 $('staffForm').reset();
-                $('staffRole').value = '';
+                $('staffGender').value = '';
             }
-            $('staffRole').classList.toggle('placeholder', !$('staffRole').value);
+            $('staffGender').classList.toggle('placeholder', !$('staffGender').value);
             updateRemarkCount();
             $('staffMask').classList.add('show');
             document.body.style.overflow = 'hidden';
@@ -735,7 +824,7 @@
             if (e) e.preventDefault();
             clearFormErrors('staffForm');
             var name = val('staffName');
-            var role = $('staffRole').value;
+            var gender = $('staffGender').value;
             var phone = val('staffPhone');
             var ok = true;
 
@@ -746,8 +835,8 @@
                 setErr('fieldStaffName', '姓名长度需为 2-20 个字符');
                 ok = false;
             }
-            if (!role) {
-                setErr('fieldStaffRole', '请选择岗位');
+            if (!gender) {
+                setErr('fieldStaffGender', '请选择性别');
                 ok = false;
             }
             if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
@@ -760,8 +849,7 @@
             var obj = {
                 id: isEdit ? STAFF[editingIndex].id : 's' + Date.now(),
                 name: name,
-                role: role,
-                group: val('staffGroup'),
+                gender: gender,
                 phone: phone,
                 remark: val('staffRemark')
             };
@@ -775,10 +863,134 @@
             showToast(isEdit ? '工作人员信息已更新' : '工作人员已添加');
         }
 
+        /* ── 工作分组：列表渲染 ── */
+        function findStaff(id) {
+            for (var i = 0; i < STAFF.length; i++) if (STAFF[i].id === id) return STAFF[i];
+            return null;
+        }
+        function groupMembers(g) {
+            return (g.members || []).map(findStaff).filter(Boolean);
+        }
+        function renderGroupList() {
+            $('groupCount').textContent = GROUPS.length;
+            var grid = $('groupGrid');
+            if (!GROUPS.length) {
+                grid.innerHTML = '<div class="group-empty">暂无工作组，点击右上角「＋ 新建工作组」创建第一个工作组</div>';
+                return;
+            }
+            grid.innerHTML = GROUPS.map(function (g, i) {
+                var members = groupMembers(g);
+                var chips = members.length
+                    ? members.map(function (s) { return '<span class="member-chip">' + esc(s.name) + '</span>'; }).join('')
+                    : '<span class="member-chip">暂无成员</span>';
+                return '<article class="group-card">'
+                    + '<div class="gc-top">'
+                        + '<div><span class="gc-title">' + esc(g.name) + '</span><span class="gc-count">' + members.length + ' 人</span></div>'
+                        + '<div class="gc-actions">'
+                            + '<button type="button" class="op-btn edit" onclick="openGroupModal(' + i + ')">编辑</button>'
+                            + '<button type="button" class="op-btn del" onclick="removeGroup(' + i + ')">删除</button>'
+                        + '</div>'
+                    + '</div>'
+                    + '<p class="gc-content">' + esc(g.content || '未填写工作内容') + '</p>'
+                    + '<div class="gc-members">' + chips + '</div>'
+                + '</article>';
+            }).join('');
+        }
+
+        /* ── 工作分组：人员选择 ── */
+        function renderMemberPicker(selected) {
+            var box = $('memberPicker');
+            var chosen = selected || [];
+            if (!STAFF.length) {
+                box.innerHTML = '<div class="picker-empty">暂无工作人员，请先点击页面右上角「＋ 添加工作人员」添加人员</div>';
+            } else {
+                box.innerHTML = STAFF.map(function (s, i) {
+                    var checked = chosen.indexOf(s.id) > -1 ? ' checked' : '';
+                    return '<label class="picker-item">'
+                        + '<input type="checkbox" value="' + esc(s.id) + '"' + checked + ' onchange="updateMemberCount()">'
+                        + '<span class="picker-avatar">' + esc(s.name.charAt(0)) + '</span>'
+                        + '<span class="picker-info"><b>' + esc(s.name) + '</b><em>' + esc(s.gender || '未填写性别') + '</em></span>'
+                    + '</label>';
+                }).join('');
+            }
+            updateMemberCount();
+        }
+        function selectedMemberIds() {
+            var inputs = document.querySelectorAll('#memberPicker input:checked');
+            var ids = [];
+            for (var i = 0; i < inputs.length; i++) ids.push(inputs[i].value);
+            return ids;
+        }
+        function updateMemberCount() {
+            $('memberCount').textContent = '已选 ' + selectedMemberIds().length + ' 人';
+            clearErr('fieldGroupMembers');
+        }
+
+        /* ── 工作分组：添加 / 编辑弹窗 ── */
+        var editingGroupIndex = -1;
+        function openGroupModal(index) {
+            closeUserMenu();
+            editingGroupIndex = index;
+            clearFormErrors('groupForm');
+            if (index >= 0) {
+                var g = GROUPS[index];
+                $('groupModalTitle').textContent = '编辑工作组';
+                $('groupName').value = g.name;
+                $('groupContent').value = g.content || '';
+                renderMemberPicker(g.members || []);
+            } else {
+                $('groupModalTitle').textContent = '新建工作组';
+                $('groupForm').reset();
+                renderMemberPicker([]);
+            }
+            $('groupMask').classList.add('show');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { $('groupName').focus(); }, 60);
+        }
+        function closeGroupModal() {
+            $('groupMask').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        function removeGroup(index) {
+            var g = GROUPS[index];
+            if (!g) return;
+            if (!confirm('确定删除工作组「' + g.name + '」吗？')) return;
+            GROUPS.splice(index, 1);
+            renderGroupList();
+            showToast('工作组已删除');
+        }
+        function submitGroup(e) {
+            if (e) e.preventDefault();
+            clearFormErrors('groupForm');
+            var name = val('groupName');
+            var content = val('groupContent');
+            var members = selectedMemberIds();
+            var ok = true;
+            if (!name) { setErr('fieldGroupName', '请输入工作组名称'); ok = false; }
+            else if (name.length < 2 || name.length > 20) { setErr('fieldGroupName', '名称长度需为 2-20 个字符'); ok = false; }
+            if (!content) { setErr('fieldGroupContent', '请输入工作内容'); ok = false; }
+            if (!members.length) { setErr('fieldGroupMembers', '请至少选择一位工作人员加入'); ok = false; }
+            if (!ok) return;
+            var isEdit = editingGroupIndex >= 0;
+            var obj = {
+                id: isEdit ? GROUPS[editingGroupIndex].id : 'wg' + Date.now(),
+                name: name,
+                content: content,
+                members: members
+            };
+            if (isEdit) GROUPS[editingGroupIndex] = obj;
+            else GROUPS.push(obj);
+            closeGroupModal();
+            renderGroupList();
+            showToast(isEdit ? '工作组信息已更新' : '工作组已创建');
+        }
+
         /* ── 全局 Esc 关闭 ── */
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape') return;
-            if ($('staffMask').classList.contains('show')) {
+            if ($('groupMask').classList.contains('show')) {
+                closeGroupModal();
+            } else if ($('staffMask').classList.contains('show')) {
                 closeStaffModal();
             } else {
                 closeUserMenu();
@@ -787,6 +999,7 @@
 
         /* ── 初始化 ── */
         renderStaffList();
+        renderGroupList();
     </script>
     <script src="../asset/venue-sidebar.js"></script>
     <script src="../asset/admin-sidebar.js"></script>

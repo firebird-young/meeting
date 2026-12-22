@@ -38,11 +38,11 @@
             ]
         },
         {
-            group: '主办方移动端',
+            group: '主办方小程序',
             items: [
-                { name: '主办方登录 H5', href: '../organizer-h5/登录.html' },
-                { name: '会议列表 H5', href: '../organizer-h5/会议列表.html' },
-                { name: '报名签到记录 H5', href: '../organizer-h5/报名核验记录.html' }
+                { name: '主办方登录', href: '../organizer-h5/登录.html' },
+                { name: '会议列表', href: '../organizer-h5/会议列表.html' },
+                { name: '报名签到记录', href: '../organizer-h5/报名核验记录.html' }
             ]
         },
         {

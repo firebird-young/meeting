@@ -164,7 +164,7 @@
         .hs-item strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: 0.3px; }
         .hs-item span { display: block; margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.78); }
 
-        /* ===== 已发布会议卡片列表 ===== */
+        /* ===== 会议卡片列表 ===== */
         .meeting-list {
             position: relative; z-index: 2;
             margin: -24px 16px 0; display: flex; flex-direction: column; gap: 12px;
@@ -237,32 +237,6 @@
         .mt-progress i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width 0.3s ease; }
 
         .list-tip { margin: 10px 16px 0; text-align: center; font-size: 11px; color: var(--ink-3); line-height: 1.6; }
-
-        /* ===== 最近核验记录 ===== */
-        .recent-sec { margin: 16px 16px 0; }
-        .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 2px; }
-        .sec-head h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
-        .sec-head span { font-size: 11px; color: var(--ink-3); }
-        .recent-list { background: #fff; border-radius: 14px; padding: 3px 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); }
-        .rc-item { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
-        .rc-item:last-child { border-bottom: none; }
-        .rc-ava {
-            width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-            display: inline-flex; align-items: center; justify-content: center;
-            background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600;
-        }
-        .rc-main { flex: 1; min-width: 0; }
-        .rc-main strong { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-        .rc-main strong em {
-            font-style: normal; font-size: 11px; font-weight: 500; color: var(--accent);
-            background: var(--accent-soft); padding: 1px 6px; border-radius: 999px;
-        }
-        .rc-main > span { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .rc-side { flex-shrink: 0; text-align: right; }
-        .rc-ok { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: #17865a; }
-        .rc-ok::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
-        .rc-side time { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-3); font-family: 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.2px; }
-        .rc-empty { padding: 24px 0; text-align: center; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
 
         .page-foot { margin: 14px 16px 0; text-align: center; font-size: 11px; color: #b3b7bf; line-height: 1.7; }
 
@@ -464,6 +438,73 @@
         .res-btn.primary:hover { box-shadow: 0 10px 22px rgba(0, 102, 204, 0.3); }
         .res-btn.ghost { background: #f2f4f7; color: var(--ink-2); }
         .res-btn.ghost:hover { background: #e9edf2; }
+        /* ===== 微信小程序样式覆盖 ===== */
+        .status-bar { padding: 0 16px; }
+        .page-top { box-shadow: none; border-bottom: 1px solid #ededed; }
+        .top-nav { background: #fff; border-bottom: 1px solid #ededed; padding: 0 12px; }
+        .top-nav .top-nav-title { color: var(--ink) !important; }
+        .nav-capsule {
+            position: absolute; right: 10px; top: 9px; width: 78px; height: 32px; padding: 0;
+            display: flex; align-items: center; border: 1px solid #e5e5e5; border-radius: 16px;
+            background: rgba(255,255,255,.92); color: #333; overflow: hidden; font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-capsule .cap-more { flex: 1; text-align: center; font-size: 17px; line-height: 1; letter-spacing: 1px; }
+        .nav-capsule .cap-o { width: 43%; display: flex; align-items: center; justify-content: center; border-left: 1px solid #e5e5e5; }
+        .nav-capsule .cap-o i { width: 14px; height: 14px; border: 2px solid #333; border-radius: 50%; position: relative; }
+        .nav-capsule .cap-o i::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #333; border-radius: 50%; }
+        .list-hero { background: #fff !important; color: var(--ink) !important; padding: 16px 20px 20px !important; }
+        .list-hero::before, .list-hero::after { display: none; }
+        .hero-brand { color: var(--ink-2) !important; }
+        .hero-brand .logo-box { background: var(--accent-soft) !important; color: var(--accent) !important; box-shadow: none !important; }
+        .list-hero h1 { color: var(--ink) !important; font-size: 20px !important; margin-top: 12px !important; }
+        .hero-sub { color: var(--ink-2) !important; }
+        .hero-stats { background: var(--accent-soft) !important; box-shadow: none !important; }
+        .hs-item + .hs-item { border-left: 1px solid rgba(0,102,204,.12) !important; }
+        .hs-item strong { color: var(--accent) !important; }
+        .hs-item span { color: var(--ink-2) !important; }
+        .meeting-list { margin: 12px 16px 0 !important; }
+        .scan-btn { background: var(--accent) !important; box-shadow: none !important; border-radius: 10px !important; }
+        .bottom-bar-inner { border-radius: 0; box-shadow: 0 -2px 10px rgba(0,0,0,.06); }
+        @media (min-width: 541px) { .bottom-bar-inner { border-radius: 16px; box-shadow: 0 8px 24px rgba(20,40,90,.16); } }
+        .res-btn.primary { background: var(--accent) !important; box-shadow: none !important; }
+        .org-bar {
+            display: flex; align-items: center; gap: 9px; width: 100%; height: 44px;
+            padding: 0 16px; border: none; border-bottom: 1px solid #ededed; background: #fff;
+            font-family: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        .org-bar .org-avatar {
+            width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent); color: #fff; font-size: 12px; font-weight: 600;
+        }
+        .org-bar .org-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .org-bar .org-label { font-size: 11px; color: var(--ink-3); }
+        .org-bar .org-caret { color: var(--ink-3); font-size: 14px; }
+        .org-sheet-mask {
+            position: fixed; inset: 0; z-index: 180; background: rgba(0,0,0,.42);
+            display: none; align-items: flex-end; justify-content: center;
+        }
+        .org-sheet-mask.show { display: flex; }
+        .org-sheet {
+            width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0;
+            overflow: hidden; padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+            box-shadow: 0 -8px 30px rgba(0,0,0,.16);
+        }
+        .os-head { display: flex; align-items: center; gap: 10px; padding: 14px 10px 12px; border-bottom: 1px solid var(--line); }
+        .os-avatar {
+            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+            background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center;
+            font-size: 15px; font-weight: 600;
+        }
+        .os-info { display: flex; flex-direction: column; gap: 2px; }
+        .os-info strong { font-size: 14px; color: var(--ink); }
+        .os-info span { font-size: 11.5px; color: var(--ink-3); }
+        .os-item { width: 100%; height: 48px; border: none; background: transparent; font-size: 15px; font-family: inherit; color: var(--ink); cursor: pointer; border-radius: 10px; }
+        .os-item.danger { color: #e5484d; }
+        .os-item.cancel { margin-top: 4px; color: var(--ink-2); background: #f5f6f8; }
+        .os-item:active { background: #f2f3f5; }
+        @media (min-width: 541px) { .org-sheet-mask { padding-bottom: 10px; } .org-sheet { border-radius: 18px; } }
     </style>
 </head>
 <body>
@@ -471,8 +512,8 @@
 <div class="main">
     <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
     <div class="stage-tip">
-        <span class="st-label">已发布会议 · 会议列表（主办方移动端 H5）</span>
-        <span class="st-badge">主办方 H5</span>
+        <span class="st-label">会议列表（主办方小程序）</span>
+        <span class="st-badge">主办方小程序</span>
     </div>
 
     <div class="app-container">
@@ -493,8 +534,17 @@
             <div class="top-nav">
                 <span class="nav-placeholder"></span>
                 <div class="top-nav-title">会议列表</div>
-                <span class="nav-placeholder"></span>
+                <button type="button" class="nav-capsule" onclick="showToast('微信小程序胶囊菜单（原型占位）')" aria-label="小程序菜单">
+                    <span class="cap-more">···</span>
+                    <span class="cap-o"><i></i></span>
+                </button>
             </div>
+            <button type="button" class="org-bar" onclick="openOrgSheet()" aria-label="当前主办方：艺海科技">
+                <span class="org-avatar">艺</span>
+                <span class="org-label">当前主办方</span>
+                <span class="org-name">艺海科技</span>
+                <span class="org-caret">›</span>
+            </button>
         </header>
 
         <div class="page-body">
@@ -506,27 +556,18 @@
                     </span>
                     <span>xxx会展云 · 主办方中心</span>
                 </div>
-                <h1>已发布会议</h1>
+                <h1>会议列表</h1>
                 <p class="hero-sub">选择会议后，点击底部「扫码核验」核验参会者入场二维码</p>
                 <div class="hero-stats">
-                    <div class="hs-item"><strong id="sumCount">3</strong><span>已发布会议</span></div>
+                    <div class="hs-item"><strong id="sumCount">3</strong><span>会议数量</span></div>
                     <div class="hs-item"><strong id="sumSignup">31</strong><span>累计报名（人）</span></div>
                     <div class="hs-item"><strong id="sumChecked">6</strong><span>已核验（人）</span></div>
                 </div>
             </section>
 
-            <!-- 已发布会议卡片列表（由脚本渲染） -->
-            <section class="meeting-list" id="meetingList" aria-label="已发布会议列表"></section>
+            <!-- 会议卡片列表（由脚本渲染） -->
+            <section class="meeting-list" id="meetingList" aria-label="会议列表"></section>
             <p class="list-tip">点击会议卡片切换当前核验会议，点击卡片统计行查看报名与核验记录</p>
-
-            <!-- 最近核验记录 -->
-            <section class="recent-sec">
-                <div class="sec-head">
-                    <h2>最近核验记录</h2>
-                    <span id="recentCount">共 2 条</span>
-                </div>
-                <div class="recent-list" id="recentList"></div>
-            </section>
 
             <p class="page-foot">主办方：艺海科技 · xxx会展云<br>原型演示：会议与参会者二维码均为示例数据</p>
         </div>
@@ -584,6 +625,18 @@
     </div>
 </div>
 
+<!-- 主办方信息与退出登录弹窗 -->
+<div class="org-sheet-mask" id="orgSheetMask" onclick="if (event.target === this) closeOrgSheet()">
+    <div class="org-sheet" role="dialog" aria-modal="true" aria-labelledby="orgSheetName">
+        <div class="os-head">
+            <span class="os-avatar">艺</span>
+            <div class="os-info"><strong id="orgSheetName">艺海科技</strong><span>138****8888</span></div>
+        </div>
+        <button type="button" class="os-item danger" onclick="logoutMiniProgram()">退出登录</button>
+        <button type="button" class="os-item cancel" onclick="closeOrgSheet()">取消</button>
+    </div>
+</div>
+
 <!-- 轻提示 -->
 <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="t-ico">✓</span><span id="toastText"></span>
@@ -613,6 +666,15 @@
         toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
     }
 
+    /* ── 主办方信息与退出登录 ── */
+    function openOrgSheet() { $('orgSheetMask').classList.add('show'); }
+    function closeOrgSheet() { $('orgSheetMask').classList.remove('show'); }
+    function logoutMiniProgram() {
+        closeOrgSheet();
+        showToast('已退出登录');
+        setTimeout(function () { location.href = '登录.html'; }, 300);
+    }
+
     /* ── 状态栏时间 / 日期 ── */
     function refreshStatusBar() {
         var now = new Date();
@@ -625,7 +687,6 @@
     var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
     var ICON = {
         cal: SVG_OPEN + '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>',
-        pin: SVG_OPEN + '<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
         send: SVG_OPEN + '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
         qr: SVG_OPEN + '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M20 14v.01M14 20h.01M17 20h3v-3"/></svg>',
         check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -689,13 +750,11 @@
             html += '<div class="mt-card' + (sel ? ' selected' : '') + '" role="button" tabindex="0" aria-pressed="' + (sel ? 'true' : 'false') + '" onclick="selectMeeting(\'' + m.id + '\')" onkeydown="cardKey(event, \'' + m.id + '\')">'
                 + '<div class="mt-cover">'
                 +   '<img src="' + esc(m.cover) + '" alt="' + esc(m.name) + ' 封面">'
-                +   '<span class="mt-status"><i></i>已发布</span>'
                 +   '<span class="mt-now">当前核验</span>'
                 + '</div>'
                 + '<div class="mt-body">'
                 +   '<div class="mt-title-row"><h3>' + esc(m.name) + '</h3><span class="mt-radio" aria-hidden="true"></span></div>'
                 +   '<p class="mt-meta">' + ICON.cal + '<span>' + esc(m.date) + '</span></p>'
-                +   '<p class="mt-meta">' + ICON.pin + '<span>' + esc(m.place) + '</span></p>'
                 +   '<p class="mt-meta mt-pub">' + ICON.send + '<span>发布于 ' + esc(m.publishedAt) + '</span></p>'
                 +   '<a class="mt-stats-link" href="报名核验记录.html?meeting=' + encodeURIComponent(m.id) + '" onclick="event.stopPropagation()" aria-label="查看「' + esc(m.name) + '」的报名与核验记录">'
                 +     '<div class="mt-stats">'
@@ -734,31 +793,9 @@
         showToast('已切换当前核验会议：' + m.name);
     }
 
-    /* ── 最近核验记录 ── */
-    function renderRecent() {
-        var recs = state.records;
-        $('recentCount').textContent = '共 ' + recs.length + ' 条';
-        if (!recs.length) {
-            $('recentList').innerHTML = '<div class="rc-empty">暂无核验记录，点击下方「扫码核验」开始核验</div>';
-            return;
-        }
-        var html = '';
-        var max = Math.min(recs.length, 5);
-        for (var i = 0; i < max; i++) {
-            var r = recs[i];
-            html += '<div class="rc-item">'
-                + '<span class="rc-ava">' + esc(r.name.charAt(0)) + '</span>'
-                + '<div class="rc-main"><strong>' + esc(r.name) + '<em>' + r.count + ' 人</em></strong><span>' + esc(r.meetingName) + '</span></div>'
-                + '<div class="rc-side"><span class="rc-ok">核验成功</span><time>' + esc(r.time.slice(5)) + '</time></div>'
-                + '</div>';
-        }
-        $('recentList').innerHTML = html;
-    }
-
     function refreshAll() {
         renderSummary();
         renderMeetings();
-        renderRecent();
         updateBottomBar();
     }
 
@@ -945,7 +982,8 @@
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
-        if ($('scanResultMask').classList.contains('show')) continueScan();
+        if ($('orgSheetMask').classList.contains('show')) closeOrgSheet();
+        else if ($('scanResultMask').classList.contains('show')) continueScan();
         else if ($('scanMask').classList.contains('show')) closeScanner();
     });
 
