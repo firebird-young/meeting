@@ -111,6 +111,14 @@
         .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
         .btn-primary:active { transform: scale(0.98); }
         .btn-primary svg { width: 15px; height: 15px; }
+        .btn-primary.no-permission,
+        .btn-primary.no-permission:hover,
+        .btn-primary.no-permission:active {
+            background: #e9edf2; color: #9aa0a8; box-shadow: none; cursor: not-allowed; transform: none;
+        }
+        .publish-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+        .publish-tip { display: none; font-size: 12px; color: #a36413; }
+        .publish-tip.show { display: inline-flex; }
         .btn-plain {
             height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border);
             background: #fff; color: var(--ink-muted); font-size: 13.5px; font-weight: 500;
@@ -877,38 +885,6 @@
             .main, .breadcrumb { margin-right: 0; }
         }
 
-        /* ===== 版本权限拦截（体验版不可使用会议主页配置） ===== */
-        .main > .plan-lock { display: none; }
-        body.plan-locked .main > :not(.plan-lock) { display: none !important; }
-        body.plan-locked .main > .plan-lock { display: flex; }
-        .plan-lock {
-            flex-direction: column; align-items: center; justify-content: center; text-align: center;
-            min-height: 460px; padding: 48px 24px;
-            background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card);
-        }
-        .plan-lock-ico {
-            width: 64px; height: 64px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            background: rgba(217, 119, 6, 0.1); color: #d97706;
-        }
-        .plan-lock-ico svg { width: 30px; height: 30px; }
-        .plan-lock h2 { margin-top: 18px; font-size: 19px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-        .plan-lock p { margin-top: 10px; max-width: 440px; font-size: 13px; color: var(--ink-subtle); line-height: 1.75; }
-        .plan-lock-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
-        .plan-lock-btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            height: 36px; padding: 0 18px; border-radius: 8px;
-            border: 1px solid #c9d6e8; background: #fff; color: var(--accent);
-            font-size: 13px; font-weight: 500; font-family: inherit;
-            text-decoration: none; cursor: pointer; transition: all 0.16s;
-        }
-        .plan-lock-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-        .plan-lock-btn.primary {
-            border-color: var(--accent); background: var(--accent); color: #fff;
-            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
-        }
-        .plan-lock-btn.primary:hover { background: var(--accent-hover); }
-        .plan-lock-tip { margin-top: 14px; font-size: 12px; color: var(--ink-subtle); }
     </style>
 </head>
 <body>
@@ -962,10 +938,13 @@
                 <h2>会议主页配置</h2>
                 <p>通过模块化配置生成会议展示页面：左侧选择模块添加到页面，中间实时预览，右侧配置模块参数</p>
             </div>
-            <button type="button" class="btn-primary" onclick="savePage()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-                保存配置
-            </button>
+            <div class="publish-area">
+                <button type="button" class="btn-primary" id="publishBtn" onclick="publishMeeting()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                    发布会议
+                </button>
+                <span class="publish-tip" id="publishTip">体验版无发布权限，升级基础版后可发布</span>
+            </div>
         </div>
 
         <div class="builder">
@@ -1372,10 +1351,10 @@
                 <h4>一、页面入口与顶部栏</h4>
                 <ul>
                     <li><strong>页面入口</strong>：从会议概览「会议配置向导 › 会议主页配置 › 去配置」或左侧「会议配置向导 › 会议主页配置」进入本页；也可从外层「会议功能目录 › 会议主页配置」进入。</li>
-                    <li><strong>版本限制</strong>：本页面需「基础版」及以上版本才能使用。账号默认为「体验版」，此时会议概览与左侧菜单中的「会议主页配置」置灰不可点击，直接打开本页也会显示升级提示而非编辑器；可点击「模拟后台升级为基础版」（或在会议管理页点击「模拟后台升级为基础版」）模拟后台配置基础版权限，升级后即可正常配置。</li>
+                    <li><strong>版本权限</strong>：体验版可进入本页并使用模块化编辑器配置会议主页，但右上角「发布会议」无权限；升级为基础版后才可发布。版本由会议管理页的「模拟后台升级为基础版」按钮控制，状态在同一浏览器内各页面共享。</li>
                     <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
                     <li><strong>面包屑</strong>：首页 › 会议管理 › 会议概览 › 会议主页配置，其中「会议管理」「会议概览」可点击跳转。</li>
-                    <li><strong>保存配置</strong>：页面右上角「保存配置」按钮用于保存当前页面配置，未添加任何模块时会提示先添加模块。</li>
+                    <li><strong>发布会议</strong>：页面右上角「发布会议」按钮用于发布当前会议主页配置；体验版点击提示无发布权限，升级基础版后可发布，未添加任何模块时会提示先添加模块。</li>
                 </ul>
                 <h4>二、三栏编辑器布局</h4>
                 <ul>
@@ -2707,13 +2686,31 @@
             }
         }
 
-        /* ── 保存配置 ── */
-        function savePage() {
-            if (!pageState.carousel.added) {
-                showToast('请先从左侧模块列表添加模块到页面');
+        /* ── 发布会议：体验版可配置但无发布权限，基础版可发布 ── */
+        var PLAN_KEY = 'xxhy_plan_version';
+        function getAccountPlan() {
+            try { return localStorage.getItem(PLAN_KEY) === 'basic' ? 'basic' : 'trial'; } catch (err) { return 'trial'; }
+        }
+        function syncPublishPermission() {
+            var basic = getAccountPlan() === 'basic';
+            var btn = document.getElementById('publishBtn');
+            var tip = document.getElementById('publishTip');
+            if (!btn) return;
+            btn.classList.toggle('no-permission', !basic);
+            btn.setAttribute('aria-disabled', basic ? 'false' : 'true');
+            btn.title = basic ? '发布当前会议主页配置' : '体验版无发布会议权限，升级基础版后可发布';
+            if (tip) tip.classList.toggle('show', !basic);
+        }
+        function publishMeeting() {
+            if (getAccountPlan() !== 'basic') {
+                showToast('当前为体验版，暂无发布会议权限，升级基础版后可发布');
                 return;
             }
-            showToast('会议主页配置已保存');
+            if (!pageState.carousel.added) {
+                showToast('请先从左侧模块列表添加模块到页面后再发布');
+                return;
+            }
+            showToast('会议发布成功');
         }
 
         /* ── 全局 Esc 关闭 ── */
@@ -2744,38 +2741,9 @@
         syncModuleItem();
         renderCanvas();
         syncSettings();
-    </script>
-    <script>
-        /* ── 版本权限：会议主页配置需基础版，体验版拦截并引导升级 ── */
-        (function () {
-            var PLAN_KEY = 'xxhy_plan_version';
-            var plan = 'trial';
-            try { plan = localStorage.getItem(PLAN_KEY) === 'basic' ? 'basic' : 'trial'; } catch (err) {}
-            if (plan === 'basic') return;
-
-            document.body.classList.add('plan-locked');
-            var main = document.querySelector('.main');
-            if (!main) return;
-
-            window.mockUpgradePlan = function () {
-                try { localStorage.setItem(PLAN_KEY, 'basic'); } catch (err) {}
-                showToast('已模拟后台配置：当前版本升级为基础版');
-                setTimeout(function () { location.reload(); }, 500);
-            };
-
-            var lock = document.createElement('section');
-            lock.className = 'plan-lock';
-            lock.id = 'planLock';
-            lock.innerHTML = '<div class="plan-lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg></div>'
-                + '<h2>会议主页配置需升级基础版</h2>'
-                + '<p>当前账号版本为「体验版」，「会议主页配置」需升级至「基础版」后才能使用。基础版权限由后台配置，原型中可点击下方按钮模拟。</p>'
-                + '<div class="plan-lock-actions">'
-                + '<button type="button" class="plan-lock-btn primary" onclick="mockUpgradePlan()">模拟后台升级为基础版</button>'
-                + '<a class="plan-lock-btn" href="会议管理.html">返回会议管理</a>'
-                + '</div>'
-                + '<div class="plan-lock-tip">升级后会议主页配置将自动解锁</div>';
-            main.insertBefore(lock, main.firstChild);
-        })();
+        syncPublishPermission();
+        window.addEventListener('pageshow', syncPublishPermission);
+        window.addEventListener('storage', syncPublishPermission);
     </script>
     <script src="../asset/admin-sidebar.js"></script>
 </body>

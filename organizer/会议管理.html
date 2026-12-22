@@ -425,7 +425,7 @@
                 <h4>二、当前用户卡片</h4>
                 <ul>
                     <li><strong>账号信息</strong>：展示当前登录主办方的头像、名称、账号类型（企业）、登录手机号、入驻时间及账号状态。</li>
-                    <li><strong>版本与权限</strong>：展示当前账号版本，默认为「体验版」；体验版不可使用「会议主页配置」，需升级为「基础版」后才能使用（基础版权限由后台配置）。点击「模拟后台升级为基础版」可模拟后台配置基础版权限，版本标识变为「基础版」；再次点击可模拟恢复为「体验版」。版本状态在同一浏览器内各页面共享。</li>
+                    <li><strong>版本与权限</strong>：展示当前账号版本，默认为「体验版」；体验版可使用「会议主页配置」进行配置，但不可发布会议，需升级为「基础版」后才能发布（基础版权限由后台配置）。点击「模拟后台升级为基础版」可模拟后台配置发布权限，版本标识变为「基础版」；再次点击可模拟恢复为「体验版」。版本状态在同一浏览器内各页面共享。</li>
                     <li><strong>会议总数</strong>：卡片右侧展示当前主办方名下的会议数量，与下方会议列表数量一致。</li>
                 </ul>
                 <h4>三、会议列表</h4>
@@ -480,7 +480,7 @@
             location.href = '新建会议.html';
         }
 
-        /* ── 版本权限（默认体验版，基础版可使用会议主页配置） ── */
+        /* ── 版本权限（默认体验版，体验版可配置会议主页但不可发布） ── */
         var PLAN_KEY = 'xxhy_plan_version';
         function getAccountPlan() {
             try { return localStorage.getItem(PLAN_KEY) === 'basic' ? 'basic' : 'trial'; } catch (err) { return 'trial'; }
@@ -496,7 +496,7 @@
             if (!tag) return;
             tag.textContent = basic ? '基础版' : '体验版';
             tag.className = 'tag ' + (basic ? 'green' : 'amber');
-            desc.textContent = basic ? '已开通「会议主页配置」等基础版功能' : '升级基础版后可使用「会议主页配置」';
+            desc.textContent = basic ? '已开通「发布会议」权限' : '可配置会议主页，升级基础版后可发布会议';
             btn.textContent = basic ? '模拟后台恢复为体验版' : '模拟后台升级为基础版';
         }
         function togglePlanMock() {

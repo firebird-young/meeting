@@ -21,12 +21,6 @@
         cover: '../asset/covers/cover-1.svg'
     };
 
-    /* ↓↓↓ 版本权限：会议主页配置需基础版，默认体验版不可用 ↓↓↓ */
-    var PLAN_KEY = 'xxhy_plan_version';
-    function isBasicPlan() {
-        try { return localStorage.getItem(PLAN_KEY) === 'basic'; } catch (err) { return false; }
-    }
-
     /* ↓↓↓ 会议详情菜单（分组 + 条目，children 为二级子版块）↓↓↓ */
     var MENU = [
         {
@@ -37,7 +31,7 @@
         {
             title: '会议配置向导',
             items: [
-                { name: '会议主页配置', href: '会议主页配置.html', icon: 'home', requiresBasic: true },
+                { name: '会议主页配置', href: '会议主页配置.html', icon: 'home' },
                 {
                     name: '活动流程配置', href: '活动流程配置.html', icon: 'flow', todo: true,
                     children: [
@@ -92,13 +86,8 @@
         toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
     }
 
-    function linkHtml(it, cls, cur, basic) {
+    function linkHtml(it, cls, cur) {
         var active = fileName(it.href) === cur ? ' active' : '';
-        if (it.requiresBasic && !basic) {
-            return '<a class="' + cls + ' is-locked" href="javascript:;" data-plan-lock="' + it.name + '" aria-disabled="true" title="升级基础版后可使用">'
-                + (it.icon && ICONS[it.icon] ? ICONS[it.icon] : '')
-                + '<span>' + it.name + '</span><span class="vs-plan">基础版</span></a>';
-        }
         var attrs = it.todo
             ? ' href="javascript:;" data-todo="' + it.name + '"'
             : ' href="' + it.href + '"';
@@ -111,7 +100,6 @@
         var mount = document.getElementById('venueSidebar');
         if (!mount) return;
         var cur = currentFile();
-        var basic = isBasicPlan();
 
         var html = '<aside class="venue-sidenav" aria-label="会议菜单">'
             + '<div class="vs-venue">'
@@ -125,9 +113,9 @@
         MENU.forEach(function (g) {
             if (g.title) html += '<div class="vs-group-title">' + g.title + '</div>';
             g.items.forEach(function (it) {
-                html += linkHtml(it, 'vs-item', cur, basic);
+                html += linkHtml(it, 'vs-item', cur);
                 (it.children || []).forEach(function (ch) {
-                    html += linkHtml(ch, 'vs-sub', cur, basic);
+                    html += linkHtml(ch, 'vs-sub', cur);
                 });
             });
         });
@@ -140,12 +128,6 @@
                 vsToast('原型演示：' + a.getAttribute('data-todo') + '页面待制作');
             });
         });
-        mount.querySelectorAll('[data-plan-lock]').forEach(function (a) {
-            a.addEventListener('click', function (e) {
-                e.preventDefault();
-                vsToast('「' + a.getAttribute('data-plan-lock') + '」需升级基础版后使用');
-            });
-        });
     }
 
     if (document.readyState === 'loading') {
@@ -154,7 +136,4 @@
         render();
     }
     window.addEventListener('pageshow', render);
-    window.addEventListener('storage', function (e) {
-        if (e.key === PLAN_KEY) render();
-    });
 })();
