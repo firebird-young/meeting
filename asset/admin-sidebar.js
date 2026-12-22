@@ -30,6 +30,14 @@
             ]
         },
         {
+            group: '平台运营',
+            items: [
+                { name: '主办方管理', href: '../admin/主办方管理.html' },
+                { name: '会议管理',   href: '../admin/会议管理.html' },
+                { name: '报名管理',   href: '../admin/报名管理.html' }
+            ]
+        },
+        {
             group: '主办方移动端',
             items: [
                 { name: '主办方登录 H5', href: '../organizer-h5/登录.html' },
