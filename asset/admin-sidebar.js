@@ -34,7 +34,8 @@
             items: [
                 { name: '主办方管理', href: '../admin/主办方管理.html' },
                 { name: '会议管理',   href: '../admin/会议管理.html' },
-                { name: '报名管理',   href: '../admin/报名管理.html' }
+                { name: '报名管理',   href: '../admin/报名管理.html' },
+                { name: '行业管理',   href: '../admin/行业管理.html' }
             ]
         },
         {
@@ -42,14 +43,18 @@
             items: [
                 { name: '主办方登录', href: '../organizer-h5/登录.html' },
                 { name: '会议列表', href: '../organizer-h5/会议列表.html' },
-                { name: '报名签到记录', href: '../organizer-h5/报名核验记录.html' }
+                { name: '会议详情', href: '../organizer-h5/会议详情.html' },
+                { name: '报名签到记录', href: '../organizer-h5/报名核验记录.html' },
+                { name: '工作人员', href: '../organizer-h5/工作人员.html' },
+                { name: '会议现场', href: '../organizer-h5/会议现场.html' }
             ]
         },
         {
             group: '参会用户端',
             items: [
                 { name: '会议详情',   href: '../guest/会议详情.html' },
-                { name: '会议报名',   href: '../guest/报名.html' }
+                { name: '会议报名',   href: '../guest/报名.html' },
+                { name: '会议现场',   href: '../guest/会议现场.html' }
             ]
         }
     ];

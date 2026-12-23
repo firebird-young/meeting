@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议现场 - 2026 未来科技峰会</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-dark: #0047b3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --ink: #1d1d1f;
+            --ink-2: #666;
+            --ink-3: #999;
+            --line: #f0f0f0;
+            --page-bg: #f5f5f5;
+            --danger: #e5484d;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        button { font-family: inherit; }
+
+        /* ===== 舞台说明（仅宽屏预览用，真机宽度隐藏） ===== */
+        .main { padding: 16px 24px 48px; }
+        .stage-tip {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .stage-tip .st-label { font-size: 13px; color: #86868b; }
+        .stage-tip .st-badge {
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: #fff; border: 1px solid #b8d5ff; border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        /* ===== 手机页面容器（无外框，平铺预览） ===== */
+        .app-container {
+            width: 100%; max-width: 430px; margin: 0 auto;
+            background: var(--page-bg); border-radius: 18px;
+            box-shadow: 0 10px 34px rgba(30, 60, 120, 0.14);
+        }
+        @media (max-width: 540px) {
+            .main { padding: 0; }
+            .stage-tip { display: none; }
+            .app-container { border-radius: 0; box-shadow: none; }
+            .page-top, .status-bar { border-radius: 0; }
+        }
+
+        /* ===== 顶部状态栏 ===== */
+        .page-top {
+            position: sticky; top: 0; z-index: 80;
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 2px 10px rgba(20, 40, 90, 0.08);
+        }
+        .status-bar {
+            height: 44px; background: #fff; color: var(--ink);
+            border-radius: 18px 18px 0 0;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+        }
+        .status-bar .sb-left { display: flex; align-items: baseline; gap: 8px; }
+        .status-bar .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+        .status-bar .sb-date { font-size: 12px; color: var(--ink-2); }
+        .status-bar .sb-right { display: flex; align-items: center; gap: 7px; }
+        .status-bar .sb-signal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+        .status-bar .sb-signal i { width: 3px; border-radius: 1px; background: currentColor; }
+        .status-bar .sb-signal i:nth-child(1) { height: 4px; }
+        .status-bar .sb-signal i:nth-child(2) { height: 6px; }
+        .status-bar .sb-signal i:nth-child(3) { height: 8px; }
+        .status-bar .sb-signal i:nth-child(4) { height: 11px; }
+        .status-bar .sb-wifi { width: 15px; height: 11px; position: relative; display: inline-block; }
+        .status-bar .sb-wifi::before {
+            content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+        }
+        .status-bar .sb-wifi::after {
+            content: ''; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%);
+            width: 14px; height: 14px; box-sizing: border-box;
+            border-top: 2px solid currentColor; border-radius: 50%;
+        }
+        .status-bar .sb-batt {
+            width: 25px; height: 12px; border: 1.4px solid currentColor;
+            border-radius: 3px; padding: 1.5px; box-sizing: border-box; position: relative;
+        }
+        .status-bar .sb-batt::after {
+            content: ''; position: absolute; right: -3.5px; top: 50%; transform: translateY(-50%);
+            width: 2px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0;
+        }
+        .status-bar .sb-batt i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1px; }
+
+        /* ===== 顶部标题栏与导航菜单 ===== */
+        .top-nav {
+            position: relative; height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex; align-items: center; padding: 0 16px;
+        }
+        .top-nav .nav-menu-btn {
+            width: 32px; height: 32px; padding: 0; border: none; background: none;
+            display: flex; align-items: center; justify-content: flex-start;
+            color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
+            transition: opacity 0.14s;
+        }
+        .top-nav .nav-menu-btn:active { opacity: 0.72; }
+        .top-nav .nav-menu-btn svg { width: 20px; height: 20px; }
+        .top-nav .top-nav-title {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 17px; font-weight: 600; color: #fff; white-space: nowrap; pointer-events: none;
+        }
+        .nav-user { margin-left: auto; position: relative; z-index: 2; display: flex; align-items: center; }
+        .nav-phone { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.95); letter-spacing: 0.2px; white-space: nowrap; }
+        .nav-login-btn {
+            height: 26px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff;
+            font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+            transition: background 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .nav-login-btn:hover { background: rgba(255, 255, 255, 0.26); }
+        .nav-menu {
+            position: absolute; left: 12px; top: calc(100% + 6px); z-index: 95;
+            width: 176px; padding: 6px; background: #fff; border-radius: 14px;
+            border: 1px solid #eef0f4; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+            display: none; animation: menuIn 0.16s ease;
+        }
+        .nav-menu.show { display: block; }
+        @keyframes menuIn { from { transform: translateY(-6px); } to { transform: none; } }
+        .nav-item {
+            display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px;
+            border: none; border-radius: 9px; background: transparent; text-align: left;
+            font-size: 13px; color: var(--ink); cursor: pointer;
+            transition: background 0.14s, color 0.14s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-item + .nav-item { margin-top: 2px; }
+        .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--ink-3); }
+        .nav-item:hover { background: #f5f7fa; }
+        .nav-item.active { background: rgba(0, 102, 204, 0.08); color: var(--accent); font-weight: 600; }
+        .nav-item.active svg { color: var(--accent); }
+
+        /* ===== 内容区 ===== */
+        .page-body { padding-bottom: 34px; }
+        .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 16px 16px 0; }
+        .sec-head h2 { font-size: 16px; font-weight: 700; color: var(--ink); }
+        .sec-head span { font-size: 11.5px; color: var(--ink-3); }
+        .hero {
+            position: relative; height: 136px; overflow: hidden;
+            background: linear-gradient(135deg, #0b3d7a, #0066cc);
+        }
+        .hero-deco {
+            position: absolute; right: -24px; top: -24px; width: 150px; height: 150px;
+            border: 1px solid rgba(255,255,255,.14); border-radius: 50%;
+        }
+        .hero-deco::after {
+            content: ''; position: absolute; left: 24px; top: 24px; right: -24px; bottom: -24px;
+            border: 1px solid rgba(255,255,255,.1); border-radius: 50%;
+        }
+        .hero-info { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 2; color: #fff; }
+        .hero-info h1 { font-size: 20px; font-weight: 700; letter-spacing: .3px; }
+        .hero-info p { margin-top: 5px; font-size: 12px; color: rgba(255,255,255,.85); line-height: 1.5; }
+        .hero-info .hi-tag {
+            display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+            padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.18);
+            font-size: 11px; color: #fff;
+        }
+        .hero-info .hi-tag svg { width: 12px; height: 12px; }
+
+        /* 会议筛选 */
+        .filter-bar {
+            display: flex; gap: 8px; overflow-x: auto; margin: 14px 16px 0; padding-bottom: 2px;
+            -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-chip {
+            flex-shrink: 0; height: 30px; padding: 0 12px; border-radius: 999px;
+            border: 1px solid #e3e8f0; background: #fff; color: var(--ink-2);
+            font-size: 12px; cursor: pointer; white-space: nowrap;
+            transition: all 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .filter-chip:hover { border-color: #b8d4f5; color: var(--accent); }
+        .filter-chip.active {
+            border-color: transparent; background: var(--accent); color: #fff; font-weight: 600;
+        }
+
+        /* 照片网格 */
+        .photo-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+            margin: 12px 16px 0;
+        }
+        .photo-item {
+            position: relative; border-radius: 12px; overflow: hidden; background: #eef1f5;
+            cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+        .photo-thumb { aspect-ratio: 4 / 3; overflow: hidden; background: #e9edf3; }
+        .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .photo-cap { padding: 8px 10px 9px; background: #fff; }
+        .photo-cap .pc-title { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.4; word-break: break-word; }
+        .photo-cap .pc-time { margin-top: 3px; font-size: 10.5px; color: var(--ink-3); }
+
+        .empty {
+            margin: 12px 16px 0; padding: 40px 16px; text-align: center;
+            border-radius: 14px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.05);
+        }
+        .empty svg { width: 44px; height: 44px; color: #c8d3e2; }
+        .empty h3 { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+        .empty p { margin-top: 6px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+
+        .page-foot { margin: 20px 16px 0; text-align: center; font-size: 11px; color: #b3b7bf; line-height: 1.7; }
+
+        /* 大图预览 */
+        .preview-mask {
+            position: fixed; inset: 0; z-index: 200; display: none;
+            background: rgba(0,0,0,.88); align-items: center; justify-content: center; flex-direction: column;
+        }
+        .preview-mask.show { display: flex; }
+        .preview-mask img { max-width: 94vw; max-height: 72vh; border-radius: 8px; object-fit: contain; }
+        .preview-meta { margin-top: 14px; color: rgba(255,255,255,.9); font-size: 12px; text-align: center; line-height: 1.6; padding: 0 16px; }
+        .preview-close {
+            margin-top: 18px; height: 36px; padding: 0 24px; border-radius: 18px;
+            border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font-size: 13px; cursor: pointer;
+        }
+
+        /* 登录弹窗 */
+        .login-mask {
+            position: fixed; inset: 0; z-index: 160; background: rgba(15, 23, 42, 0.48);
+            display: none; align-items: center; justify-content: center; padding: 24px;
+        }
+        .login-mask.show { display: flex; }
+        .login-card {
+            width: 100%; max-width: 360px; background: #fff; border-radius: 18px; padding: 20px 18px 18px;
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.25);
+        }
+        .login-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .login-head strong { font-size: 16px; font-weight: 600; color: var(--ink); }
+        .login-head button {
+            width: 26px; height: 26px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-3); font-size: 16px; line-height: 1; cursor: pointer;
+        }
+        .login-desc { margin-bottom: 14px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+        .lm-field { margin-bottom: 12px; }
+        .lm-field label { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+        .lm-input {
+            width: 100%; height: 42px; padding: 0 12px; border: 1.5px solid transparent; border-radius: 10px;
+            background: #f6f7f9; font-size: 14px; color: var(--ink); outline: none;
+        }
+        .lm-input:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1); }
+        .lm-code-row { display: flex; gap: 8px; }
+        .lm-code-row .lm-input { flex: 1; min-width: 0; }
+        .lm-code-btn {
+            flex-shrink: 0; width: 104px; height: 42px; border: 1px solid #cfe0f5; border-radius: 10px;
+            background: #f4f9ff; color: var(--accent); font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+        }
+        .lm-code-btn:disabled { border-color: #eceef2; background: #f7f8fa; color: #b3b7bf; cursor: not-allowed; }
+        .lm-err { min-height: 16px; margin: -2px 0 8px; font-size: 11.5px; color: var(--danger); line-height: 1.5; }
+        .lm-submit {
+            width: 100%; height: 42px; border: none; border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+        }
+        .lm-foot { margin-top: 9px; text-align: center; font-size: 11px; color: var(--ink-3); }
+
+        /* 轻提示 */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 220;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 40px);
+            padding: 10px 16px; background: rgba(29, 29, 31, 0.94); color: #fff;
+            font-size: 12.5px; line-height: 1.5; border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <div class="stage-tip">
+        <span class="st-label">2026 未来科技峰会 · 会议现场（用户端 H5）</span>
+        <span class="st-badge">用户端页面</span>
+    </div>
+
+    <div class="app-container">
+        <header class="page-top">
+            <div class="status-bar">
+                <span class="sb-left">
+                    <span class="sb-time" id="sbTime">9:41</span>
+                    <span class="sb-date" id="sbDate">12月18日 星期五</span>
+                </span>
+                <span class="sb-right">
+                    <span class="sb-signal"><i></i><i></i><i></i><i></i></span>
+                    <span class="sb-wifi"></span>
+                    <span class="sb-batt"><i></i></span>
+                </span>
+            </div>
+            <div class="top-nav">
+                <button type="button" class="nav-menu-btn" id="navBtn" onclick="toggleNavMenu(event)" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navMenu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <div class="top-nav-title">会议现场</div>
+                <div class="nav-user" id="navUser"></div>
+            </div>
+            <div class="nav-menu" id="navMenu" role="menu">
+                <button type="button" class="nav-item" onclick="navTo('home')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+                    <span>首页</span>
+                </button>
+                <button type="button" class="nav-item" onclick="navTo('detail')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 14h3M8 17h6"/></svg>
+                    <span>会议详情</span>
+                </button>
+                <button type="button" class="nav-item" onclick="navTo('signup')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+                    <span>会议报名</span>
+                </button>
+                <button type="button" class="nav-item active" onclick="navTo('onsite')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <span>会议现场</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <div class="hero">
+                <div class="hero-deco"></div>
+                <div class="hero-info">
+                    <h1>会议现场</h1>
+                    <p>定格精彩瞬间 · 一起回顾会议现场实况</p>
+                    <span class="hi-tag">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span id="heroCount">现场照片 0 张</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="filter-bar" id="filterBar"></div>
+            <div class="sec-head"><h2>现场相册</h2><span id="albumCount">共 0 张</span></div>
+            <div class="photo-grid" id="photoGrid" style="display:none;"></div>
+            <div class="empty" id="emptyState">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <h3>暂未上传现场照片</h3>
+                <p>主办方上传照片后，将同步展示在这里<br>可在主办方端「会议现场」上传体验</p>
+            </div>
+
+            <p class="page-foot">2026 未来科技峰会 · 艺海科技<br>原型演示：照片来自主办方端上传并保存在当前浏览器本地</p>
+        </div>
+    </div>
+</div>
+
+<!-- 大图预览 -->
+<div class="preview-mask" id="previewMask" role="dialog" aria-modal="true">
+    <img id="previewImg" src="" alt="现场照片预览">
+    <div class="preview-meta" id="previewMeta"></div>
+    <button type="button" class="preview-close" id="previewClose">关闭</button>
+</div>
+
+<!-- 登录弹窗 -->
+<div class="login-mask" id="loginMask" onclick="if (event.target === this) closeLogin()">
+    <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <div class="login-head">
+            <strong id="loginTitle">登录</strong>
+            <button type="button" onclick="closeLogin()" aria-label="关闭">×</button>
+        </div>
+        <p class="login-desc">登录后将展示您的手机号，便于查看报名与会议信息</p>
+        <div class="lm-field">
+            <label for="loginPhone">手机号</label>
+            <input type="tel" class="lm-input" id="loginPhone" maxlength="11" inputmode="numeric" autocomplete="off" placeholder="请输入 11 位手机号">
+        </div>
+        <div class="lm-field">
+            <label for="loginCode">短信验证码</label>
+            <div class="lm-code-row">
+                <input type="text" class="lm-input" id="loginCode" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="请输入 6 位验证码">
+                <button type="button" class="lm-code-btn" id="loginCodeBtn" onclick="sendLoginCode()">获取验证码</button>
+            </div>
+        </div>
+        <p class="lm-err" id="loginErr"></p>
+        <button type="button" class="lm-submit" onclick="submitGuestLogin()">登录</button>
+        <p class="lm-foot">未注册的手机号验证后将自动创建账号</p>
+    </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="t-ico">✓</span><span id="toastText"></span>
+</div>
+
+<script src="../organizer-h5/h5-data.js"></script>
+<script>
+    /* ── 基础工具 ── */
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function maskPhone(p) { return p ? p.slice(0, 3) + '****' + p.slice(7) : ''; }
+    var toastTimer = null;
+    function showToast(msg) {
+        $('toastText').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+    }
+    function refreshStatusBar() {
+        var now = new Date();
+        var week = ['日', '一', '二', '三', '四', '五', '六'];
+        $('sbTime').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
+    }
+
+    /* ── 顶部导航菜单 ── */
+    function toggleNavMenu(e) {
+        if (e) e.stopPropagation();
+        var menu = $('navMenu');
+        var btn = $('navBtn');
+        var show = !menu.classList.contains('show');
+        menu.classList.toggle('show', show);
+        btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    }
+    function closeNavMenu() {
+        $('navMenu').classList.remove('show');
+        $('navBtn').setAttribute('aria-expanded', 'false');
+    }
+    function navTo(target) {
+        closeNavMenu();
+        if (target === 'home') {
+            showToast('原型演示：会议首页待制作');
+        } else if (target === 'detail') {
+            location.href = '会议详情.html';
+        } else if (target === 'signup') {
+            location.href = '报名.html';
+        } else if (target === 'onsite') {
+            try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+        }
+    }
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('#navMenu') && !e.target.closest('#navBtn')) closeNavMenu();
+    });
+
+    /* ── 顶部个人信息与登录 ── */
+    var USER_KEY = 'meetingPreviewUserPhone';
+    var guestUser = null;
+    var loginCode = '';
+    var codeTimer = null;
+    var codeCountdown = 0;
+    function renderNavUser() {
+        var box = $('navUser');
+        if (guestUser) box.innerHTML = '<span class="nav-phone" title="已登录：' + esc(guestUser) + '">' + esc(maskPhone(guestUser)) + '</span>';
+        else box.innerHTML = '<button type="button" class="nav-login-btn" onclick="openLogin()">登录</button>';
+    }
+    function resetLoginForm() {
+        $('loginPhone').value = ''; $('loginCode').value = ''; $('loginErr').textContent = '';
+        loginCode = ''; clearInterval(codeTimer); codeTimer = null; codeCountdown = 0;
+        var btn = $('loginCodeBtn'); btn.disabled = false; btn.textContent = '获取验证码';
+    }
+    function openLogin() { resetLoginForm(); $('loginMask').classList.add('show'); setTimeout(function () { $('loginPhone').focus(); }, 60); }
+    function closeLogin() { $('loginMask').classList.remove('show'); clearInterval(codeTimer); codeTimer = null; }
+    function sendLoginCode() {
+        var phone = $('loginPhone').value.replace(/\s/g, '');
+        $('loginErr').textContent = '';
+        if (!/^1[3-9]\d{9}$/.test(phone)) { $('loginErr').textContent = '请输入正确的 11 位手机号'; return; }
+        if (codeCountdown > 0) return;
+        loginCode = '123456'; codeCountdown = 60;
+        var btn = $('loginCodeBtn'); btn.disabled = true; btn.textContent = codeCountdown + 's 后重发';
+        codeTimer = setInterval(function () {
+            codeCountdown--;
+            if (codeCountdown <= 0) { clearInterval(codeTimer); codeTimer = null; btn.disabled = false; btn.textContent = '重新获取'; }
+            else btn.textContent = codeCountdown + 's 后重发';
+        }, 1000);
+        showToast('验证码已发送，演示验证码：123456');
+    }
+    function submitGuestLogin() {
+        var phone = $('loginPhone').value.replace(/\s/g, '');
+        var code = $('loginCode').value.replace(/\s/g, '');
+        $('loginErr').textContent = '';
+        if (!/^1[3-9]\d{9}$/.test(phone)) { $('loginErr').textContent = '请输入正确的 11 位手机号'; return; }
+        if (!loginCode) { $('loginErr').textContent = '请先获取短信验证码'; return; }
+        if (!/^\d{6}$/.test(code)) { $('loginErr').textContent = '请输入 6 位数字短信验证码'; return; }
+        if (code !== loginCode) { $('loginErr').textContent = '验证码不正确，请重新输入'; return; }
+        guestUser = phone;
+        try { localStorage.setItem(USER_KEY, phone); } catch (err) {}
+        closeLogin(); renderNavUser(); showToast('登录成功');
+    }
+    try { guestUser = localStorage.getItem(USER_KEY) || null; } catch (err) {}
+
+    /* ── 读取主办方端上传的现场照片（共享 localStorage） ── */
+    var ON_SITE_KEY = 'xxhy_h5_onsite_v1';
+    var activeFilter = 'all';
+    var allPhotos = [];
+
+    function meetingName(id) {
+        for (var i = 0; i < MEETINGS.length; i++) if (MEETINGS[i].id === id) return MEETINGS[i].name;
+        return id;
+    }
+    function loadPhotos() {
+        var store = {};
+        try { store = JSON.parse(localStorage.getItem(ON_SITE_KEY) || '{}') || {}; } catch (e) {}
+        allPhotos = [];
+        for (var key in store) {
+            if (!Object.prototype.hasOwnProperty.call(store, key)) continue;
+            var list = Array.isArray(store[key]) ? store[key] : [];
+            for (var i = 0; i < list.length; i++) {
+                allPhotos.push({
+                    id: list[i].id, src: list[i].src, time: list[i].time,
+                    meetingId: key, meetingName: meetingName(key)
+                });
+            }
+        }
+        allPhotos.sort(function (a, b) { return String(b.time || '').localeCompare(String(a.time || '')); });
+    }
+
+    function groupCounts() {
+        var map = {};
+        for (var i = 0; i < allPhotos.length; i++) {
+            var k = allPhotos[i].meetingId;
+            map[k] = (map[k] || 0) + 1;
+        }
+        return map;
+    }
+    function renderFilters() {
+        var counts = groupCounts();
+        var html = '<button type="button" class="filter-chip' + (activeFilter === 'all' ? ' active' : '') + '" data-mid="all">全部（' + allPhotos.length + '）</button>';
+        for (var i = 0; i < MEETINGS.length; i++) {
+            var m = MEETINGS[i];
+            if (!counts[m.id]) continue;
+            html += '<button type="button" class="filter-chip' + (activeFilter === m.id ? ' active' : '') + '" data-mid="' + esc(m.id) + '">' + esc(m.name) + '（' + counts[m.id] + '）</button>';
+        }
+        $('filterBar').innerHTML = html;
+        $('filterBar').style.display = allPhotos.length ? 'flex' : 'none';
+    }
+    function visiblePhotos() {
+        if (activeFilter === 'all') return allPhotos;
+        var out = [];
+        for (var i = 0; i < allPhotos.length; i++) if (allPhotos[i].meetingId === activeFilter) out.push(allPhotos[i]);
+        return out;
+    }
+    function renderPhotos() {
+        var list = visiblePhotos();
+        $('heroCount').textContent = '现场照片 ' + allPhotos.length + ' 张';
+        $('albumCount').textContent = '共 ' + list.length + ' 张';
+        $('emptyState').style.display = list.length ? 'none' : '';
+        $('photoGrid').style.display = list.length ? 'grid' : 'none';
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+            var p = list[i];
+            html += '<div class="photo-item" data-id="' + esc(p.id) + '" data-mid="' + esc(p.meetingId) + '">'
+                +   '<div class="photo-thumb"><img src="' + esc(p.src) + '" alt="现场照片"></div>'
+                +   '<div class="photo-cap"><div class="pc-title">' + esc(p.meetingName) + '</div>'
+                +   '<div class="pc-time">' + esc(p.time || '') + '</div></div>'
+                + '</div>';
+        }
+        $('photoGrid').innerHTML = html;
+    }
+    function renderAll() { renderFilters(); renderPhotos(); }
+
+    function openPreview(id, mid) {
+        var list = allPhotos;
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].id === id && list[i].meetingId === mid) {
+                $('previewImg').src = list[i].src;
+                $('previewMeta').textContent = list[i].meetingName + (list[i].time ? ' · ' + list[i].time : '');
+                $('previewMask').classList.add('show');
+                return;
+            }
+        }
+    }
+    function closePreview() { $('previewMask').classList.remove('show'); $('previewImg').src = ''; }
+
+    $('filterBar').addEventListener('click', function (e) {
+        var chip = e.target.closest ? e.target.closest('[data-mid]') : null;
+        if (!chip) return;
+        activeFilter = chip.getAttribute('data-mid');
+        renderAll();
+    });
+    $('photoGrid').addEventListener('click', function (e) {
+        var item = e.target.closest ? e.target.closest('.photo-item') : null;
+        if (item) openPreview(item.getAttribute('data-id'), item.getAttribute('data-mid'));
+    });
+    $('previewClose').addEventListener('click', closePreview);
+    $('previewMask').addEventListener('click', function (e) { if (e.target === this) closePreview(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePreview(); });
+
+    /* ── 初始化 ── */
+    refreshStatusBar();
+    renderNavUser();
+    loadPhotos();
+    renderAll();
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>参会用户端会议现场</strong>：展示主办方在「会议现场」上传的现场照片，由顶部汉堡菜单「会议现场」进入。</li>
+                <li><strong>顶部栏</strong>：蓝色标题栏 + 汉堡导航菜单（首页 / 会议详情 / 会议报名 / 会议现场）+ 登录状态展示。</li>
+            </ul>
+            <h4>二、照片展示</h4>
+            <ul>
+                <li><strong>数据来源</strong>：读取主办方端写入的 localStorage（<code>xxhy_h5_onsite_v1</code>），按上传时间倒序排列。</li>
+                <li><strong>筛选</strong>：按会议筛选照片，顶部展示照片总数与相册数量。</li>
+                <li><strong>预览</strong>：点击照片查看大图与会议名称、上传时间；无照片时展示空状态提示。</li>
+            </ul>
+            <h4>三、说明</h4>
+            <ul>
+                <li>照片仅保存在当前浏览器本地，主办方端上传后需在同一浏览器查看。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
+</body>
+</html>

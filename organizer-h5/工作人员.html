@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作人员 - 会议管理平台</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-dark: #0047b3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --ink: #1d1d1f;
+            --ink-2: #666;
+            --ink-3: #999;
+            --line: #f0f0f0;
+            --page-bg: #f5f5f5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        button { font-family: inherit; }
+
+        /* ===== 舞台说明（仅宽屏预览用，真机宽度隐藏） ===== */
+        .main { padding: 16px 24px 48px; }
+        .stage-tip {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .stage-tip .st-label { font-size: 13px; color: #86868b; }
+        .stage-tip .st-badge {
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: #fff; border: 1px solid #cfe0f5; border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        /* ===== 手机页面容器（无外框，平铺预览） ===== */
+        .app-container {
+            width: 100%; max-width: 430px; margin: 0 auto;
+            background: var(--page-bg); border-radius: 18px;
+            box-shadow: 0 10px 34px rgba(30, 60, 120, 0.14);
+        }
+        @media (max-width: 540px) {
+            .main { padding: 0; }
+            .stage-tip { display: none; }
+            .app-container { border-radius: 0; box-shadow: none; }
+            .page-top, .status-bar { border-radius: 0; }
+        }
+
+        /* ===== 顶部状态栏（时间/日期/信号/WiFi/电量） ===== */
+        .page-top {
+            position: sticky; top: 0; z-index: 80;
+            border-radius: 18px 18px 0 0;
+        }
+        .status-bar {
+            height: 44px; background: #fff; color: var(--ink);
+            border-radius: 18px 18px 0 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px;
+        }
+        .status-bar .sb-left { display: flex; align-items: baseline; gap: 8px; }
+        .status-bar .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+        .status-bar .sb-date { font-size: 12px; color: var(--ink-2); }
+        .status-bar .sb-right { display: flex; align-items: center; gap: 7px; }
+        .status-bar .sb-signal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+        .status-bar .sb-signal i { width: 3px; border-radius: 1px; background: currentColor; }
+        .status-bar .sb-signal i:nth-child(1) { height: 4px; }
+        .status-bar .sb-signal i:nth-child(2) { height: 6px; }
+        .status-bar .sb-signal i:nth-child(3) { height: 8px; }
+        .status-bar .sb-signal i:nth-child(4) { height: 11px; }
+        .status-bar .sb-wifi { width: 15px; height: 11px; position: relative; display: inline-block; }
+        .status-bar .sb-wifi::before {
+            content: ''; position: absolute; left: 50%; bottom: 0;
+            transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+        }
+        .status-bar .sb-wifi::after {
+            content: ''; position: absolute; left: 50%; bottom: 2px;
+            transform: translateX(-50%);
+            width: 14px; height: 14px; box-sizing: border-box;
+            border-top: 2px solid currentColor; border-radius: 50%;
+        }
+        .status-bar .sb-batt {
+            width: 25px; height: 12px; border: 1.4px solid currentColor;
+            border-radius: 3px; padding: 1.5px; box-sizing: border-box; position: relative;
+        }
+        .status-bar .sb-batt::after {
+            content: ''; position: absolute; right: -3.5px; top: 50%;
+            transform: translateY(-50%);
+            width: 2px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0;
+        }
+        .status-bar .sb-batt i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1px; }
+
+        /* ===== 顶部标题栏（微信小程序风格） ===== */
+        .top-nav {
+            position: relative; height: 50px; background: #fff;
+            border-bottom: 1px solid #ededed;
+            display: flex; align-items: center; padding: 0 12px; justify-content: flex-start; gap: 8px;
+        }
+        .top-nav .nav-back {
+            width: 32px; height: 32px; flex-shrink: 0; border: none; border-radius: 50%;
+            background: transparent; color: var(--ink); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .top-nav .nav-back:hover { background: #f2f2f2; }
+        .top-nav .nav-back:active { transform: scale(0.95); }
+        .top-nav .nav-back svg { width: 18px; height: 18px; }
+        .top-nav .top-nav-title {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 17px; font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none;
+        }
+        .nav-capsule {
+            position: absolute; right: 10px; top: 9px; width: 78px; height: 32px; padding: 0;
+            display: flex; align-items: center; border: 1px solid #e5e5e5; border-radius: 16px;
+            background: rgba(255,255,255,.92); color: #333; overflow: hidden; font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-capsule .cap-more { flex: 1; text-align: center; font-size: 17px; line-height: 1; letter-spacing: 1px; }
+        .nav-capsule .cap-o { width: 43%; display: flex; align-items: center; justify-content: center; border-left: 1px solid #e5e5e5; }
+        .nav-capsule .cap-o i { width: 14px; height: 14px; border: 2px solid #333; border-radius: 50%; position: relative; }
+        .nav-capsule .cap-o i::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #333; border-radius: 50%; }
+        /* ===== 内容区 ===== */
+        .page-body { padding-bottom: 34px; }
+        .hero {
+            padding: 16px 20px 18px; margin: 12px 16px 0;
+            background: #fff; border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        .hero-brand {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 12px; color: var(--ink-2);
+        }
+        .hero-brand .logo-box {
+            width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent);
+        }
+        .hero-brand .logo-box svg { width: 16px; height: 16px; }
+        .hero h1 { margin-top: 10px; font-size: 19px; font-weight: 700; line-height: 1.4; word-break: break-word; }
+        .hero-sub { margin-top: 4px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+        .hero-stats {
+            display: flex; margin-top: 14px; padding: 11px 4px; border-radius: 12px;
+            background: var(--accent-soft);
+        }
+        .hs-item { flex: 1; text-align: center; }
+        .hs-item + .hs-item { border-left: 1px solid rgba(0,102,204,.12); }
+        .hs-item strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--accent); }
+        .hs-item span { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-2); }
+
+        .sec-head {
+            display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+            margin: 18px 16px 0;
+        }
+        .sec-head h2 { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+        .sec-head span { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+
+        /* 工作组卡片（只展示工作组相关信息） */
+        .group-list { margin: 12px 16px 0; display: flex; flex-direction: column; gap: 12px; }
+        .wg-card {
+            padding: 14px 15px; background: #fff; border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        .wg-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .wg-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .wg-ico {
+            width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent-soft); color: var(--accent);
+        }
+        .wg-ico svg { width: 15px; height: 15px; }
+        .wg-title { font-size: 15px; font-weight: 600; color: var(--ink); word-break: break-word; }
+        .wg-count {
+            flex-shrink: 0; padding: 2px 9px; border-radius: 999px;
+            background: var(--accent-soft); color: var(--accent);
+            font-size: 11px; font-weight: 600; white-space: nowrap;
+        }
+        .wg-content {
+            margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: #f7f8fa;
+            font-size: 12px; color: var(--ink-2); line-height: 1.7;
+        }
+        .wg-content em { display: block; font-style: normal; font-size: 10.5px; color: var(--ink-3); margin-bottom: 2px; }
+        .wg-members { margin-top: 11px; }
+        .wg-members-label { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 7px; }
+        .member-list { display: flex; flex-direction: column; gap: 7px; }
+        .member-row {
+            display: flex; align-items: center; gap: 9px;
+            padding: 7px 8px 7px 9px; border-radius: 11px; background: #f7f8fa;
+        }
+        .member-ava {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, var(--accent)); color: #fff;
+            font-size: 13px; font-weight: 600;
+        }
+        .member-row.female .member-ava { background: linear-gradient(150deg, #f472b6, #db2777); }
+        .member-main { flex: 1; min-width: 0; }
+        .member-name {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.4;
+        }
+        .member-gender { font-size: 10.5px; font-weight: 400; color: var(--ink-3); }
+        .member-phone { margin-top: 1px; font-size: 11.5px; color: var(--ink-2); letter-spacing: 0.2px; line-height: 1.4; }
+        .call-btn {
+            flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            height: 30px; padding: 0 10px; border: none; border-radius: 999px;
+            background: var(--accent-soft); color: var(--accent);
+            font-size: 11.5px; font-weight: 600; cursor: pointer;
+            transition: background 0.16s, transform 0.12s; -webkit-tap-highlight-color: transparent;
+        }
+        .call-btn:hover { background: rgba(0, 102, 204, 0.16); }
+        .call-btn:active { transform: scale(0.96); }
+        .call-btn svg { width: 13px; height: 13px; }
+        .group-empty {
+            margin: 12px 16px 0; padding: 34px 16px; background: #fff; border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            text-align: center; font-size: 12px; color: var(--ink-3); line-height: 1.8;
+        }
+        .page-foot { margin: 16px 16px 0; text-align: center; font-size: 11px; color: #b3b7bf; line-height: 1.7; }
+
+        /* ===== 电话拨打确认弹窗 ===== */
+        .call-sheet-mask {
+            position: fixed; inset: 0; z-index: 180; background: rgba(0,0,0,.42);
+            display: none; align-items: flex-end; justify-content: center;
+        }
+        .call-sheet-mask.show { display: flex; }
+        .call-sheet {
+            width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0;
+            overflow: hidden; padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+            box-shadow: 0 -8px 30px rgba(0,0,0,.16);
+        }
+        .cs-head { padding: 14px 4px 12px; text-align: center; border-bottom: 1px solid var(--line); }
+        .cs-head em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-3); }
+        .cs-head strong { display: block; margin-top: 4px; font-size: 17px; color: var(--ink); }
+        .cs-phone { display: block; margin-top: 4px; font-size: 22px; font-weight: 700; letter-spacing: 1px; color: var(--accent); }
+        .cs-btn {
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            width: 100%; height: 46px; margin-top: 14px; border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff;
+            font-size: 15px; font-weight: 600; text-decoration: none;
+            box-shadow: 0 8px 18px rgba(0, 102, 204, 0.24);
+            transition: transform 0.12s; -webkit-tap-highlight-color: transparent;
+        }
+        .cs-btn:active { transform: scale(0.98); }
+        .cs-btn svg { width: 17px; height: 17px; }
+        .cs-cancel {
+            width: 100%; height: 44px; margin-top: 8px; border: none; border-radius: 999px;
+            background: #f5f6f8; color: var(--ink-2); font-size: 14.5px; font-family: inherit; cursor: pointer;
+        }
+        .cs-cancel:active { background: #eceef1; }
+        @media (min-width: 541px) { .call-sheet-mask { padding-bottom: 10px; } .call-sheet { border-radius: 18px; } }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 200;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 10px 16px;
+            background: rgba(29, 29, 31, 0.94); color: #fff; font-size: 12.5px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
+    <div class="stage-tip">
+        <span class="st-label">工作人员 · 主办方小程序</span>
+        <span class="st-badge">主办方小程序</span>
+    </div>
+
+    <div class="app-container">
+
+        <!-- 顶部：状态栏 + 标题栏 + 主办方栏 -->
+        <header class="page-top">
+            <div class="status-bar">
+                <span class="sb-left">
+                    <span class="sb-time" id="sbTime">9:41</span>
+                    <span class="sb-date" id="sbDate">12月21日 星期一</span>
+                </span>
+                <span class="sb-right">
+                    <span class="sb-signal"><i></i><i></i><i></i><i></i></span>
+                    <span class="sb-wifi"></span>
+                    <span class="sb-batt"><i></i></span>
+                </span>
+            </div>
+            <div class="top-nav">
+                <button type="button" class="nav-back" onclick="goBack()" aria-label="返回会议列表">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="top-nav-title">工作人员</div>
+                <button type="button" class="nav-capsule" onclick="showToast('微信小程序胶囊菜单（原型占位）')" aria-label="小程序菜单">
+                    <span class="cap-more">···</span>
+                    <span class="cap-o"><i></i></span>
+                </button>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <section class="hero">
+                <div class="hero-brand">
+                    <span class="logo-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                    <span>xxx会展云 · 主办方中心</span>
+                </div>
+                <h1 id="mtName">艺海国际商贸会议</h1>
+                <div class="hero-stats">
+                    <div class="hs-item"><strong id="sumGroups">0</strong><span>工作组（个）</span></div>
+                    <div class="hs-item"><strong id="sumMembers">0</strong><span>参与人员（人）</span></div>
+                </div>
+            </section>
+
+            <div class="sec-head">
+                <h2>工作组安排</h2>
+                <span id="groupCount">共 0 个工作组</span>
+            </div>
+            <section class="group-list" id="groupList" aria-label="工作组列表"></section>
+
+            <p class="page-foot">工作组与成员信息与主办方后台保持一致<br>原型演示：工作人员均为示例数据</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- 电话拨打确认弹窗 -->
+<div class="call-sheet-mask" id="callSheetMask" onclick="if (event.target === this) closeCallSheet()">
+    <div class="call-sheet" role="dialog" aria-modal="true" aria-labelledby="csName">
+        <div class="cs-head">
+            <em>拨打工作人员电话</em>
+            <strong id="csName"></strong>
+            <span class="cs-phone" id="csPhone"></span>
+        </div>
+        <a class="cs-btn" id="csCallLink" href="javascript:;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>立即拨打</span>
+        </a>
+        <button type="button" class="cs-cancel" onclick="closeCallSheet()">取消</button>
+    </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="t-ico">✓</span><span id="toastText"></span>
+</div>
+
+<script src="h5-data.js"></script>
+<script>
+    /* ── 工具函数 ── */
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    var toastTimer = null;
+    function showToast(msg) {
+        $('toastText').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+    }
+    function refreshStatusBar() {
+        var now = new Date();
+        var week = ['日', '一', '二', '三', '四', '五', '六'];
+        $('sbTime').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
+    }
+    function goBack() {
+        if (window.history.length > 1 && document.referrer) history.back();
+        else location.href = '会议列表.html';
+    }
+    function maskPhone(p) {
+        return p && p.length === 11 ? p.slice(0, 3) + '****' + p.slice(7) : (p || '');
+    }
+
+    /* ── 电话拨打 ── */
+    var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+    function openCallSheet(name, phone) {
+        $('csName').textContent = name || '';
+        $('csPhone').textContent = phone || '未填写手机号';
+        $('csCallLink').href = phone ? 'tel:' + phone : 'javascript:;';
+        $('csCallLink').style.opacity = phone ? '1' : '0.5';
+        $('callSheetMask').classList.add('show');
+    }
+    function closeCallSheet() { $('callSheetMask').classList.remove('show'); }
+
+    /* ── 人员查找（仅取姓名与性别，用于工作组展示） ── */
+    function findStaff(id) {
+        for (var i = 0; i < H5_STAFF.length; i++) if (H5_STAFF[i].id === id) return H5_STAFF[i];
+        return null;
+    }
+    function groupMembers(g) {
+        return (g.members || []).map(findStaff).filter(Boolean);
+    }
+
+    /* ── 会议参数 ── */
+    function applyQuery() {
+        var m = /[?&]meeting=([^&]*)/.exec(location.search);
+        var id = m ? decodeURIComponent(m[1]) : '';
+        for (var i = 0; i < MEETINGS.length; i++) if (MEETINGS[i].id === id) return MEETINGS[i];
+        return MEETINGS[0];
+    }
+
+    var ICON_USERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+
+    /* ── 渲染（只展示工作组相关信息） ── */
+    function render() {
+        var meeting = applyQuery();
+        $('mtName').textContent = meeting ? meeting.name : '';
+        $('sumGroups').textContent = H5_GROUPS.length;
+        $('groupCount').textContent = '共 ' + H5_GROUPS.length + ' 个工作组';
+
+        var unique = {};
+        var html = '';
+        for (var i = 0; i < H5_GROUPS.length; i++) {
+            var g = H5_GROUPS[i];
+            var members = groupMembers(g);
+            var chips = members.length ? members.map(function (s) {
+                unique[s.id] = true;
+                var fem = s.gender === '女';
+                var phone = s.phone || '';
+                return '<div class="member-row' + (fem ? ' female' : '') + '">'
+                    + '<span class="member-ava">' + esc(s.name.charAt(0)) + '</span>'
+                    + '<div class="member-main">'
+                    +   '<div class="member-name"><span>' + esc(s.name) + '</span>' + (s.gender ? '<span class="member-gender">' + esc(s.gender) + '</span>' : '') + '</div>'
+                    +   '<div class="member-phone">' + esc(maskPhone(phone) || '未填写手机号') + '</div>'
+                    + '</div>'
+                    + '<button type="button" class="call-btn" onclick="openCallSheet(\'' + esc(s.name) + '\', \'' + esc(phone) + '\')" aria-label="拨打 ' + esc(s.name) + ' 电话">' + ICON_PHONE + '<span>拨打</span></button>'
+                    + '</div>';
+            }).join('') : '<span class="member-gender">暂无成员</span>';
+            html += '<article class="wg-card">'
+                + '<div class="wg-top">'
+                +   '<div class="wg-title-wrap"><span class="wg-ico">' + ICON_USERS + '</span><span class="wg-title">' + esc(g.name) + '</span></div>'
+                +   '<span class="wg-count">' + members.length + ' 人</span>'
+                + '</div>'
+                + '<div class="wg-content"><em>工作内容</em>' + esc(g.content || '未填写工作内容') + '</div>'
+                + '<div class="wg-members"><span class="wg-members-label">工作组成员</span><div class="member-list">' + chips + '</div></div>'
+                + '</article>';
+        }
+        $('sumMembers').textContent = Object.keys(unique).length;
+        $('groupList').innerHTML = html || '<div class="group-empty">暂无工作组信息</div>';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && $('callSheetMask').classList.contains('show')) closeCallSheet();
+    });
+
+    /* ── 初始化 ── */
+    refreshStatusBar();
+    render();
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>工作人员</strong>：查看单场会议的工作分组及成员联系方式，由会议列表卡片「工作人员」进入，携带会议参数。</li>
+                <li><strong>数据来源</strong>：取自 <code>h5-data.js</code> 的 <code>H5_STAFF</code> / <code>H5_GROUPS</code>，与主办方后台「工作人员管理」一致。</li>
+            </ul>
+            <h4>二、展示内容</h4>
+            <ul>
+                <li><strong>工作分组</strong>：展示组名、人数及工作内容。</li>
+                <li><strong>成员信息</strong>：展示姓名、性别与脱敏手机号。</li>
+                <li><strong>呼叫</strong>：点击成员「拨打」弹出拨号确认，调用 <code>tel:</code> 拨号。</li>
+            </ul>
+            <h4>三、说明</h4>
+            <ul>
+                <li>仅展示工作分组与成员联络信息，不含其他人员管理操作。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
+</body>
+</html>

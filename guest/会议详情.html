@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>会议详情 - 2026 未来科技峰会</title>
     <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
     <style>
         :root {
             --accent: #0066cc;
@@ -455,6 +456,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
                     <span>会议报名</span>
                 </button>
+                <button type="button" class="nav-item" onclick="navTo('onsite')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <span>会议现场</span>
+                </button>
             </div>
         </header>
 
@@ -579,6 +584,8 @@
             else { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); } }
         } else if (target === 'signup') {
             location.href = '报名.html';
+        } else if (target === 'onsite') {
+            location.href = '会议现场.html';
         }
     }
     document.addEventListener('click', function (e) {
@@ -957,5 +964,32 @@
     applyRoute();
 </script>
 <script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>参会用户端会议详情</strong>：参会者查看会议议程、嘉宾与议程详情，可进入报名与会议现场。</li>
+                <li><strong>顶部栏</strong>：蓝色标题栏 + 汉堡导航菜单（首页 / 会议详情 / 会议报名 / 会议现场）+ 登录状态展示。</li>
+            </ul>
+            <h4>二、主要内容</h4>
+            <ul>
+                <li><strong>会议头图</strong>：展示会议名称、时间与地点。</li>
+                <li><strong>议程列表</strong>：点击议程进入详情，可查看时间轴、环节介绍、资料下载与嘉宾阵容。</li>
+                <li><strong>登录</strong>：手机号 + 验证码（演示验证码 123456）模拟登录，登录后顶部展示脱敏手机号。</li>
+            </ul>
+            <h4>三、导航菜单</h4>
+            <ul>
+                <li>「会议报名」跳转报名页，「会议现场」跳转现场照片页；「首页」为原型占位提示。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
 </body>
 </html>

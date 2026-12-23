@@ -111,14 +111,7 @@
         .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
         .btn-primary:active { transform: scale(0.98); }
         .btn-primary svg { width: 15px; height: 15px; }
-        .btn-primary.no-permission,
-        .btn-primary.no-permission:hover,
-        .btn-primary.no-permission:active {
-            background: #e9edf2; color: #9aa0a8; box-shadow: none; cursor: not-allowed; transform: none;
-        }
         .publish-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-        .publish-tip { display: none; font-size: 12px; color: #a36413; }
-        .publish-tip.show { display: inline-flex; }
         .btn-plain {
             height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border);
             background: #fff; color: var(--ink-muted); font-size: 13.5px; font-weight: 500;
@@ -943,7 +936,6 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
                     发布会议
                 </button>
-                <span class="publish-tip" id="publishTip">体验版无发布权限，升级基础版后可发布</span>
             </div>
         </div>
 
@@ -1351,10 +1343,10 @@
                 <h4>一、页面入口与顶部栏</h4>
                 <ul>
                     <li><strong>页面入口</strong>：从会议概览「会议配置向导 › 会议主页配置 › 去配置」或左侧「会议配置向导 › 会议主页配置」进入本页；也可从外层「会议功能目录 › 会议主页配置」进入。</li>
-                    <li><strong>版本权限</strong>：体验版可进入本页并使用模块化编辑器配置会议主页，但右上角「发布会议」无权限；升级为基础版后才可发布。版本由会议管理页的「模拟后台升级为基础版」按钮控制，状态在同一浏览器内各页面共享。</li>
+                    <li><strong>版本说明</strong>：体验版与基础版均可进入本页配置并发布会议主页，发布不受版本限制；体验版的限制在于仅可创建 1 个会议（由新建会议页控制）。版本由会议管理页的「模拟后台升级为基础版」按钮控制，状态在同一浏览器内各页面共享。</li>
                     <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
                     <li><strong>面包屑</strong>：首页 › 会议管理 › 会议概览 › 会议主页配置，其中「会议管理」「会议概览」可点击跳转。</li>
-                    <li><strong>发布会议</strong>：页面右上角「发布会议」按钮用于发布当前会议主页配置；体验版点击提示无发布权限，升级基础版后可发布，未添加任何模块时会提示先添加模块。</li>
+                    <li><strong>发布会议</strong>：页面右上角「发布会议」按钮用于发布当前会议主页配置；各版本均可发布，未添加任何模块时会提示先添加模块。</li>
                 </ul>
                 <h4>二、三栏编辑器布局</h4>
                 <ul>
@@ -2686,26 +2678,8 @@
             }
         }
 
-        /* ── 发布会议：体验版可配置但无发布权限，基础版可发布 ── */
-        var PLAN_KEY = 'xxhy_plan_version';
-        function getAccountPlan() {
-            try { return localStorage.getItem(PLAN_KEY) === 'basic' ? 'basic' : 'trial'; } catch (err) { return 'trial'; }
-        }
-        function syncPublishPermission() {
-            var basic = getAccountPlan() === 'basic';
-            var btn = document.getElementById('publishBtn');
-            var tip = document.getElementById('publishTip');
-            if (!btn) return;
-            btn.classList.toggle('no-permission', !basic);
-            btn.setAttribute('aria-disabled', basic ? 'false' : 'true');
-            btn.title = basic ? '发布当前会议主页配置' : '体验版无发布会议权限，升级基础版后可发布';
-            if (tip) tip.classList.toggle('show', !basic);
-        }
+        /* ── 发布会议：体验版与基础版均可发布，不受版本限制 ── */
         function publishMeeting() {
-            if (getAccountPlan() !== 'basic') {
-                showToast('当前为体验版，暂无发布会议权限，升级基础版后可发布');
-                return;
-            }
             if (!pageState.carousel.added) {
                 showToast('请先从左侧模块列表添加模块到页面后再发布');
                 return;
@@ -2741,9 +2715,6 @@
         syncModuleItem();
         renderCanvas();
         syncSettings();
-        syncPublishPermission();
-        window.addEventListener('pageshow', syncPublishPermission);
-        window.addEventListener('storage', syncPublishPermission);
     </script>
     <script src="../asset/admin-sidebar.js"></script>
 </body>

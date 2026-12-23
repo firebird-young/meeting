@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>会议报名 - 2026 未来科技峰会</title>
     <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
     <style>
         :root {
             --accent: #0066cc;
@@ -234,6 +235,25 @@
         .field-err { display: none; margin-top: 5px; font-size: 11.5px; color: var(--danger); line-height: 1.5; }
         .field.invalid .field-err { display: block; }
 
+        /* ===== 参会人信息分组 ===== */
+        .person-card {
+            padding: 12px 12px 2px; margin-bottom: 12px;
+            border: 1px solid #edf0f5; border-radius: 12px; background: #fcfdff;
+        }
+        .person-card:last-child { margin-bottom: 0; }
+        .person-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .person-title { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .person-badge {
+            width: 21px; height: 21px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(0, 102, 204, 0.1); color: var(--accent); font-size: 11.5px; font-weight: 700;
+        }
+        .person-tag { font-size: 10.5px; color: var(--ink-3); }
+        /* 结果页逐人信息展示 */
+        .person-info-block { margin-top: 2px; padding: 10px 0 2px; border-top: 1px solid var(--line); }
+        .person-info-block:first-of-type { border-top: none; }
+        .person-info-title { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+
         /* ===== 协议与提交 ===== */
         .agree {
             display: flex; align-items: flex-start; gap: 8px; margin: 16px 16px 0;
@@ -446,6 +466,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
                     <span>会议报名</span>
                 </button>
+                <button type="button" class="nav-item" onclick="navTo('onsite')" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <span>会议现场</span>
+                </button>
             </div>
         </header>
 
@@ -491,8 +515,8 @@
 
                 <div class="card">
                     <div class="card-head">
-                        <span class="card-title">报名信息</span>
-                        <span class="card-sub">带 * 为必填项</span>
+                        <span class="card-title">参会人信息</span>
+                        <span class="card-sub" id="fieldsSub">共 1 位 · 带 * 为必填项</span>
                     </div>
                     <div id="fieldsBox"></div>
                 </div>
@@ -604,6 +628,8 @@
             location.href = '会议详情.html';
         } else if (target === 'signup') {
             try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+        } else if (target === 'onsite') {
+            location.href = '会议现场.html';
         }
     }
     document.addEventListener('click', function (e) {
@@ -725,10 +751,11 @@
     var state = {
         count: 1,
         status: 'form',     // form | pending | approved
-        record: null
+        record: null,
+        people: [{}]        // 每位参会人填写的信息（按索引 0..count-1）
     };
 
-    /* ── 报名人数 ── */
+    /* ── 报名人数（选择几人即生成几份参会人信息） ── */
     function syncCount() {
         if (!FORM_CONFIG.multi) {
             $('countCard').style.display = 'none';
@@ -742,45 +769,75 @@
         $('countMinus').disabled = state.count <= 1;
         $('countPlus').disabled = state.count >= FORM_CONFIG.maxCount;
         $('countLimit').textContent = '最多 ' + FORM_CONFIG.maxCount + ' 人 / 次';
-        $('countHint').textContent = '已开启一次性报名多人，单次最多可为 ' + FORM_CONFIG.maxCount + ' 人报名';
+        $('countHint').textContent = '选择 ' + state.count + ' 人，请依次填写 ' + state.count + ' 位参会人的信息（单次最多 ' + FORM_CONFIG.maxCount + ' 人）';
     }
     function stepCount(d) {
+        savePeople();
         state.count += d;
         syncCount();
+        syncPeople();
+        renderFields();
     }
 
-    /* ── 表单字段渲染 ── */
-    function fieldHtml(f) {
-        var id = 'f_' + f.key;
+    /* ── 表单字段渲染（每位参会人一份完整字段） ── */
+    function fieldHtml(f, idx) {
+        var id = 'f_' + idx + '_' + f.key;
+        var val = state.people[idx] && state.people[idx][f.key] ? state.people[idx][f.key] : '';
         var req = f.required ? '<span class="req">*</span>' : '';
         var max = f.maxlength ? ' maxlength="' + f.maxlength + '"' : '';
         var ph = esc(f.placeholder || ('请输入' + f.name));
         var ctrl;
         if (f.type === 'textarea') {
-            ctrl = '<textarea class="input" id="' + id + '" data-key="' + f.key + '" rows="3" maxlength="300" placeholder="' + ph + '"></textarea>';
+            ctrl = '<textarea class="input" id="' + id + '" data-idx="' + idx + '" data-key="' + f.key + '" rows="3" maxlength="300" placeholder="' + ph + '">' + esc(val) + '</textarea>';
         } else if (f.type === 'select') {
-            ctrl = '<div class="select-wrap"><select class="input" id="' + id + '" data-key="' + f.key + '">'
-                + '<option value="">请选择' + esc(f.name) + '</option>'
-                + (f.options || []).map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('')
-                + '</select></div>';
+            var opts = '<option value="">请选择' + esc(f.name) + '</option>'
+                + (f.options || []).map(function (o) { return '<option value="' + esc(o) + '"' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
+            ctrl = '<div class="select-wrap"><select class="input" id="' + id + '" data-idx="' + idx + '" data-key="' + f.key + '">'
+                + opts + '</select></div>';
         } else {
             var inputType = f.type === 'tel' ? 'tel' : (f.type === 'email' ? 'email' : (f.type === 'number' ? 'number' : 'text'));
             var extra = inputType === 'number' ? ' min="1" max="120" inputmode="numeric"' : (inputType === 'tel' ? ' inputmode="numeric"' : '');
-            ctrl = '<input class="input" id="' + id + '" data-key="' + f.key + '" type="' + inputType + '"' + max + extra + ' autocomplete="off" placeholder="' + ph + '">';
+            ctrl = '<input class="input" id="' + id + '" data-idx="' + idx + '" data-key="' + f.key + '" type="' + inputType + '"' + max + extra + ' autocomplete="off" placeholder="' + ph + '" value="' + esc(val) + '">';
         }
-        return '<div class="field" data-field="' + f.key + '">'
+        return '<div class="field" data-idx="' + idx + '" data-field="' + f.key + '">'
             + '<label class="field-label" for="' + id + '">' + esc(f.name) + req + '</label>'
             + ctrl
             + '<p class="field-err"></p>'
             + '</div>';
     }
+    function personCardHtml(idx) {
+        var defs = FORM_CONFIG.fields.filter(function (f) { return f.enabled; });
+        return '<div class="person-card" data-idx="' + idx + '">'
+            + '<div class="person-head">'
+            +   '<span class="person-title"><span class="person-badge">' + (idx + 1) + '</span>参会人 ' + (idx + 1) + '</span>'
+            +   '<span class="person-tag">' + (idx === 0 ? '报名联系人' : '同行参会人') + '</span>'
+            + '</div>'
+            + defs.map(function (f) { return fieldHtml(f, idx); }).join('')
+            + '</div>';
+    }
+    function syncPeople() {
+        while (state.people.length < state.count) state.people.push({});
+        if (state.people.length > state.count) state.people.length = state.count;
+    }
+    function savePeople() {
+        document.querySelectorAll('#fieldsBox .input[data-idx]').forEach(function (el) {
+            var idx = Number(el.getAttribute('data-idx'));
+            var key = el.getAttribute('data-key');
+            if (!state.people[idx]) state.people[idx] = {};
+            state.people[idx][key] = String(el.value || '').trim();
+        });
+    }
     function renderFields() {
-        $('fieldsBox').innerHTML = FORM_CONFIG.fields.filter(function (f) { return f.enabled; }).map(fieldHtml).join('');
+        syncPeople();
+        var html = '';
+        for (var i = 0; i < state.count; i++) html += personCardHtml(i);
+        $('fieldsBox').innerHTML = html;
+        $('fieldsSub').textContent = '共 ' + state.count + ' 位 · 带 * 为必填项';
     }
 
     /* ── 校验与提交 ── */
-    function setFieldError(key, msg) {
-        var wrap = document.querySelector('.field[data-field="' + key + '"]');
+    function setFieldError(idx, key, msg) {
+        var wrap = document.querySelector('.field[data-idx="' + idx + '"][data-field="' + key + '"]');
         if (!wrap) return;
         wrap.classList.toggle('invalid', !!msg);
         var err = wrap.querySelector('.field-err');
@@ -808,23 +865,27 @@
         }
         var firstInvalid = null;
         var defs = FORM_CONFIG.fields.filter(function (f) { return f.enabled; });
-        var values = {};
-        defs.forEach(function (f) {
-            var el = $('f_' + f.key);
-            if (!el) return;
-            var v = String(el.value || '').trim();
-            values[f.key] = v;
-            var msg = '';
-            if (f.required && !v) {
-                msg = '请输入' + f.name;
-            } else if (f.key === 'age' && v && (!/^\d+$/.test(v) || Number(v) < 1 || Number(v) > 120)) {
-                msg = '请输入 1-120 之间的年龄';
-            }
-            if (msg) {
-                setFieldError(f.key, msg);
-                if (!firstInvalid) firstInvalid = document.querySelector('.field[data-field="' + f.key + '"]');
-            }
-        });
+        var people = [];
+        for (var i = 0; i < state.count; i++) {
+            var values = {};
+            defs.forEach(function (f) {
+                var el = $('f_' + i + '_' + f.key);
+                if (!el) return;
+                var v = String(el.value || '').trim();
+                values[f.key] = v;
+                var msg = '';
+                if (f.required && !v) {
+                    msg = '请填写参会人 ' + (i + 1) + ' 的' + f.name;
+                } else if (f.key === 'age' && v && (!/^\d+$/.test(v) || Number(v) < 1 || Number(v) > 120)) {
+                    msg = '参会人 ' + (i + 1) + ' 的年龄需为 1-120 之间';
+                }
+                if (msg) {
+                    setFieldError(i, f.key, msg);
+                    if (!firstInvalid) firstInvalid = document.querySelector('.field[data-idx="' + i + '"][data-field="' + f.key + '"]');
+                }
+            });
+            people.push(values);
+        }
         if (!$('agree').checked) {
             $('agreeLabel').classList.add('invalid');
             $('formErr').textContent = '请先阅读并同意《报名须知》';
@@ -834,14 +895,16 @@
             try { firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { firstInvalid.scrollIntoView(); }
             return;
         }
+        state.people = people;
         state.record = {
             id: makeRegNo(),
             count: FORM_CONFIG.multi ? state.count : 1,
             phone: guestUser,
-            name: values.name || '',
+            name: people[0] && people[0].name ? people[0].name : '',
             time: fmtNow(),
             status: 'pending',
-            values: values
+            values: people[0] || {},
+            people: people
         };
         state.status = 'pending';
         showResult();
@@ -869,21 +932,31 @@
             }
         });
     }
+    function infoRowHtml(it) {
+        return '<div class="info-row"><span>' + esc(it.k) + '</span><strong' + (it.empty ? ' class="muted"' : '') + '>' + esc(it.v) + '</strong></div>';
+    }
     function infoRowsHtml(r) {
-        var lines = [];
-        lines.push({ k: '报名人', v: r.name });
-        lines.push({ k: '手机号', v: maskPhone(r.phone) });
-        lines.push({ k: '报名人数', v: r.count + ' 人' });
-        lines.push({ k: '提交时间', v: r.time });
-        if (state.status === 'approved' && r.reviewTime) lines.push({ k: '审核通过时间', v: r.reviewTime });
-        FORM_CONFIG.fields.forEach(function (f) {
-            if (!f.enabled || f.key === 'name') return;
-            var v = r.values[f.key] || '';
-            lines.push({ k: f.name, v: v || '未填写', empty: !v });
+        var html = '';
+        var common = [];
+        common.push({ k: '报名人', v: r.name });
+        common.push({ k: '手机号', v: maskPhone(r.phone) });
+        common.push({ k: '报名人数', v: r.count + ' 人' });
+        common.push({ k: '提交时间', v: r.time });
+        if (state.status === 'approved' && r.reviewTime) common.push({ k: '审核通过时间', v: r.reviewTime });
+        html += common.map(infoRowHtml).join('');
+        var defs = FORM_CONFIG.fields.filter(function (f) { return f.enabled; });
+        var people = Array.isArray(r.people) && r.people.length ? r.people : [r.values || {}];
+        people.forEach(function (p, idx) {
+            var lines = defs.map(function (f) {
+                var v = p[f.key] || '';
+                return { k: f.name, v: v || '未填写', empty: !v };
+            });
+            html += '<div class="person-info-block">'
+                + '<div class="person-info-title">参会人 ' + (idx + 1) + (idx === 0 ? '（报名联系人）' : '') + '</div>'
+                + lines.map(infoRowHtml).join('')
+                + '</div>';
         });
-        return lines.map(function (it) {
-            return '<div class="info-row"><span>' + esc(it.k) + '</span><strong' + (it.empty ? ' class="muted"' : '') + '>' + esc(it.v) + '</strong></div>';
-        }).join('');
+        return html;
     }
     function renderResult() {
         var r = state.record;
@@ -1047,5 +1120,32 @@
     updateSteps();
 </script>
 <script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>参会用户端会议报名</strong>：参会者填写报名信息提交报名，支持「选几个人，就填几个人的信息」。</li>
+                <li><strong>顶部栏</strong>：蓝色标题栏 + 汉堡导航菜单（首页 / 会议详情 / 会议报名 / 会议现场）+ 登录状态展示。</li>
+            </ul>
+            <h4>二、多人报名</h4>
+            <ul>
+                <li><strong>人数选择</strong>：选择报名人数后动态生成对应份数的参会人表单，切换人数时保留已填写内容。</li>
+                <li><strong>表单字段</strong>：姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍；逐人校验必填项。</li>
+                <li><strong>提交结果</strong>：按参会人逐位展示报名成功信息。</li>
+            </ul>
+            <h4>三、说明</h4>
+            <ul>
+                <li>登录与报名提交均为原型演示，不写入真实后台数据；「会议现场」入口可查看主办方上传的现场照片。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
 </body>
 </html>

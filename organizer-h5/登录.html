@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>主办方登录 - 会议管理平台</title>
     <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
     <style>
         :root {
             --accent: #0066cc;
@@ -454,5 +455,33 @@
     refreshStatusBar();
 </script>
 <script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>适用端</strong>：主办方小程序登录页，主办方通过手机号与密码登录进入「会议列表」。</li>
+                <li><strong>顶部栏</strong>：白色手机状态栏 + 标题栏 + 微信小程序胶囊菜单（原型占位）。</li>
+            </ul>
+            <h4>二、登录表单</h4>
+            <ul>
+                <li><strong>手机号</strong>：必填，校验 11 位手机号格式。</li>
+                <li><strong>登录密码</strong>：必填，至少 6 位，支持「显示 / 隐藏」切换。</li>
+                <li><strong>忘记密码</strong>：点击提示原型演示使用短信验证码重置。</li>
+            </ul>
+            <h4>三、提交与演示说明</h4>
+            <ul>
+                <li><strong>登录校验</strong>：输入合法的手机号与 6 位以上密码即可登录成功并跳转会议列表；失败时在字段下方红字提示。</li>
+                <li><strong>原型说明</strong>：登录为前端模拟，不连接真实账号体系。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
 </body>
 </html>

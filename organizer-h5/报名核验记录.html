@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>报名签到记录 - 会议管理平台</title>
     <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
     <style>
         :root {
             --accent: #0066cc;
@@ -264,6 +265,11 @@
             font-size: 11.5px; color: var(--ink-3); line-height: 1.5;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
+        .rg-names {
+            display: block; margin-top: 3px;
+            font-size: 11px; color: var(--accent); line-height: 1.5;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
         .rg-info {
             display: flex; gap: 10px; margin-top: 10px; padding: 8px 10px;
             border-radius: 10px; background: #f7f8fa;
@@ -384,6 +390,35 @@
         .dg-item em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-3); margin-bottom: 2px; line-height: 1.5; }
         .dg-val { font-size: 13px; color: var(--ink); line-height: 1.65; word-break: break-word; }
         .dg-val.muted { color: #b3b7bf; }
+        /* 逐人参会人信息 */
+        .people-sec { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+        .people-sec-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            margin-bottom: 10px;
+        }
+        .people-sec-head h4 { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+        .people-sec-head span { font-size: 11px; color: var(--ink-3); }
+        .person-block {
+            padding: 11px 12px; margin-bottom: 9px; border-radius: 11px;
+            background: #f7f9fc; border: 1px solid #edf1f7;
+        }
+        .person-block:last-child { margin-bottom: 0; }
+        .person-block-head {
+            display: flex; align-items: center; gap: 7px; margin-bottom: 9px;
+        }
+        .person-num {
+            width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+        }
+        .person-block-head strong { font-size: 13px; font-weight: 600; color: var(--ink); }
+        .person-block-head .p-role { font-size: 10.5px; color: var(--ink-3); }
+        .person-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+        .pg-item { min-width: 0; }
+        .pg-item.full { grid-column: 1 / -1; }
+        .pg-item em { display: block; font-style: normal; font-size: 10.5px; color: var(--ink-3); margin-bottom: 1px; line-height: 1.5; }
+        .pg-val { font-size: 12.5px; color: var(--ink); line-height: 1.6; word-break: break-word; }
+        .pg-val.muted { color: #b3b7bf; }
 
         /* ===== 轻提示 ===== */
         .toast {
@@ -433,43 +468,6 @@
         .hs-item span { color: var(--ink-2) !important; }
         .filter-card { margin: 12px 16px 0 !important; box-shadow: 0 2px 10px rgba(0,0,0,.05) !important; }
         .check-badge.on, .sheet-btn.primary { background: var(--accent) !important; box-shadow: none !important; }
-        .org-bar {
-            display: flex; align-items: center; gap: 9px; width: 100%; height: 44px;
-            padding: 0 16px; border: none; border-bottom: 1px solid #ededed; background: #fff;
-            font-family: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
-        }
-        .org-bar .org-avatar {
-            width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
-            display: inline-flex; align-items: center; justify-content: center;
-            background: var(--accent); color: #fff; font-size: 12px; font-weight: 600;
-        }
-        .org-bar .org-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .org-bar .org-label { font-size: 11px; color: var(--ink-3); }
-        .org-bar .org-caret { color: var(--ink-3); font-size: 14px; }
-        .org-sheet-mask {
-            position: fixed; inset: 0; z-index: 180; background: rgba(0,0,0,.42);
-            display: none; align-items: flex-end; justify-content: center;
-        }
-        .org-sheet-mask.show { display: flex; }
-        .org-sheet {
-            width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0;
-            overflow: hidden; padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
-            box-shadow: 0 -8px 30px rgba(0,0,0,.16);
-        }
-        .os-head { display: flex; align-items: center; gap: 10px; padding: 14px 10px 12px; border-bottom: 1px solid var(--line); }
-        .os-avatar {
-            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-            background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center;
-            font-size: 15px; font-weight: 600;
-        }
-        .os-info { display: flex; flex-direction: column; gap: 2px; }
-        .os-info strong { font-size: 14px; color: var(--ink); }
-        .os-info span { font-size: 11.5px; color: var(--ink-3); }
-        .os-item { width: 100%; height: 48px; border: none; background: transparent; font-size: 15px; font-family: inherit; color: var(--ink); cursor: pointer; border-radius: 10px; }
-        .os-item.danger { color: #e5484d; }
-        .os-item.cancel { margin-top: 4px; color: var(--ink-2); background: #f5f6f8; }
-        .os-item:active { background: #f2f3f5; }
-        @media (min-width: 541px) { .org-sheet-mask { padding-bottom: 10px; } .org-sheet { border-radius: 18px; } }
     </style>
 </head>
 <body>
@@ -506,12 +504,6 @@
                     <span class="cap-o"><i></i></span>
                 </button>
             </div>
-            <button type="button" class="org-bar" onclick="openOrgSheet()" aria-label="当前主办方：艺海科技">
-                <span class="org-avatar">艺</span>
-                <span class="org-label">当前主办方</span>
-                <span class="org-name">艺海科技</span>
-                <span class="org-caret">›</span>
-            </button>
         </header>
 
         <div class="page-body">
@@ -589,18 +581,6 @@
     </div>
 </div>
 
-<!-- 主办方信息与退出登录弹窗 -->
-<div class="org-sheet-mask" id="orgSheetMask" onclick="if (event.target === this) closeOrgSheet()">
-    <div class="org-sheet" role="dialog" aria-modal="true" aria-labelledby="orgSheetName">
-        <div class="os-head">
-            <span class="os-avatar">艺</span>
-            <div class="os-info"><strong id="orgSheetName">艺海科技</strong><span>138****8888</span></div>
-        </div>
-        <button type="button" class="os-item danger" onclick="logoutMiniProgram()">退出登录</button>
-        <button type="button" class="os-item cancel" onclick="closeOrgSheet()">取消</button>
-    </div>
-</div>
-
 <!-- 轻提示 -->
 <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="t-ico">✓</span><span id="toastText"></span>
@@ -629,15 +609,6 @@
         toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
     }
 
-    /* ── 主办方信息与退出登录 ── */
-    function openOrgSheet() { $('orgSheetMask').classList.add('show'); }
-    function closeOrgSheet() { $('orgSheetMask').classList.remove('show'); }
-    function logoutMiniProgram() {
-        closeOrgSheet();
-        showToast('已退出登录');
-        setTimeout(function () { location.href = '登录.html'; }, 300);
-    }
-
     /* ── 状态栏时间 / 日期 ── */
     function refreshStatusBar() {
         var now = new Date();
@@ -660,6 +631,11 @@
         var list = attendees();
         for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
         return null;
+    }
+    /* 多人报名返回 people 明细，单人/旧数据回退为按联系人构造一条 */
+    function peopleOf(a) {
+        if (Array.isArray(a.people) && a.people.length) return a.people;
+        return [{ name: a.name, company: a.company, position: a.position }];
     }
 
     /* ── 会议统计：报名人数（含随行） / 已签到人数 / 签到率 ── */
@@ -740,11 +716,16 @@
     function cardHtml(a) {
         var sub = [a.position, a.company].filter(Boolean).join(' · ');
         var isIn = !!a.verified;
+        var people = peopleOf(a);
+        var namesLine = people.length > 1
+            ? '<span class="rg-names">参会人：' + esc(people.map(function (p) { return p.name; }).join('、')) + '</span>'
+            : '';
         return '<a class="rg-card" href="javascript:;" onclick="openDetail(\'' + a.id + '\')" aria-label="查看 ' + esc(a.name) + ' 的报名与签到详情">'
             + '<div class="rg-head">'
             +   '<span class="rg-ava">' + esc(a.name.charAt(0)) + '</span>'
             +   '<div class="rg-main"><strong>' + esc(a.name) + '<em class="rg-count">' + a.count + ' 人</em></strong>'
             +     (sub ? '<span class="rg-sub">' + esc(sub) + '</span>' : '')
+            +     namesLine
             +   '</div>'
             +   '<span class="check-badge ' + (isIn ? 'on' : 'off') + '">' + (isIn ? ICON.check : ICON.clock) + (isIn ? '已签到' : '未签到') + '</span>'
             + '</div>'
@@ -770,7 +751,10 @@
             if (vf === 'in' && !a.verified) return false;
             if (vf === 'out' && a.verified) return false;
             if (kw) {
-                var hay = (a.name + ' ' + a.company + ' ' + a.phone + ' ' + a.code).toLowerCase();
+                var pText = peopleOf(a).map(function (p) {
+                    return [p.name, p.company, p.position, p.industry].filter(Boolean).join(' ');
+                }).join(' ');
+                var hay = (a.name + ' ' + a.company + ' ' + a.phone + ' ' + a.code + ' ' + pText).toLowerCase();
                 if (hay.indexOf(kw) === -1) return false;
             }
             return true;
@@ -806,13 +790,12 @@
     function renderDetail() {
         var a = findAttendee(state.detailId);
         if (!a) return;
+        var people = peopleOf(a);
         var sub = [a.position, a.company].filter(Boolean).join(' · ');
         var isIn = !!a.verified;
         var items = [
-            { k: '报名人', v: a.name },
+            { k: '报名人（联系人）', v: a.name },
             { k: '手机号', v: a.phone },
-            { k: '所属单位', v: a.company || '未填写', full: true },
-            { k: '职位', v: a.position || '未填写' },
             { k: '报名人数', v: a.count + ' 人' },
             { k: '报名编号', v: a.code },
             { k: '提交时间', v: a.submitTime },
@@ -820,6 +803,34 @@
             { k: '签到状态', html: '<span class="check-badge ' + (isIn ? 'on' : 'off') + '">' + (isIn ? ICON.check : ICON.clock) + (isIn ? '已签到' : '未签到') + '</span>' },
             { k: '签到时间', v: isIn ? (a.verifyTime || '—') : '尚未签到', muted: !isIn }
         ];
+        var peopleHtml = '<div class="people-sec">'
+            + '<div class="people-sec-head"><h4>参会人信息</h4><span>共 ' + people.length + ' 位 · 选几人填几人</span></div>'
+            + people.map(function (p, idx) {
+                var fields = [
+                    { k: '姓名', v: p.name },
+                    { k: '年龄', v: p.age },
+                    { k: '所属公司', v: p.company },
+                    { k: '职位', v: p.position },
+                    { k: '行业', v: p.industry },
+                    { k: '公司介绍', v: p.companyIntro, full: true },
+                    { k: '个人介绍', v: p.selfIntro, full: true }
+                ];
+                return '<div class="person-block">'
+                    + '<div class="person-block-head">'
+                    +   '<span class="person-num">' + (idx + 1) + '</span>'
+                    +   '<strong>' + esc(p.name || '参会人 ' + (idx + 1)) + '</strong>'
+                    +   '<span class="p-role">' + (idx === 0 ? '报名联系人' : '同行参会人') + '</span>'
+                    + '</div>'
+                    + '<div class="person-grid">'
+                    +   fields.map(function (f) {
+                            var v = f.v || '';
+                            return '<div class="pg-item' + (f.full ? ' full' : '') + '"><em>' + esc(f.k) + '</em>'
+                                + '<div class="pg-val' + (v ? '' : ' muted') + '">' + esc(v || '未填写') + '</div></div>';
+                        }).join('')
+                    + '</div>'
+                    + '</div>';
+            }).join('')
+            + '</div>';
         var html = '<div class="detail-top">'
             + '<span class="rg-ava">' + esc(a.name.charAt(0)) + '</span>'
             + '<div class="rg-main"><strong>' + esc(a.name) + '<em class="rg-count">' + a.count + ' 人</em></strong>'
@@ -831,7 +842,8 @@
                 var val = it.html || '<div class="dg-val' + (it.muted ? ' muted' : '') + '">' + esc(it.v || '未填写') + '</div>';
                 return '<div class="dg-item' + (it.full ? ' full' : '') + '"><em>' + esc(it.k) + '</em>' + val + '</div>';
             }).join('')
-            + '</div>';
+            + '</div>'
+            + peopleHtml;
         $('detailBody').innerHTML = html;
     }
 
@@ -842,8 +854,7 @@
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
-        if ($('orgSheetMask').classList.contains('show')) closeOrgSheet();
-        else if ($('detailMask').classList.contains('show')) closeDetail();
+        if ($('detailMask').classList.contains('show')) closeDetail();
     });
 
     /* ── 初始化 ── */
@@ -855,5 +866,32 @@
     if (invalidMeeting) showToast('未找到该会议，已展示「' + getMeeting(state.meetingId).name + '」的记录');
 </script>
 <script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>报名核验记录</strong>：查看单场会议的报名与签到核验情况，由会议列表卡片「核验记录」进入，携带会议参数。</li>
+                <li><strong>数据联动</strong>：读取 <code>h5-data.js</code> 报名数据及扫码核验写入的 localStorage（<code>xxhy_h5_verify_v1</code>）。</li>
+            </ul>
+            <h4>二、统计与列表</h4>
+            <ul>
+                <li><strong>汇总统计</strong>：报名人数（含随行）、已核验人数、核验率。</li>
+                <li><strong>多人报名</strong>：一条报名可含多位参会人，卡片显示姓名预览，搜索覆盖所有参会人姓名、公司、职位与行业。</li>
+                <li><strong>查看详情</strong>：逐位展示每位参会人的完整信息与核验状态。</li>
+            </ul>
+            <h4>三、说明</h4>
+            <ul>
+                <li>核验状态随会议列表页扫码核验实时更新，刷新可见最新结果。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
 </body>
 </html>

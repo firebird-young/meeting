@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>行业管理 - xxx会务云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #e0e0e0;
+            --radius-pill: 9999px;
+            --radius-card: 18px;
+            --shadow-card: 0 0 0 1px rgba(0,0,0,0.06);
+            --font: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font); background: var(--bg); color: var(--ink);
+            min-height: 100vh; -webkit-font-smoothing: antialiased;
+        }
+        .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb a { color: var(--ink-subtle); text-decoration: none; }
+        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+        .main { padding: 16px 24px 40px; }
+
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .page-header h2 { font-size: 20px; font-weight: 600; }
+        .page-header .count { font-size: 13px; color: var(--ink-subtle); margin-left: 10px; font-weight: 400; }
+        .btn {
+            height: 36px; padding: 0 20px; border-radius: var(--radius-pill);
+            font-size: 13px; cursor: pointer; border: none; font-family: inherit; font-weight: 500;
+            transition: background 0.16s, color 0.16s, border-color 0.16s;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-ghost { background: #f5f5f7; color: var(--ink-muted); border: 1px solid var(--border); }
+        .btn-ghost:hover { color: var(--ink); border-color: #c8cdd4; }
+
+        .search-area {
+            background: #fff; border-radius: var(--radius-card);
+            padding: 20px 24px; margin-bottom: 16px; box-shadow: var(--shadow-card);
+        }
+        .search-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+        .search-item { display: flex; flex-direction: column; gap: 4px; min-width: 240px; }
+        .search-item label { font-size: 12px; color: var(--ink-subtle); font-weight: 500; }
+        .search-item input {
+            height: 36px; padding: 0 12px; border: 1px solid var(--border);
+            border-radius: var(--radius-pill); font-size: 13px; color: var(--ink);
+            background: #fff; outline: none; font-family: inherit;
+        }
+        .search-item input:focus { border-color: var(--accent); }
+        .search-actions { display: flex; gap: 10px; }
+
+        .table-wrap { background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
+        .table-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 640px; }
+        thead th {
+            font-size: 12px; font-weight: 600; color: var(--ink-subtle); text-align: left;
+            padding: 14px 16px; white-space: nowrap; border-bottom: 1px solid var(--border); background: #fafafc;
+        }
+        tbody td { font-size: 13px; padding: 14px 16px; border-bottom: 1px solid #f5f5f5; white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #fafbff; }
+        .ind-name { font-weight: 600; color: var(--ink); }
+        .idx-cell { color: var(--ink-subtle); width: 72px; }
+        .row-actions { display: flex; gap: 16px; }
+        .link-btn {
+            background: none; border: none; padding: 0; font-family: inherit;
+            font-size: 13px; color: var(--accent); cursor: pointer;
+        }
+        .link-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+        .link-btn.danger { color: #d94444; }
+        .link-btn.danger:hover { color: #b83232; }
+        .table-total { padding: 12px 24px; font-size: 13px; color: var(--ink-subtle); border-top: 1px solid #f0f0f0; }
+        .empty-row td { text-align: center; color: var(--ink-subtle); padding: 36px 16px; }
+
+        /* ===== 弹层 ===== */
+        .modal-mask {
+            display: none; position: fixed; inset: 0; z-index: 1000;
+            background: rgba(20,30,50,.38); align-items: flex-start; justify-content: center;
+            padding: 20px; overflow-y: auto;
+        }
+        .modal-mask.show { display: flex; }
+        .modal {
+            width: 100%; max-width: 440px; margin: auto; background: #fff; border-radius: 16px;
+            box-shadow: 0 24px 64px rgba(20,30,60,.22); overflow: hidden;
+        }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 22px; border-bottom: 1px solid #f0f1f4;
+        }
+        .modal-head h3 { font-size: 16px; font-weight: 600; }
+        .modal-x {
+            width: 28px; height: 28px; border: none; background: #f5f5f7; border-radius: 50%;
+            color: var(--ink-subtle); font-size: 18px; line-height: 1; cursor: pointer;
+        }
+        .modal-body { padding: 20px 22px 8px; }
+        .modal-body .field { margin-bottom: 14px; }
+        .modal-body .field > label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 7px; }
+        .modal-body .field > label em { color: #d94444; font-style: normal; margin-left: 3px; }
+        .modal-body input[type="text"] {
+            width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--border);
+            border-radius: 10px; font-family: inherit; font-size: 13px; color: var(--ink);
+            background: #fff; outline: none;
+        }
+        .modal-body input[type="text"]:focus { border-color: var(--accent); }
+        .modal-error { min-height: 20px; margin-top: 2px; font-size: 12px; color: #d94444; }
+        .modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px 20px; }
+
+        .toast {
+            position: fixed; left: 50%; bottom: 36px; transform: translate(-50%, 12px);
+            z-index: 1300; padding: 11px 20px; border-radius: var(--radius-pill);
+            background: rgba(29,29,31,.92); color: #fff; font-size: 13px;
+            opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20,30,60,.04); display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title {
+            display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f;
+        }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0,102,204,.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright; font-size: 13px; font-weight: 600;
+            letter-spacing: 6px; color: var(--ink-subtle); align-items: center; justify-content: center;
+            font-family: inherit; transition: all .2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="breadcrumb">
+        <a href="../index.html">首页</a>
+        <span> &gt; </span>
+        <span>平台运营</span>
+        <span> &gt; </span>
+        <span class="current">行业管理</span>
+    </div>
+
+    <div class="main">
+        <div class="page-header">
+            <div>
+                <h2>行业管理<span class="count">共 <strong id="totalCount">0</strong> 个行业</span></h2>
+            </div>
+            <button class="btn btn-primary" onclick="openAdd()">＋ 添加行业</button>
+        </div>
+
+        <div class="search-area">
+            <div class="search-row">
+                <div class="search-item">
+                    <label for="kwInput">行业名称</label>
+                    <input type="text" id="kwInput" placeholder="输入行业名称关键字" oninput="renderList()">
+                </div>
+                <div class="search-actions">
+                    <button class="btn btn-ghost" onclick="resetFilter()">重置</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="idx-cell">序号</th>
+                            <th>行业名称</th>
+                            <th>添加时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="table-total" id="tableTotal"></div>
+        </div>
+    </div>
+
+    <!-- 添加 / 编辑行业弹窗 -->
+    <div class="modal-mask" id="editModal" onclick="if (event.target === this) closeModal('editModal')">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+            <div class="modal-head">
+                <h3 id="editTitle">添加行业</h3>
+                <button class="modal-x" onclick="closeModal('editModal')" aria-label="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="field">
+                    <label for="industryInput">行业名称<em>*</em></label>
+                    <input type="text" id="industryInput" maxlength="30" autocomplete="off" placeholder="请输入行业名称，如：人工智能" oninput="clearError()">
+                    <div class="modal-error" id="editError"></div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('editModal')">取消</button>
+                <button class="btn btn-primary" onclick="submitIndustry()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <div class="modal-mask" id="delModal" onclick="if (event.target === this) closeModal('delModal')">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+            <div class="modal-head">
+                <h3 id="delTitle">删除行业</h3>
+                <button class="modal-x" onclick="closeModal('delModal')" aria-label="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="reset-tip">确认删除行业 <b id="delName"></b>？<br>删除后该行业将从可选列表中移除，不可恢复。</div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('delModal')">取消</button>
+                <button class="btn btn-primary" onclick="confirmDelete()">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、页面定位</h4>
+                <ul>
+                    <li><strong>数据范围</strong>：维护平台行业字典（行业名称、添加时间），供新建会议、报名表单等处选择所属行业时引用。</li>
+                </ul>
+                <h4>二、添加行业</h4>
+                <ul>
+                    <li><strong>入口</strong>：点击右上角「＋ 添加行业」，填写行业名称后保存。</li>
+                    <li><strong>校验</strong>：名称必填、长度 1-30 个字符，且不可与已有行业重名；保存后即时加入列表并记录添加时间。</li>
+                </ul>
+                <h4>三、查询与维护</h4>
+                <ul>
+                    <li><strong>搜索</strong>：按行业名称模糊匹配，支持一键重置。</li>
+                    <li><strong>编辑</strong>：可修改行业名称，同样校验必填与不重名。</li>
+                    <li><strong>删除</strong>：二次确认后移除，操作不可恢复。</li>
+                </ul>
+                <h4>四、说明</h4>
+                <ul>
+                    <li><strong>数据存储</strong>：原型演示数据保存在当前浏览器本地，刷新页面不会丢失；更换浏览器或清理缓存后恢复默认行业。</li>
+                </ul>
+            </div>
+            <button class="fp-open" onclick="toggleFuncPanel()">功能说明</button>
+        </div>
+    </aside>
+
+<script>
+    /* ── 演示数据（默认与「新建会议」行业选项一致） ── */
+    var INDUSTRY_KEY = 'xxhy_industries_v1';
+    var DEFAULT_INDUSTRIES = [
+        '互联网/科技', '金融', '医疗健康', '教育', '制造业',
+        '文化传媒', '会展服务', '政府/公共事业', '其他'
+    ];
+    var industries = [];
+    var editId = null;
+    var delId = null;
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function nowStr() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' '
+            + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    var toastTimer = null;
+    function showToast(msg) {
+        var el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2300);
+    }
+    function toggleFuncPanel() { document.body.classList.toggle('fp-collapsed'); }
+
+    function load() {
+        try {
+            var raw = localStorage.getItem(INDUSTRY_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) { industries = parsed; return; }
+            }
+        } catch (e) {}
+        industries = DEFAULT_INDUSTRIES.map(function (name, i) {
+            return { id: 'ind' + (i + 1), name: name, createdAt: '2026-12-01 09:00' };
+        });
+        save();
+    }
+    function save() {
+        try { localStorage.setItem(INDUSTRY_KEY, JSON.stringify(industries)); } catch (e) {}
+    }
+
+    function renderList() {
+        var kw = $('kwInput').value.trim().toLowerCase();
+        var rows = industries.filter(function (it) {
+            return !kw || it.name.toLowerCase().indexOf(kw) > -1;
+        });
+        $('totalCount').textContent = industries.length;
+        var html = '';
+        if (!rows.length) {
+            html = '<tr class="empty-row"><td colspan="4">暂无符合条件的行业</td></tr>';
+        } else {
+            rows.forEach(function (it, i) {
+                html += '<tr>'
+                    + '<td class="idx-cell">' + (i + 1) + '</td>'
+                    + '<td><span class="ind-name">' + esc(it.name) + '</span></td>'
+                    + '<td>' + esc(it.createdAt) + '</td>'
+                    + '<td><div class="row-actions">'
+                    +   '<button type="button" class="link-btn" onclick="openEdit(\'' + esc(it.id) + '\')">编辑</button>'
+                    +   '<button type="button" class="link-btn danger" onclick="openDelete(\'' + esc(it.id) + '\')">删除</button>'
+                    + '</div></td>'
+                    + '</tr>';
+            });
+        }
+        $('tbody').innerHTML = html;
+        $('tableTotal').textContent = '显示 ' + rows.length + ' / ' + industries.length + ' 个行业';
+    }
+    function resetFilter() { $('kwInput').value = ''; renderList(); }
+
+    function openModal(id) { $(id).classList.add('show'); }
+    function closeModal(id) { $(id).classList.remove('show'); }
+    function clearError() { $('editError').textContent = ''; }
+
+    function openAdd() {
+        editId = null;
+        $('editTitle').textContent = '添加行业';
+        $('industryInput').value = '';
+        clearError();
+        openModal('editModal');
+        setTimeout(function () { $('industryInput').focus(); }, 60);
+    }
+    function openEdit(id) {
+        var it = null;
+        for (var i = 0; i < industries.length; i++) if (industries[i].id === id) it = industries[i];
+        if (!it) return;
+        editId = id;
+        $('editTitle').textContent = '编辑行业';
+        $('industryInput').value = it.name;
+        clearError();
+        openModal('editModal');
+        setTimeout(function () { $('industryInput').focus(); }, 60);
+    }
+    function submitIndustry() {
+        var name = $('industryInput').value.trim();
+        if (!name) { $('editError').textContent = '请输入行业名称'; return; }
+        if (name.length > 30) { $('editError').textContent = '行业名称不能超过 30 个字符'; return; }
+        for (var i = 0; i < industries.length; i++) {
+            if (industries[i].name === name && industries[i].id !== editId) {
+                $('editError').textContent = '该行业已存在，请勿重复添加';
+                return;
+            }
+        }
+        if (editId) {
+            for (var j = 0; j < industries.length; j++) {
+                if (industries[j].id === editId) { industries[j].name = name; break; }
+            }
+            showToast('行业已更新');
+        } else {
+            industries.unshift({ id: 'ind' + Date.now(), name: name, createdAt: nowStr() });
+            showToast('已添加行业「' + name + '」');
+        }
+        save();
+        closeModal('editModal');
+        renderList();
+    }
+
+    function openDelete(id) {
+        var it = null;
+        for (var i = 0; i < industries.length; i++) if (industries[i].id === id) it = industries[i];
+        if (!it) return;
+        delId = id;
+        $('delName').textContent = '「' + it.name + '」';
+        openModal('delModal');
+    }
+    function confirmDelete() {
+        if (!delId) return;
+        var next = [];
+        for (var i = 0; i < industries.length; i++) if (industries[i].id !== delId) next.push(industries[i]);
+        industries = next;
+        save();
+        closeModal('delModal');
+        delId = null;
+        renderList();
+        showToast('行业已删除');
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        if ($('editModal').classList.contains('show')) submitIndustry();
+    });
+
+    load();
+    renderList();
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

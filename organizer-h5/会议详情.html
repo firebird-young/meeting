@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议详情 - 会议管理平台</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-dark: #0047b3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --ink: #1d1d1f;
+            --ink-2: #666;
+            --ink-3: #999;
+            --line: #f0f0f0;
+            --page-bg: #f5f5f5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        button { font-family: inherit; }
+
+        /* ===== 舞台说明（仅宽屏预览用，真机宽度隐藏） ===== */
+        .main { padding: 16px 24px 48px; }
+        .stage-tip {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .stage-tip .st-label { font-size: 13px; color: #86868b; }
+        .stage-tip .st-badge {
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: #fff; border: 1px solid #cfe0f5; border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        /* ===== 手机页面容器（无外框，平铺预览） ===== */
+        .app-container {
+            width: 100%; max-width: 430px; margin: 0 auto;
+            background: var(--page-bg); border-radius: 18px;
+            box-shadow: 0 10px 34px rgba(30, 60, 120, 0.14);
+        }
+        @media (max-width: 540px) {
+            .main { padding: 0; }
+            .stage-tip { display: none; }
+            .app-container { border-radius: 0; box-shadow: none; }
+            .page-top, .status-bar { border-radius: 0; }
+        }
+
+        /* ===== 顶部状态栏（时间/日期/信号/WiFi/电量） ===== */
+        .page-top {
+            position: sticky; top: 0; z-index: 80;
+            border-radius: 18px 18px 0 0;
+        }
+        .status-bar {
+            height: 44px; background: #fff; color: var(--ink);
+            border-radius: 18px 18px 0 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px;
+        }
+        .status-bar .sb-left { display: flex; align-items: baseline; gap: 8px; }
+        .status-bar .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+        .status-bar .sb-date { font-size: 12px; color: var(--ink-2); }
+        .status-bar .sb-right { display: flex; align-items: center; gap: 7px; }
+        .status-bar .sb-signal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+        .status-bar .sb-signal i { width: 3px; border-radius: 1px; background: currentColor; }
+        .status-bar .sb-signal i:nth-child(1) { height: 4px; }
+        .status-bar .sb-signal i:nth-child(2) { height: 6px; }
+        .status-bar .sb-signal i:nth-child(3) { height: 8px; }
+        .status-bar .sb-signal i:nth-child(4) { height: 11px; }
+        .status-bar .sb-wifi { width: 15px; height: 11px; position: relative; display: inline-block; }
+        .status-bar .sb-wifi::before {
+            content: ''; position: absolute; left: 50%; bottom: 0;
+            transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+        }
+        .status-bar .sb-wifi::after {
+            content: ''; position: absolute; left: 50%; bottom: 2px;
+            transform: translateX(-50%);
+            width: 14px; height: 14px; box-sizing: border-box;
+            border-top: 2px solid currentColor; border-radius: 50%;
+        }
+        .status-bar .sb-batt {
+            width: 25px; height: 12px; border: 1.4px solid currentColor;
+            border-radius: 3px; padding: 1.5px; box-sizing: border-box; position: relative;
+        }
+        .status-bar .sb-batt::after {
+            content: ''; position: absolute; right: -3.5px; top: 50%;
+            transform: translateY(-50%);
+            width: 2px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0;
+        }
+        .status-bar .sb-batt i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1px; }
+
+        /* ===== 顶部标题栏（微信小程序风格） ===== */
+        .top-nav {
+            position: relative; height: 50px; background: #fff;
+            border-bottom: 1px solid #ededed;
+            display: flex; align-items: center; padding: 0 12px; justify-content: flex-start; gap: 8px;
+        }
+        .top-nav .nav-back {
+            width: 32px; height: 32px; flex-shrink: 0; border: none; border-radius: 50%;
+            background: transparent; color: var(--ink); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .top-nav .nav-back:hover { background: #f2f2f2; }
+        .top-nav .nav-back:active { transform: scale(0.95); }
+        .top-nav .nav-back svg { width: 18px; height: 18px; }
+        .top-nav .top-nav-title {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 17px; font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none;
+        }
+        .nav-capsule {
+            position: absolute; right: 10px; top: 9px; width: 78px; height: 32px; padding: 0;
+            display: flex; align-items: center; border: 1px solid #e5e5e5; border-radius: 16px;
+            background: rgba(255,255,255,.92); color: #333; overflow: hidden; font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-capsule .cap-more { flex: 1; text-align: center; font-size: 17px; line-height: 1; letter-spacing: 1px; }
+        .nav-capsule .cap-o { width: 43%; display: flex; align-items: center; justify-content: center; border-left: 1px solid #e5e5e5; }
+        .nav-capsule .cap-o i { width: 14px; height: 14px; border: 2px solid #333; border-radius: 50%; position: relative; }
+        .nav-capsule .cap-o i::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #333; border-radius: 50%; }
+        /* ===== 内容区通用 ===== */
+        .page-body { padding-bottom: 34px; }
+        .card {
+            background: #fff; border-radius: 14px; margin: 12px 16px 0;
+            padding: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        .card-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+        .card-sub { font-size: 11px; color: var(--ink-3); }
+
+        /* ===== 顶部会议信息 ===== */
+        .hero { position: relative; height: 148px; overflow: hidden; background: #0b3d7a; }
+        .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .hero::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(6, 18, 38, 0.12) 0%, rgba(6, 18, 38, 0.74) 100%);
+        }
+        .hero-info { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; color: #fff; }
+        .hero-info h1 { font-size: 19px; font-weight: 700; line-height: 1.4; letter-spacing: 0.3px; word-break: break-word; }
+        .hero-info p {
+            margin-top: 4px; display: flex; align-items: center; gap: 5px;
+            font-size: 11.5px; color: rgba(255, 255, 255, 0.88); line-height: 1.5;
+        }
+        .hero-info p svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+        /* ===== 议程列表 ===== */
+        .sec-head {
+            display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+            margin: 16px 16px 0;
+        }
+        .sec-head h2 { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+        .sec-head span { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+        .ag-card {
+            position: relative; display: flex; align-items: stretch; gap: 12px;
+            width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px;
+            border: none; border-radius: 14px; background: #fff;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); text-align: left; cursor: pointer;
+            transition: transform 0.14s, box-shadow 0.16s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ag-card:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09); }
+        .ag-card:active { transform: scale(0.992); }
+        .ag-cover {
+            position: relative; width: 102px; flex: 0 0 102px; min-height: 118px;
+            border-radius: 10px; overflow: hidden; background: #e8eef5;
+        }
+        .ag-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ag-cover-count {
+            position: absolute; left: 6px; bottom: 6px; z-index: 1; padding: 2px 6px; border-radius: 999px;
+            background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 10px; line-height: 1.5; white-space: nowrap;
+        }
+        .ag-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+        .ag-title { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.45; word-break: break-word; }
+        .ag-time {
+            display: inline-flex; align-items: flex-start; gap: 5px;
+            font-size: 11.5px; font-weight: 600; color: var(--accent); line-height: 1.5; letter-spacing: 0.1px;
+        }
+        .ag-time svg { width: 12px; height: 12px; flex-shrink: 0; margin-top: 2px; }
+        .ag-place {
+            display: flex; align-items: flex-start; gap: 5px;
+            font-size: 11px; color: var(--ink-3); line-height: 1.55;
+        }
+        .ag-place svg { width: 12px; height: 12px; flex-shrink: 0; margin-top: 2px; color: #9aa0a6; }
+        .ag-guests { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+        .ag-chip {
+            padding: 1px 6px; border-radius: 999px; background: rgba(0, 102, 204, 0.08);
+            color: var(--accent); font-size: 10px; line-height: 1.6; white-space: nowrap;
+        }
+        .ag-more {
+            display: inline-flex; align-items: center; gap: 2px; align-self: flex-end; margin-top: auto;
+            font-size: 11px; font-weight: 500; color: var(--accent); line-height: 1.5;
+        }
+        .ag-more svg { width: 11px; height: 11px; }
+
+        /* ===== 议程详情 ===== */
+        .detail-back {
+            display: inline-flex; align-items: center; gap: 4px; margin: 10px 16px 0; padding: 2px 2px;
+            border: none; background: transparent; color: var(--ink-2); font-size: 12px; line-height: 1.5;
+            cursor: pointer; transition: color 0.14s;
+        }
+        .detail-back:hover { color: var(--accent); }
+        .detail-back svg { width: 12px; height: 12px; }
+        .detail-hero {
+            position: relative; height: 172px; margin: 8px 16px 0; border-radius: 16px; overflow: hidden;
+            background: #0b3d7a; box-shadow: 0 6px 18px rgba(20, 40, 90, 0.16);
+        }
+        .detail-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .detail-hero::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(6, 18, 38, 0.08) 0%, rgba(6, 18, 38, 0.78) 100%);
+        }
+        .dh-info { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; color: #fff; }
+        .dh-tag {
+            display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.2); font-size: 10px; font-weight: 500; letter-spacing: 0.4px;
+        }
+        .dh-info h2 { font-size: 18px; font-weight: 700; line-height: 1.45; word-break: break-word; }
+        .detail-meta-card { display: flex; flex-direction: column; gap: 13px; }
+        .dm-row { display: flex; align-items: flex-start; gap: 10px; }
+        .dm-ico {
+            width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(0, 102, 204, 0.08); color: var(--accent);
+        }
+        .dm-ico svg { width: 15px; height: 15px; }
+        .dm-text { flex: 1; min-width: 0; }
+        .dm-text em { display: block; font-style: normal; font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
+        .dm-text strong { display: block; margin-top: 1px; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.55; word-break: break-word; }
+        .intro-html { font-size: 12.5px; color: var(--ink-2); line-height: 1.85; word-break: break-word; }
+        .intro-html p { margin: 0 0 8px; }
+        .intro-html p:last-child { margin-bottom: 0; }
+        .intro-html strong { color: var(--ink); font-weight: 600; }
+        .intro-empty { padding: 10px 0 2px; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+        /* 会议资料 */
+        .mat-list { display: flex; flex-direction: column; gap: 8px; }
+        .mat-item {
+            display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+            border: 1px solid #eef0f4; border-radius: 11px; background: #fafbfc;
+        }
+        .mat-badge {
+            width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #8a919c; color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px;
+        }
+        .mat-badge.pdf { background: #e5484d; }
+        .mat-badge.ppt { background: #e06c1f; }
+        .mat-badge.doc { background: #1e6fd9; }
+        .mat-badge.xls { background: #1a8f4c; }
+        .mat-badge.zip { background: #7c5cd6; }
+        .mat-info { flex: 1; min-width: 0; }
+        .mat-name { font-size: 12.5px; font-weight: 500; color: var(--ink); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mat-size { margin-top: 2px; font-size: 10.5px; color: var(--ink-3); line-height: 1.4; }
+        .mat-dl {
+            flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
+            height: 28px; padding: 0 10px; border-radius: 999px;
+            border: 1px solid rgba(0, 102, 204, 0.35); background: rgba(0, 102, 204, 0.06);
+            color: var(--accent); font-size: 11px; font-weight: 500; line-height: 1;
+            cursor: pointer; white-space: nowrap; transition: background 0.14s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mat-dl:hover { background: rgba(0, 102, 204, 0.12); }
+        .mat-dl:active { transform: scale(0.96); }
+        .mat-dl svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+        /* 子环节时间轴 */
+        .timeline { display: flex; flex-direction: column; }
+        .tl-item { display: flex; gap: 10px; padding-bottom: 16px; }
+        .tl-item:last-child { padding-bottom: 0; }
+        .tl-rail { position: relative; width: 12px; flex-shrink: 0; display: flex; justify-content: center; }
+        .tl-rail::before {
+            content: ''; position: absolute; top: 10px; bottom: -16px; width: 1.5px; background: #e8ecf2;
+        }
+        .tl-item:last-child .tl-rail::before { display: none; }
+        .tl-dot {
+            position: relative; z-index: 1; width: 9px; height: 9px; margin-top: 4px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+        }
+        .tl-body { flex: 1; min-width: 0; }
+        .tl-time {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 11px; font-weight: 600; color: var(--accent); line-height: 1.5;
+        }
+        .tl-time svg { width: 11px; height: 11px; flex-shrink: 0; }
+        .tl-name { margin-top: 2px; font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.5; word-break: break-word; }
+        .tl-guests { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+        .tl-guest {
+            display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 3px;
+            border-radius: 999px; background: #f5f7fa; font-size: 10.5px; color: var(--ink-2); line-height: 1.6;
+        }
+        .tg-ava {
+            width: 17px; height: 17px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, var(--accent)); color: #fff; font-size: 9px; font-weight: 600;
+        }
+        .tg-ava.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
+        .tg-ava.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
+        .tg-ava.av3 { background: linear-gradient(150deg, #fbbf24, #d97706); }
+        .tg-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .tl-guests .none { font-size: 11px; color: #b0b4bb; }
+
+        /* 参会嘉宾 */
+        .guest-list { display: flex; flex-direction: column; gap: 12px; }
+        .gl-item { display: flex; align-items: center; gap: 10px; }
+        .gl-ava {
+            width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(150deg, #2a8cf0, var(--accent)); color: #fff; font-size: 15px; font-weight: 600;
+        }
+        .gl-ava.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
+        .gl-ava.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
+        .gl-ava.av3 { background: linear-gradient(150deg, #fbbf24, #d97706); }
+        .gl-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .gl-main { flex: 1; min-width: 0; }
+        .gl-name { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+        .gl-title { margin-top: 1px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+
+        .page-foot { margin: 16px 16px 0; text-align: center; font-size: 11px; color: #b3b7bf; line-height: 1.7; }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 200;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 10px 16px;
+            background: rgba(29, 29, 31, 0.94); color: #fff; font-size: 12.5px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
+    <div class="stage-tip">
+        <span class="st-label">会议详情 · 主办方小程序</span>
+        <span class="st-badge">主办方小程序</span>
+    </div>
+
+    <div class="app-container">
+
+        <!-- 顶部：状态栏 + 标题栏 + 主办方栏 -->
+        <header class="page-top">
+            <div class="status-bar">
+                <span class="sb-left">
+                    <span class="sb-time" id="sbTime">9:41</span>
+                    <span class="sb-date" id="sbDate">12月21日 星期一</span>
+                </span>
+                <span class="sb-right">
+                    <span class="sb-signal"><i></i><i></i><i></i><i></i></span>
+                    <span class="sb-wifi"></span>
+                    <span class="sb-batt"><i></i></span>
+                </span>
+            </div>
+            <div class="top-nav">
+                <button type="button" class="nav-back" onclick="goBack()" aria-label="返回会议列表">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="top-nav-title" id="navTitle">会议详情</div>
+                <button type="button" class="nav-capsule" onclick="showToast('微信小程序胶囊菜单（原型占位）')" aria-label="小程序菜单">
+                    <span class="cap-more">···</span>
+                    <span class="cap-o"><i></i></span>
+                </button>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <!-- 会议议程列表 -->
+            <div id="listView">
+                <div class="hero">
+                    <img id="mtCover" src="../asset/covers/cover-1.svg" alt="会议封面">
+                    <div class="hero-info">
+                        <h1 id="mtName">艺海国际商贸会议</h1>
+                        <p>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>
+                            <span id="mtMeta"></span>
+                        </p>
+                    </div>
+                </div>
+                <div class="sec-head">
+                    <h2>会议议程</h2>
+                    <span id="agendaCount">共 0 项议程</span>
+                </div>
+                <div id="agendaList"></div>
+            </div>
+
+            <!-- 单个议程详情 -->
+            <div id="detailView" style="display:none;"></div>
+
+            <p class="page-foot">主办方：艺海科技 · xxx会展云<br>原型演示：议程与嘉宾均为示例数据</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="t-ico">✓</span><span id="toastText"></span>
+</div>
+
+<script src="h5-data.js"></script>
+<script>
+    /* ── 基础工具 ── */
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function fmtDT(v) {
+        if (!v) return '';
+        var d = new Date(v);
+        if (isNaN(d.getTime())) return v;
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function fmtRange(start, end) {
+        if (!start) return '时间待定';
+        var s = fmtDT(start);
+        if (!end) return s;
+        var e = fmtDT(end);
+        if (s.slice(0, 10) === e.slice(0, 10)) return s + ' ~ ' + e.slice(11);
+        return s + ' ~ ' + e;
+    }
+    var toastTimer = null;
+    function showToast(msg) {
+        $('toastText').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+    }
+    function refreshStatusBar() {
+        var now = new Date();
+        var week = ['日', '一', '二', '三', '四', '五', '六'];
+        $('sbTime').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
+    }
+    function goBack() {
+        if (window.history.length > 1 && document.referrer) history.back();
+        else location.href = '会议列表.html';
+    }
+
+    /* ── 会议与议程数据（来自 h5-data.js） ── */
+    var meeting = null;
+    var agendas = [];
+    function applyQuery() {
+        var m = /[?&]meeting=([^&]*)/.exec(location.search);
+        var id = m ? decodeURIComponent(m[1]) : '';
+        meeting = null;
+        for (var i = 0; i < MEETINGS.length; i++) if (MEETINGS[i].id === id) meeting = MEETINGS[i];
+        if (!meeting) meeting = MEETINGS[0];
+        agendas = MEETING_AGENDAS[meeting.id] || [];
+    }
+    function findAgenda(id) {
+        for (var i = 0; i < agendas.length; i++) if (agendas[i].id === id) return agendas[i];
+        return null;
+    }
+    function guestById(id) {
+        for (var i = 0; i < H5_GUESTS.length; i++) if (H5_GUESTS[i].id === id) return H5_GUESTS[i];
+        return { id: id, name: id, title: '', photo: '' };
+    }
+    function guestAvaHtml(g, cls, index) {
+        if (g.photo) return '<span class="' + cls + '"><img src="' + esc(g.photo) + '" alt="' + esc(g.name) + '"></span>';
+        return '<span class="' + cls + ' av' + ((index % 3) + 1) + '">' + esc(g.name.charAt(0)) + '</span>';
+    }
+
+    /* ── 会议资料 ── */
+    function materialExt(name) {
+        var m = /\.([^.]+)$/.exec(String(name || ''));
+        return m ? m[1].toLowerCase() : '';
+    }
+    function materialBadgeCls(ext) {
+        var map = { pdf: 'pdf', ppt: 'ppt', pptx: 'ppt', doc: 'doc', docx: 'doc', xls: 'xls', xlsx: 'xls', zip: 'zip', rar: 'zip' };
+        return map[ext] || 'file';
+    }
+    function formatFileSize(bytes) {
+        var n = Number(bytes) || 0;
+        if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + ' MB';
+        if (n >= 1024) return Math.round(n / 1024) + ' KB';
+        return n + ' B';
+    }
+    function downloadAgendaMaterial(agendaId, index) {
+        var a = findAgenda(agendaId);
+        if (!a || !a.materials || !a.materials[index]) return;
+        var m = a.materials[index];
+        var content = [
+            '会议资料（原型演示文件）',
+            '==============================',
+            '资料名称：' + m.name,
+            '所属会议：' + (meeting ? meeting.name : ''),
+            '所属议程：' + a.name,
+            '活动时间：' + fmtRange(a.start, a.end),
+            '活动地点：' + (a.place || '地点待定'),
+            '文件大小：' + formatFileSize(m.size),
+            '',
+            '说明：本文件为原型演示生成的示例文件，用于演示会议资料下载功能。'
+        ].join('\r\n');
+        var blob = new Blob([content], { type: 'application/octet-stream' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = m.name;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        showToast('开始下载「' + m.name + '」');
+    }
+
+    /* ── 议程列表渲染 ── */
+    function renderHero() {
+        $('mtCover').src = meeting.cover;
+        $('mtCover').alt = meeting.name + ' 封面';
+        $('mtName').textContent = meeting.name;
+        $('mtMeta').textContent = meeting.date + ' · ' + meeting.place;
+    }
+    function renderList() {
+        $('agendaCount').textContent = '共 ' + agendas.length + ' 项议程';
+        $('agendaList').innerHTML = agendas.map(function (a) {
+            var subs = a.subs || [];
+            var gs = a.guests || [];
+            var guestChips = gs.length
+                ? gs.map(function (id) {
+                    var g = guestById(id);
+                    return '<span class="ag-chip">' + esc(g.name) + '</span>';
+                }).join('')
+                : '<span class="ag-chip" style="background:#f2f3f5;color:#9aa0a6;">暂未添加嘉宾</span>';
+            var coverHtml = a.cover
+                ? '<img src="' + esc(a.cover) + '" alt="' + esc(a.name) + ' 封面">'
+                : '';
+            return '<button type="button" class="ag-card" onclick="openAgenda(\'' + a.id + '\')" aria-label="查看议程详情：' + esc(a.name) + '">'
+                + '<div class="ag-cover">' + coverHtml + '<span class="ag-cover-count">' + subs.length + ' 个子环节</span></div>'
+                + '<div class="ag-main">'
+                    + '<h3 class="ag-title">' + esc(a.name) + '</h3>'
+                    + '<p class="ag-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>' + esc(fmtRange(a.start, a.end)) + '</span></p>'
+                    + '<p class="ag-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>' + esc(a.place || '地点待定') + '</span></p>'
+                    + '<div class="ag-guests">' + guestChips + '</div>'
+                    + '<span class="ag-more">查看详情<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>'
+                + '</div>'
+                + '</button>';
+        }).join('');
+    }
+
+    /* ── 单个议程详情渲染 ── */
+    function renderDetail(id) {
+        var a = findAgenda(id);
+        if (!a) return;
+        var subs = a.subs || [];
+        var gs = a.guests || [];
+        var singleDay = fmtDT(a.start).slice(0, 10) === fmtDT(a.end).slice(0, 10);
+
+        var timelineHtml = subs.length ? subs.map(function (s, i) {
+            var sg = (s.guests || []).map(function (gid, gi) {
+                var g = guestById(gid);
+                return '<span class="tl-guest" title="' + esc(g.title) + '">' + guestAvaHtml(g, 'tg-ava', gi) + '<span>' + esc(g.name) + '</span></span>';
+            }).join('');
+            return '<div class="tl-item">'
+                + '<div class="tl-rail"><span class="tl-dot"></span></div>'
+                + '<div class="tl-body">'
+                    + '<div class="tl-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>' + esc(fmtDT(s.time) || '时间待定') + '</span></div>'
+                    + '<div class="tl-name">' + esc(s.name) + '</div>'
+                    + '<div class="tl-guests">' + (sg || '<span class="none">暂无嘉宾</span>') + '</div>'
+                + '</div>'
+                + '</div>';
+        }).join('') : '<div class="intro-empty">暂未安排子环节</div>';
+
+        var guestHtml = gs.length ? gs.map(function (gid, gi) {
+            var g = guestById(gid);
+            return '<div class="gl-item">'
+                + guestAvaHtml(g, 'gl-ava', gi)
+                + '<div class="gl-main"><div class="gl-name">' + esc(g.name) + '</div><div class="gl-title">' + esc(g.title) + '</div></div>'
+                + '</div>';
+        }).join('') : '<div class="intro-empty">暂未添加嘉宾</div>';
+
+        var introHtml = a.introHtml && String(a.introHtml).trim()
+            ? '<div class="intro-html">' + a.introHtml + '</div>'
+            : '<div class="intro-empty">暂无议程环节介绍</div>';
+
+        var mats = a.materials || [];
+        var matHtml = '';
+        if (mats.length) {
+            matHtml = '<div class="card">'
+                + '<div class="card-head"><span class="card-title">会议资料</span><span class="card-sub">共 ' + mats.length + ' 份</span></div>'
+                + '<div class="mat-list">' + mats.map(function (m, i) {
+                    var ext = String(m.ext || materialExt(m.name) || '').toLowerCase();
+                    var label = ext ? ext.toUpperCase() : 'FILE';
+                    return '<div class="mat-item">'
+                        + '<span class="mat-badge ' + materialBadgeCls(ext) + '">' + esc(label) + '</span>'
+                        + '<div class="mat-info">'
+                            + '<div class="mat-name" title="' + esc(m.name) + '">' + esc(m.name) + '</div>'
+                            + '<div class="mat-size">' + formatFileSize(m.size) + '</div>'
+                        + '</div>'
+                        + '<button type="button" class="mat-dl" onclick="downloadAgendaMaterial(\'' + esc(a.id) + '\', ' + i + ')" aria-label="下载 ' + esc(m.name) + '">'
+                            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>'
+                            + '<span>下载</span>'
+                        + '</button>'
+                        + '</div>';
+                }).join('') + '</div>'
+                + '</div>';
+        }
+
+        var coverHtml = a.cover
+            ? '<img src="' + esc(a.cover) + '" alt="' + esc(a.name) + ' 封面">'
+            : '';
+
+        $('detailView').innerHTML =
+            '<button type="button" class="detail-back" onclick="showList()">'
+            +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>'
+            +   '<span>返回议程列表</span>'
+            + '</button>'
+            + '<div class="detail-hero">'
+            +   coverHtml
+            +   '<div class="dh-info"><span class="dh-tag">议程详情</span><h2>' + esc(a.name) + '</h2></div>'
+            + '</div>'
+            + '<div class="card detail-meta-card">'
+            +   '<div class="dm-row"><span class="dm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg></span>'
+            +       '<div class="dm-text"><em>活动时间</em><strong>' + esc(fmtRange(a.start, a.end)) + '</strong></div></div>'
+            +   '<div class="dm-row"><span class="dm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>'
+            +       '<div class="dm-text"><em>活动地点</em><strong>' + esc(a.place || '地点待定') + '</strong></div></div>'
+            +   '<div class="dm-row"><span class="dm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>'
+            +       '<div class="dm-text"><em>议程安排</em><strong>' + subs.length + ' 个子环节' + (singleDay && a.start ? ' · ' + fmtDT(a.start).slice(0, 10) : '') + '</strong></div></div>'
+            + '</div>'
+            + '<div class="card">'
+            +   '<div class="card-head"><span class="card-title">议程环节介绍</span></div>'
+            +   introHtml
+            + '</div>'
+            + matHtml
+            + '<div class="card">'
+            +   '<div class="card-head"><span class="card-title">子环节安排</span><span class="card-sub">共 ' + subs.length + ' 个</span></div>'
+            +   '<div class="timeline">' + timelineHtml + '</div>'
+            + '</div>'
+            + '<div class="card">'
+            +   '<div class="card-head"><span class="card-title">参会嘉宾</span><span class="card-sub">共 ' + gs.length + ' 位</span></div>'
+            +   '<div class="guest-list">' + guestHtml + '</div>'
+            + '</div>';
+    }
+
+    /* ── 列表 / 详情路由（hash） ── */
+    function openAgenda(id) { location.hash = 'detail-' + id; }
+    function showList() {
+        if (location.hash && location.hash !== '#') location.hash = '';
+        else applyRoute();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+    }
+    function applyRoute() {
+        var h = (location.hash || '').replace(/^#/, '');
+        var m = h.match(/^detail-(.+)$/);
+        if (m && findAgenda(m[1])) {
+            renderDetail(m[1]);
+            $('listView').style.display = 'none';
+            $('detailView').style.display = 'block';
+            $('navTitle').textContent = '议程详情';
+            try { window.scrollTo(0, 0); } catch (err) {}
+        } else {
+            $('detailView').style.display = 'none';
+            $('listView').style.display = 'block';
+            $('navTitle').textContent = '会议详情';
+        }
+    }
+
+    window.addEventListener('hashchange', applyRoute);
+
+    /* ── 初始化 ── */
+    refreshStatusBar();
+    applyQuery();
+    renderHero();
+    renderList();
+    applyRoute();
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>会议详情</strong>：主办方小程序内查看单场会议的议程与嘉宾信息，由会议列表卡片「会议详情」进入，携带会议参数。</li>
+                <li><strong>顶部栏</strong>：白色手机状态栏 + 标题栏 + 小程序胶囊菜单（原型占位），支持返回会议列表。</li>
+            </ul>
+            <h4>二、会议议程</h4>
+            <ul>
+                <li><strong>会议头图</strong>：展示封面、会议名称、时间与地点。</li>
+                <li><strong>议程列表</strong>：按会议展示各项议程，点击进入议程详情。</li>
+                <li><strong>议程详情</strong>：展示议程时间轴、环节介绍、资料下载与嘉宾阵容。</li>
+            </ul>
+            <h4>三、数据说明</h4>
+            <ul>
+                <li>议程与嘉宾取自公用示例数据 <code>h5-data.js</code>，与参会用户端会议详情保持一致。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
+</body>
+</html>

@@ -349,6 +349,7 @@
                         <span class="uc-plan-label">当前版本</span>
                         <span class="tag amber" id="planTag">体验版</span>
                         <button type="button" class="plan-btn" id="planBtn" onclick="togglePlanMock()">模拟后台升级为基础版</button>
+                        <span class="uc-plan-desc" id="planDesc"></span>
                     </div>
                 </div>
             </div>
@@ -425,7 +426,7 @@
                 <h4>二、当前用户卡片</h4>
                 <ul>
                     <li><strong>账号信息</strong>：展示当前登录主办方的头像、名称、账号类型（企业）、登录手机号、入驻时间及账号状态。</li>
-                    <li><strong>版本与权限</strong>：展示当前账号版本，默认为「体验版」；体验版可使用「会议主页配置」进行配置，但不可发布会议，需升级为「基础版」后才能发布（基础版权限由后台配置）。点击「模拟后台升级为基础版」可模拟后台配置发布权限，版本标识变为「基础版」；再次点击可模拟恢复为「体验版」。版本状态在同一浏览器内各页面共享。</li>
+                    <li><strong>版本与权限</strong>：展示当前账号版本，默认为「体验版」；体验版仅可创建 1 个会议，会议主页配置与发布不受限制；升级为「基础版」后可创建多个会议（基础版权限由后台配置）。点击「模拟后台升级为基础版」可模拟后台配置，版本标识变为「基础版」；再次点击可模拟恢复为「体验版」。版本状态与已创建会议数在同一浏览器内各页面共享。</li>
                     <li><strong>会议总数</strong>：卡片右侧展示当前主办方名下的会议数量，与下方会议列表数量一致。</li>
                 </ul>
                 <h4>三、会议列表</h4>
@@ -475,18 +476,20 @@
             if (e.key === 'Escape') closeUserMenu();
         });
 
-        /* ── 新建会议：跳转新建会议页面 ── */
-        function newVenue() {
-            location.href = '新建会议.html';
-        }
-
-        /* ── 版本权限（默认体验版，体验版可配置会议主页但不可发布） ── */
+        /* ── 版本与会议数量权限（体验版仅可创建 1 个会议，可配置并发布会议主页） ── */
         var PLAN_KEY = 'xxhy_plan_version';
+        var CREATED_KEY = 'xxhy_created_meetings';
         function getAccountPlan() {
             try { return localStorage.getItem(PLAN_KEY) === 'basic' ? 'basic' : 'trial'; } catch (err) { return 'trial'; }
         }
         function setAccountPlan(plan) {
             try { localStorage.setItem(PLAN_KEY, plan === 'basic' ? 'basic' : 'trial'); } catch (err) {}
+        }
+        function getCreatedCount() {
+            try {
+                var arr = JSON.parse(localStorage.getItem(CREATED_KEY) || '[]');
+                return Array.isArray(arr) ? arr.length : 0;
+            } catch (err) { return 0; }
         }
         function renderPlanState() {
             var basic = getAccountPlan() === 'basic';
@@ -496,14 +499,25 @@
             if (!tag) return;
             tag.textContent = basic ? '基础版' : '体验版';
             tag.className = 'tag ' + (basic ? 'green' : 'amber');
-            desc.textContent = basic ? '已开通「发布会议」权限' : '可配置会议主页，升级基础版后可发布会议';
+            desc.textContent = basic
+                ? '可创建多个会议，会议主页可配置并发布'
+                : '仅可创建 1 个会议，会议主页可配置并发布';
             btn.textContent = basic ? '模拟后台恢复为体验版' : '模拟后台升级为基础版';
         }
         function togglePlanMock() {
             var basic = getAccountPlan() === 'basic';
             setAccountPlan(basic ? 'trial' : 'basic');
             renderPlanState();
-            showToast(basic ? '已模拟后台配置：当前版本恢复为体验版' : '已模拟后台配置：当前版本升级为基础版');
+            showToast(basic ? '已模拟后台配置：当前版本恢复为体验版，仅可创建 1 个会议' : '已模拟后台配置：当前版本升级为基础版，可创建多个会议');
+        }
+
+        /* ── 新建会议：体验版已创建 1 个时拦截，需升级基础版 ── */
+        function newVenue() {
+            if (getAccountPlan() !== 'basic' && getCreatedCount() >= 1) {
+                showToast('体验版仅可创建 1 个会议，升级基础版后可继续创建');
+                return;
+            }
+            location.href = '新建会议.html';
         }
         renderPlanState();
         window.addEventListener('pageshow', renderPlanState);

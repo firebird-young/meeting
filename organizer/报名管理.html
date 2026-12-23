@@ -304,7 +304,7 @@
         /* ===== 报名列表 ===== */
         .list-card { padding: 0; overflow: hidden; }
         .table-wrap { overflow-x: auto; }
-        .reg-table { width: 100%; min-width: 960px; border-collapse: collapse; }
+        .reg-table { width: 100%; min-width: 1040px; border-collapse: collapse; }
         .reg-table th {
             text-align: left; padding: 12px 14px; white-space: nowrap;
             background: #fafbfc; border-bottom: 1px solid var(--border-light);
@@ -316,6 +316,34 @@
         }
         .reg-table tbody tr:last-child td { border-bottom: none; }
         .reg-table tbody tr:hover { background: #fafbff; }
+        .reg-table th.check-col, .reg-table td.check-col { width: 42px; padding-left: 16px; padding-right: 0; }
+        .row-check { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; }
+        .row-check:disabled { opacity: .35; cursor: default; }
+        .check-na { display: inline-block; width: 16px; height: 16px; }
+        .way-pill {
+            display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+            font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1.7;
+        }
+        .way-pill.self { background: #eaf3ff; color: var(--accent); }
+        .way-pill.system { background: #f3eaff; color: #7c3aed; }
+        .way-none { color: #b3b7bf; }
+        .batch-bar {
+            display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            padding: 10px 16px; background: #f0f7ff; border-bottom: 1px solid #d8e8fb;
+        }
+        .batch-bar.show { display: flex; }
+        .batch-info { font-size: 13px; color: var(--ink-muted); }
+        .batch-info strong { color: var(--accent); font-weight: 600; }
+        .batch-ops { display: flex; align-items: center; gap: 8px; }
+        .batch-btn {
+            display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 14px;
+            border-radius: 8px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+            border: 1px solid transparent; transition: background .15s, border-color .15s;
+        }
+        .batch-btn.primary { background: var(--accent); color: #fff; }
+        .batch-btn.primary:hover { background: var(--accent-hover); }
+        .batch-btn.plain { background: #fff; border-color: #dfe2e8; color: var(--ink-muted); }
+        .batch-btn.plain:hover { background: #f7f8fa; }
         .rt-main { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.5; word-break: break-all; }
         .rt-sub { margin-top: 2px; font-size: 12px; color: var(--ink-subtle); line-height: 1.5; }
         .rt-phone { font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
@@ -367,6 +395,32 @@
         .set-sec + .set-sec { margin-top: 18px; padding-top: 18px; border-top: 1px solid #f0f1f4; padding-bottom: 6px; }
         .set-sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
         .set-sec h4 { font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+
+        /* 签到方式（当前仅被扫签到，后续扩展预留） */
+        .signway-list { display: grid; gap: 10px; margin-top: 14px; }
+        .signway-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+            border: 1px solid #d7e6fb; border-radius: 10px; background: #f4f9ff;
+        }
+        .signway-radio {
+            width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+            border: 2px solid var(--accent); background: #fff; position: relative;
+        }
+        .signway-radio::after {
+            content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent);
+        }
+        .signway-info { flex: 1; min-width: 0; }
+        .signway-name { font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+        .signway-tag {
+            font-size: 11px; font-weight: 500; color: var(--accent);
+            background: #e5f0ff; border-radius: 999px; padding: 2px 8px;
+        }
+        .signway-desc { margin-top: 3px; font-size: 12px; color: var(--ink-subtle); line-height: 1.6; }
+        .signway-note {
+            margin-top: 10px; padding: 10px 14px; border-radius: 10px;
+            background: #f7f8fa; border: 1px dashed #dfe3ea;
+            font-size: 12px; color: var(--ink-subtle); line-height: 1.6;
+        }
         .modal-foot .mf-left { display: flex; gap: 10px; }
         .modal-foot.has-left { justify-content: space-between; }
         .modal-foot .mf-right { display: flex; gap: 10px; }
@@ -379,6 +433,31 @@
         .dg-item em { display: block; font-style: normal; font-size: 12px; color: var(--ink-subtle); margin-bottom: 3px; }
         .dg-item span { display: block; font-size: 13.5px; color: var(--ink); line-height: 1.7; word-break: break-word; white-space: pre-wrap; }
         .dg-item span.muted { color: #b3b7bf; }
+        .rt-names { margin-top: 3px; font-size: 11.5px; color: var(--accent); line-height: 1.5; }
+        /* 逐人参会人信息 */
+        .people-sec { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f0f1f4; }
+        .people-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .people-sec-head h4 { font-size: 14px; font-weight: 600; color: var(--ink); }
+        .people-sec-head span { font-size: 11.5px; color: var(--ink-subtle); }
+        .person-block {
+            padding: 12px 14px; margin-bottom: 10px; border-radius: 10px;
+            background: #f7f9fc; border: 1px solid #edf1f7;
+        }
+        .person-block:last-child { margin-bottom: 0; }
+        .person-block-head { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+        .person-num {
+            width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+        }
+        .person-block-head strong { font-size: 13px; font-weight: 600; color: var(--ink); }
+        .person-block-head .p-role { font-size: 11px; color: var(--ink-subtle); }
+        .person-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+        .pg-item { min-width: 0; }
+        .pg-item.full { grid-column: 1 / -1; }
+        .pg-item em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-subtle); margin-bottom: 2px; }
+        .pg-val { font-size: 12.5px; color: var(--ink); line-height: 1.6; word-break: break-word; white-space: pre-wrap; }
+        .pg-val.muted { color: #b3b7bf; }
         .reject-box {
             margin-top: 14px; padding: 11px 13px; border-radius: 10px;
             background: #fef2f2; border: 1px solid #fbd5d7;
@@ -637,14 +716,26 @@
                 </div>
 
                 <section class="card list-card">
+                    <div class="batch-bar" id="batchBar">
+                        <div class="batch-info">已选择 <strong id="selCount">0</strong> 条未签到报名</div>
+                        <div class="batch-ops">
+                            <button type="button" class="batch-btn plain" onclick="clearSelected()">取消选择</button>
+                            <button type="button" class="batch-btn primary" onclick="batchCheckIn()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                后台帮忙签到
+                            </button>
+                        </div>
+                    </div>
                     <div class="table-wrap">
                         <table class="reg-table">
                             <thead>
                                 <tr>
+                                    <th class="check-col"><input type="checkbox" class="row-check" id="checkAll" onchange="toggleCheckAll(this.checked)" aria-label="全选未签到报名"></th>
                                     <th>报名人 / 单位</th>
                                     <th>联系方式</th>
                                     <th>报名人数</th>
                                     <th>签到状态</th>
+                                    <th>签到方式</th>
                                     <th>签到时间</th>
                                     <th>提交时间</th>
                                     <th>审核状态</th>
@@ -717,6 +808,21 @@
                         <div id="fieldRows"></div>
                     </div>
                     <div class="field-foot">已启用 <strong id="enabledCount">0</strong> / <span id="totalCount">0</span> 个字段，启用的字段将展示在报名表单中；必填字段需报名人填写后才能提交。</div>
+                </div>
+
+                <div class="set-sec">
+                    <h4>签到方式</h4>
+                    <p class="card-sub">配置参会者的签到核验方式，当前仅支持被扫签到</p>
+                    <div class="signway-list">
+                        <div class="signway-item">
+                            <span class="signway-radio" aria-hidden="true"></span>
+                            <div class="signway-info">
+                                <div class="signway-name">被扫签到 <span class="signway-tag">当前默认</span></div>
+                                <div class="signway-desc">参会者出示报名二维码，由现场工作人员扫码完成核验签到。</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="signway-note">说明：后续将扩展更多签到方式（如自主扫码签到等），此处为预留板块，供开发对接时参考；当前版本仅启用「被扫签到」。</div>
                 </div>
             </div>
             <div class="modal-foot has-left">
@@ -844,21 +950,22 @@
                     <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 人员管理 › 报名管理」或外层「会议功能目录 › 报名管理」进入本页。</li>
                     <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
                     <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 报名管理」；「会议概览」「议程管理」「嘉宾管理」「工作人员管理」均可点击跳转。</li>
-                    <li><strong>页面布局</strong>：页面默认展示当前报名记录列表；右上角提供「报名设置」按钮，点击后以弹窗形式展示并编辑报名方式设置与报名信息字段。</li>
+                    <li><strong>页面布局</strong>：页面默认展示当前报名记录列表；右上角提供「报名设置」按钮，点击后以弹窗形式展示并编辑报名方式设置、报名信息字段，并查看签到方式预留板块。</li>
                 </ul>
                 <h4>二、报名列表与筛选</h4>
                 <ul>
-                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号脱敏展示）、报名人数、签到状态（已签到 / 未签到）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
+                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号脱敏展示）、报名人数、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
+                    <li><strong>后台代签</strong>：仅「未签到」报名可勾选，表头复选框支持全选当前筛选出的未签到记录；选中后顶部出现操作条，点击「后台帮忙签到」即可批量代签，代签后签到状态变为「已签到」、签到方式记为「系统」并记录签到时间；本人扫码签到的记录签到方式记为「本人」。</li>
                     <li><strong>状态页签</strong>：顶部页签按「全部 / 待审核 / 已通过 / 已驳回」筛选，页签数字实时统计各状态数量；审核操作后数量与状态同步更新。</li>
-                    <li><strong>搜索与筛选</strong>：支持按报名人姓名、公司名称、手机号搜索，并按签到状态（已签到 / 未签到）筛选，可与状态页签组合生效；无匹配时展示空状态提示。</li>
+                    <li><strong>搜索与筛选</strong>：支持按报名人及所有参会人姓名、公司名称、职位、行业或手机号搜索，并按签到状态（已签到 / 未签到）筛选，可与状态页签组合生效；无匹配时展示空状态提示。</li>
                     <li><strong>设置摘要</strong>：标题下方展示当前生效的报名设置摘要（多人报名规则、启用字段数），保存报名设置后同步更新。</li>
                 </ul>
                 <h4>三、报名审核</h4>
                 <ul>
-                    <li><strong>查看详情</strong>：点击「详情」查看报名人填写的完整表单信息（姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍等）及审核记录。</li>
+                    <li><strong>查看详情</strong>：点击「详情」查看联系方式、报名人数、签到与审核记录，并按「选几人填几人」逐位展示每位参会人的完整表单信息（姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍）。</li>
                     <li><strong>通过</strong>：待审核的报名可在列表操作列或详情弹窗中点击「通过」，状态变为「已通过」并记录审核时间。</li>
                     <li><strong>驳回</strong>：点击「驳回」弹出驳回原因弹窗，驳回原因必填（最多 100 字），确认后状态变为「已驳回」，驳回原因展示在详情中。</li>
-                    <li><strong>签到状态</strong>：列表与详情展示报名人的签到情况（已签到 / 未签到）及签到时间（未签到时显示「—」），通过审核的报名可现场核验签到。</li>
+                    <li><strong>签到状态与方式</strong>：列表与详情展示报名人的签到情况（已签到 / 未签到）、签到方式（本人扫码核验 / 系统后台代签）及签到时间（未签到时显示「—」），未签到记录可勾选后由后台帮忙签到。</li>
                     <li><strong>原型说明</strong>：审核结果仅保存在当前页面内，刷新后恢复初始示例数据。</li>
                 </ul>
                 <h4>四、报名设置弹窗</h4>
@@ -866,6 +973,7 @@
                     <li><strong>入口</strong>：点击页面标题右侧「报名设置」按钮打开设置弹窗，点击取消、关闭按钮、遮罩或按 Esc 关闭且不保存本次修改。</li>
                     <li><strong>报名方式设置</strong>：所有报名人统一填写报名表单，不区分报名主体；「一次性报名多人」开关开启后可设置「单次最多可报名人数」（2-100 整数）。</li>
                     <li><strong>报名信息字段</strong>：默认包含姓名（必填）、年龄、所属公司、职位、行业（下拉选择）、公司介绍、个人介绍；可切换启用 / 必填、编辑、删除，或点击「＋ 添加字段」新增字段（名称 2-20 字且不重名，类型支持单行文本、多行文本、数字、下拉选择，选下拉时可填写选项）。</li>
+                    <li><strong>签到方式</strong>：位于报名字段下方，为预留板块；当前仅启用「被扫签到」（参会者出示二维码由现场工作人员扫码核验），并标注后续将扩展更多签到方式，供开发对接参考，本板块仅展示、暂不可配置。</li>
                     <li><strong>保存与恢复默认</strong>：保存设置时校验人数上限与至少一个启用字段，保存成功后关闭弹窗并提示「报名设置已保存」；「恢复默认」二次确认后恢复默认报名方式与默认字段列表。</li>
                 </ul>
             </div>
@@ -957,6 +1065,11 @@
                     { k: '职位', v: '市场总监' }, { k: '行业', v: '互联网/科技' },
                     { k: '公司介绍', v: '星河智能科技专注企业级 AI 与数据智能解决方案，服务超过 300 家制造与零售企业。', full: true },
                     { k: '个人介绍', v: '10 年 B2B 市场与品牌管理经验，负责公司年度行业峰会与生态合作。', full: true }
+                ],
+                people: [
+                    { name: '陈志远', age: '36', company: '星河智能科技有限公司', position: '市场总监', industry: '互联网/科技', companyIntro: '星河智能科技专注企业级 AI 与数据智能解决方案，服务超过 300 家制造与零售企业。', selfIntro: '10 年 B2B 市场与品牌管理经验，负责公司年度行业峰会与生态合作。' },
+                    { name: '林峰', age: '32', company: '星河智能科技有限公司', position: '销售经理', industry: '互联网/科技', companyIntro: '', selfIntro: '负责华东区大客户拓展' },
+                    { name: '许静', age: '28', company: '星河智能科技有限公司', position: '市场专员', industry: '互联网/科技', companyIntro: '', selfIntro: '负责活动执行与品牌推广' }
                 ]
             },
             {
@@ -968,17 +1081,25 @@
                     { k: '职位', v: '产品经理' }, { k: '行业', v: '医疗健康' },
                     { k: '公司介绍', v: '专注院内外慢病管理与数字化健康服务。', full: true },
                     { k: '个人介绍', v: '负责互联网医院产品规划与落地，关注数字医疗与健康管理方向。', full: true }
+                ],
+                people: [
+                    { name: '林雅琪', age: '29', company: '安和医疗科技有限公司', position: '产品经理', industry: '医疗健康', companyIntro: '专注院内外慢病管理与数字化健康服务。', selfIntro: '负责互联网医院产品规划与落地，关注数字医疗与健康管理方向。' },
+                    { name: '郑浩', age: '34', company: '安和医疗科技有限公司', position: '研发主管', industry: '医疗健康', companyIntro: '', selfIntro: '负责系统架构与研发' }
                 ]
             },
             {
                 id: 'r3', name: '王建国', company: '恒泰金融服务有限公司',
                 position: '运营经理', industry: '金融', phone: '13688223301', email: 'wangjg@hengtai-fin.cn',
-                count: 2, checkedIn: true, checkInTime: '2026-12-18 09:12', time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
+                count: 2, checkedIn: true, checkInWay: '本人', checkInTime: '2026-12-18 09:12', time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
                 values: [
                     { k: '姓名', v: '王建国' }, { k: '年龄', v: '41' }, { k: '所属公司', v: '恒泰金融服务有限公司' },
                     { k: '职位', v: '运营经理' }, { k: '行业', v: '金融' },
                     { k: '公司介绍', v: '区域性综合金融服务机构，业务涵盖财富管理与中小企业融资服务。', full: true },
                     { k: '个人介绍', v: '负责客户运营与大型活动组织工作。', full: true }
+                ],
+                people: [
+                    { name: '王建国', age: '41', company: '恒泰金融服务有限公司', position: '运营经理', industry: '金融', companyIntro: '区域性综合金融服务机构，业务涵盖财富管理与中小企业融资服务。', selfIntro: '负责客户运营与大型活动组织工作。' },
+                    { name: '刘敏', age: '35', company: '恒泰金融服务有限公司', position: '风控经理', industry: '金融', companyIntro: '', selfIntro: '负责合规与风险控制' }
                 ]
             },
             {
@@ -1001,6 +1122,13 @@
                     { k: '职位', v: '培训主管' }, { k: '行业', v: '教育' },
                     { k: '公司介绍', v: '覆盖 K12 素质教育与职业教育培训的综合性教育集团。', full: true },
                     { k: '个人介绍', v: '负责集团年度师资培训与行业交流活动。', full: true }
+                ],
+                people: [
+                    { name: '刘思雨', age: '33', company: '博远教育集团', position: '培训主管', industry: '教育', companyIntro: '覆盖 K12 素质教育与职业教育培训的综合性教育集团。', selfIntro: '负责集团年度师资培训与行业交流活动。' },
+                    { name: '马超', age: '29', company: '博远教育集团', position: '讲师', industry: '教育', companyIntro: '', selfIntro: '负责课程交付' },
+                    { name: '钱蕾', age: '27', company: '博远教育集团', position: '课程顾问', industry: '教育', companyIntro: '', selfIntro: '负责企业客户对接' },
+                    { name: '徐明', age: '35', company: '博远教育集团', position: '教务经理', industry: '教育', companyIntro: '', selfIntro: '负责教务运营' },
+                    { name: '黄薇', age: '26', company: '博远教育集团', position: '运营专员', industry: '教育', companyIntro: '', selfIntro: '负责学员服务' }
                 ]
             },
             {
@@ -1017,12 +1145,18 @@
             {
                 id: 'r7', name: '孙丽娜', company: '云帆会展服务有限公司',
                 position: '项目经理', industry: '会展服务', phone: '13177889900', email: 'sunln@yunfan-expo.cn',
-                count: 4, checkedIn: true, checkInTime: '2026-12-18 09:26', time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
+                count: 4, checkedIn: true, checkInWay: '本人', checkInTime: '2026-12-18 09:26', time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
                 values: [
                     { k: '姓名', v: '孙丽娜' }, { k: '年龄', v: '38' }, { k: '所属公司', v: '云帆会展服务有限公司' },
                     { k: '职位', v: '项目经理' }, { k: '行业', v: '会展服务' },
                     { k: '公司介绍', v: '提供大型会议策划、执行与主场运营一站式服务。', full: true },
                     { k: '个人介绍', v: '8 年会展项目管理经验，主导过多场千人级行业峰会。', full: true }
+                ],
+                people: [
+                    { name: '孙丽娜', age: '38', company: '云帆会展服务有限公司', position: '项目经理', industry: '会展服务', companyIntro: '提供大型会议策划、执行与主场运营一站式服务。', selfIntro: '8 年会展项目管理经验，主导过多场千人级行业峰会。' },
+                    { name: '周凯', age: '30', company: '云帆会展服务有限公司', position: '执行经理', industry: '会展服务', companyIntro: '', selfIntro: '负责现场搭建与供应商协调' },
+                    { name: '吴桐', age: '27', company: '云帆会展服务有限公司', position: '策划专员', industry: '会展服务', companyIntro: '', selfIntro: '负责会议策划与物料设计' },
+                    { name: '何倩', age: '29', company: '云帆会展服务有限公司', position: '会务专员', industry: '会展服务', companyIntro: '', selfIntro: '负责嘉宾接待与签到引导' }
                 ]
             },
             {
@@ -1040,6 +1174,7 @@
         var activeStatus = '';
         var detailId = null;
         var rejectingId = null;
+        var selectedCheckIn = {};   // 待后台代签的报名 id 集合（仅未签到）
 
         /* ── 多人报名 ── */
         function toggleMulti() {
@@ -1212,6 +1347,14 @@
             for (var i = 0; i < REGS.length; i++) if (REGS[i].id === id) return REGS[i];
             return null;
         }
+        /* 多人报名返回逐人明细，单人/旧数据回退为按 values 构造一条 */
+        function peopleOf(r) {
+            if (Array.isArray(r.people) && r.people.length) return r.people;
+            var o = { name: r.name, company: r.company, position: r.position, industry: r.industry };
+            var map = { '姓名': 'name', '年龄': 'age', '所属公司': 'company', '职位': 'position', '行业': 'industry', '公司介绍': 'companyIntro', '个人介绍': 'selfIntro' };
+            (r.values || []).forEach(function (v) { if (map[v.k]) o[map[v.k]] = v.v; });
+            return [o];
+        }
         function lockBody() {
             var anyOpen = ['settingsMask', 'detailMask', 'rejectMask', 'fieldMask'].some(function (id) {
                 return $(id).classList.contains('show');
@@ -1233,26 +1376,92 @@
             renderList();
         }
         function applyFilter() { renderList(); }
-        function renderList() {
-            renderCounts();
+        function getFilteredList() {
             var kw = val('searchInput').toLowerCase();
             var enter = $('enterFilter').value;
-            var list = REGS.filter(function (r) {
+            return REGS.filter(function (r) {
                 if (activeStatus && r.status !== activeStatus) return false;
                 if (enter === 'in' && !r.checkedIn) return false;
                 if (enter === 'out' && r.checkedIn) return false;
                 if (kw) {
-                    var hay = (r.name + ' ' + r.company + ' ' + r.phone).toLowerCase();
+                    var pText = peopleOf(r).map(function (p) {
+                        return [p.name, p.company, p.position, p.industry].filter(Boolean).join(' ');
+                    }).join(' ');
+                    var hay = (r.name + ' ' + r.company + ' ' + r.phone + ' ' + pText).toLowerCase();
                     if (hay.indexOf(kw) === -1) return false;
                 }
                 return true;
             });
+        }
+        function wayHtml(r) {
+            if (!r.checkedIn) return '<span class="way-none">—</span>';
+            var way = r.checkInWay === '系统' ? '系统' : '本人';
+            return '<span class="way-pill ' + (way === '系统' ? 'system' : 'self') + '">' + way + '</span>';
+        }
+        function syncCheckInBar(visibleList) {
+            var uncheck = visibleList.filter(function (r) { return !r.checkedIn; });
+            var selIds = Object.keys(selectedCheckIn).filter(function (id) {
+                var r = findReg(id);
+                return r && !r.checkedIn;
+            });
+            $('selCount').textContent = selIds.length;
+            $('batchBar').classList.toggle('show', selIds.length > 0);
+            var all = $('checkAll');
+            all.disabled = !uncheck.length;
+            all.checked = uncheck.length > 0 && selIds.length === uncheck.length;
+            all.indeterminate = selIds.length > 0 && selIds.length < uncheck.length;
+            /* 同步每行复选框状态 */
+            document.querySelectorAll('#regTbody .row-check[data-id]').forEach(function (cb) {
+                cb.checked = !!selectedCheckIn[cb.getAttribute('data-id')];
+            });
+        }
+        function toggleCheckAll(on) {
+            var list = getFilteredList();
+            list.forEach(function (r) {
+                if (r.checkedIn) return;
+                if (on) selectedCheckIn[r.id] = true;
+                else delete selectedCheckIn[r.id];
+            });
+            syncCheckInBar(list);
+        }
+        function toggleRowCheck(id, on) {
+            if (on) selectedCheckIn[id] = true;
+            else delete selectedCheckIn[id];
+            syncCheckInBar(getFilteredList());
+        }
+        function clearSelected() {
+            selectedCheckIn = {};
+            syncCheckInBar(getFilteredList());
+        }
+        function batchCheckIn() {
+            var ids = Object.keys(selectedCheckIn);
+            var done = 0;
+            ids.forEach(function (id) {
+                var r = findReg(id);
+                if (!r || r.checkedIn) return;
+                r.checkedIn = true;
+                r.checkInWay = '系统';
+                r.checkInTime = nowText();
+                done++;
+            });
+            selectedCheckIn = {};
+            renderList();
+            if (done) showToast('已为 ' + done + ' 条报名完成后台代签（签到方式：系统）');
+        }
+        function renderList() {
+            renderCounts();
+            var list = getFilteredList();
             $('regCount').textContent = list.length;
             var body = $('regTbody');
             $('regEmpty').style.display = list.length ? 'none' : 'block';
-            if (!list.length) { body.innerHTML = ''; return; }
+            if (!list.length) { body.innerHTML = ''; syncCheckInBar(list); return; }
             body.innerHTML = list.map(function (r) {
                 var sub = [r.position, r.company].filter(Boolean).join(' · ');
+                var ppl = peopleOf(r);
+                var namesLine = ppl.length > 1 ? '<div class="rt-names">参会人：' + esc(ppl.map(function (p) { return p.name; }).join('、')) + '</div>' : '';
+                var cb = r.checkedIn
+                    ? '<span class="check-na" aria-hidden="true"></span>'
+                    : '<input type="checkbox" class="row-check" data-id="' + r.id + '" onchange="toggleRowCheck(\'' + r.id + '\', this.checked)" aria-label="选择 ' + esc(r.name) + ' 进行后台代签">';
                 var ops = '';
                 if (r.status === 'pending') {
                     ops += '<button type="button" class="op-btn ok" onclick="approveReg(\'' + r.id + '\')">通过</button>'
@@ -1260,17 +1469,20 @@
                 }
                 ops += '<button type="button" class="op-btn view" onclick="openDetail(\'' + r.id + '\')">详情</button>';
                 return '<tr>'
+                    + '<td class="check-col">' + cb + '</td>'
                     + '<td><div class="rt-main">' + esc(r.name) + '</div>'
-                        + (sub ? '<div class="rt-sub">' + esc(sub) + '</div>' : '') + '</td>'
+                        + (sub ? '<div class="rt-sub">' + esc(sub) + '</div>' : '') + namesLine + '</td>'
                     + '<td><div class="rt-phone">' + esc(maskPhone(r.phone)) + '</div></td>'
                     + '<td>' + r.count + ' 人</td>'
                     + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
+                    + '<td>' + wayHtml(r) + '</td>'
                     + '<td>' + (r.checkedIn && r.checkInTime ? '<span class="rt-time">' + esc(r.checkInTime) + '</span>' : '<span class="rt-time">—</span>') + '</td>'
                     + '<td><span class="rt-time">' + esc(r.time) + '</span></td>'
                     + '<td><span class="status-pill ' + r.status + '">' + statusText(r.status) + '</span></td>'
                     + '<td><div class="row-ops">' + ops + '</div></td>'
                     + '</tr>';
             }).join('');
+            syncCheckInBar(list);
         }
         function openDetail(id) {
             detailId = id;
@@ -1286,13 +1498,44 @@
         function renderDetail() {
             var r = findReg(detailId);
             if (!r) return;
-            var items = r.values.map(function (v) { return { k: v.k, v: v.v, full: !!v.full }; });
-            items.push({ k: '手机号', v: r.phone });
-            items.push({ k: '邮箱', v: r.email });
-            items.push({ k: '报名人数', v: r.count + ' 人' });
-            items.push({ k: '签到状态', v: r.checkedIn ? '已签到' : '未签到' });
-            items.push({ k: '签到时间', v: r.checkedIn && r.checkInTime ? r.checkInTime : '—' });
-            items.push({ k: '提交时间', v: r.time });
+            var people = peopleOf(r);
+            var items = [
+                { k: '报名人（联系人）', v: r.name },
+                { k: '手机号', v: r.phone },
+                { k: '邮箱', v: r.email },
+                { k: '报名人数', v: r.count + ' 人' },
+                { k: '签到状态', v: r.checkedIn ? '已签到' : '未签到' },
+                { k: '签到方式', v: r.checkedIn ? (r.checkInWay === '系统' ? '系统（后台代签）' : '本人（扫码核验）') : '—', muted: !r.checkedIn },
+                { k: '签到时间', v: r.checkedIn && r.checkInTime ? r.checkInTime : '—' },
+                { k: '提交时间', v: r.time }
+            ];
+            var peopleHtml = '<div class="people-sec">'
+                + '<div class="people-sec-head"><h4>参会人信息</h4><span>共 ' + people.length + ' 位 · 选几人填几人</span></div>'
+                + people.map(function (p, idx) {
+                    var fields = [
+                        { k: '姓名', v: p.name },
+                        { k: '年龄', v: p.age },
+                        { k: '所属公司', v: p.company },
+                        { k: '职位', v: p.position },
+                        { k: '行业', v: p.industry },
+                        { k: '公司介绍', v: p.companyIntro, full: true },
+                        { k: '个人介绍', v: p.selfIntro, full: true }
+                    ];
+                    return '<div class="person-block">'
+                        + '<div class="person-block-head">'
+                        +   '<span class="person-num">' + (idx + 1) + '</span>'
+                        +   '<strong>' + esc(p.name || '参会人 ' + (idx + 1)) + '</strong>'
+                        +   '<span class="p-role">' + (idx === 0 ? '报名联系人' : '同行参会人') + '</span>'
+                        + '</div>'
+                        + '<div class="person-grid">'
+                        +   fields.map(function (f) {
+                                return '<div class="pg-item' + (f.full ? ' full' : '') + '"><em>' + esc(f.k) + '</em>'
+                                    + '<div class="pg-val' + (f.v ? '' : ' muted') + '">' + esc(f.v || '未填写') + '</div></div>';
+                            }).join('')
+                        + '</div>'
+                        + '</div>';
+                }).join('')
+                + '</div>';
 
             var html = '<div class="detail-top">'
                 + '<span class="status-pill ' + r.status + '">' + statusText(r.status) + '</span>'
@@ -1303,7 +1546,7 @@
                         + '<span' + (it.v ? '' : ' class="muted"') + '>' + esc(it.v || '未填写') + '</span>'
                         + '</div>';
                 }).join('')
-                + '</div>';
+                + '</div>' + peopleHtml;
             if (r.status === 'rejected' && r.rejectReason) {
                 html += '<div class="reject-box"><em>驳回原因</em><span>' + esc(r.rejectReason) + '</span></div>';
             }
