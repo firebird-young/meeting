@@ -92,6 +92,27 @@
         .ud-item.danger { color: var(--danger); }
         .ud-item.danger:hover { background: #fef2f2; color: var(--danger); }
 
+        .page-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .btn-pwd {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            height: 38px; padding: 0 16px; border: 1px solid var(--border); border-radius: 8px;
+            background: #fff; color: var(--ink-muted); font-size: 13.5px; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap; transition: all 0.16s;
+        }
+        .btn-pwd:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+        .btn-pwd svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .pwd-toggle {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            border: none; background: none; padding: 4px; font-family: inherit;
+            font-size: 12px; color: var(--ink-subtle); cursor: pointer;
+        }
+        .pwd-toggle:hover { color: var(--accent); }
+        .pwd-tip {
+            margin: 0 0 14px; padding: 10px 12px; border-radius: 8px;
+            background: var(--accent-soft); color: var(--ink-muted);
+            font-size: 12.5px; line-height: 1.6;
+        }
+
         /* ===== 面包屑与内容区 ===== */
         .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
         .breadcrumb a { color: var(--ink-subtle); }
@@ -452,7 +473,13 @@
                         <h2>工作人员管理</h2>
                         <p>先添加人员信息形成人员列表，再按工作内容建立工作组并安排成员</p>
                     </div>
-                    <button type="button" class="btn-primary" onclick="openStaffModal(-1)">＋ 添加工作人员</button>
+                    <div class="page-head-actions">
+                        <button type="button" class="btn-pwd" onclick="openPwdModal()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                            设置小程序登录密码
+                        </button>
+                        <button type="button" class="btn-primary" onclick="openStaffModal(-1)">＋ 添加工作人员</button>
+                    </div>
                 </div>
 
                 <div class="flow-steps">
@@ -606,6 +633,41 @@
         </div>
     </div>
 
+    <!-- 设置小程序登录密码弹窗 -->
+    <div class="modal-mask" id="pwdMask" onclick="if (event.target === this) closePwdModal()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pwdModalTitle">
+            <div class="modal-head">
+                <h3 id="pwdModalTitle">设置小程序登录密码</h3>
+                <button type="button" class="modal-close" onclick="closePwdModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="pwd-tip">设置后，主办方可使用绑定手机号 <b>138****8888</b> 与登录密码登录「主办方小程序」。</p>
+                <div class="field" id="fieldNewPwd">
+                    <label for="newPwd">新登录密码 <span class="req">*</span></label>
+                    <div class="control">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                        <input type="password" id="newPwd" maxlength="20" autocomplete="new-password" placeholder="请输入 6-20 位登录密码" oninput="clearErr('fieldNewPwd')">
+                        <button type="button" class="pwd-toggle" onclick="togglePwdVisible('newPwd', this)">显示</button>
+                    </div>
+                    <div class="err"></div>
+                </div>
+                <div class="field" id="fieldConfirmPwd">
+                    <label for="confirmPwd">确认新密码 <span class="req">*</span></label>
+                    <div class="control">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <input type="password" id="confirmPwd" maxlength="20" autocomplete="new-password" placeholder="请再次输入登录密码" oninput="clearErr('fieldConfirmPwd')">
+                        <button type="button" class="pwd-toggle" onclick="togglePwdVisible('confirmPwd', this)">显示</button>
+                    </div>
+                    <div class="err"></div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-plain" onclick="closePwdModal()">取消</button>
+                <button type="button" class="btn-primary" onclick="submitPwd()">保存密码</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 轻提示 -->
     <div class="toast" id="toast" role="status" aria-live="polite">
         <span class="t-ico">✓</span><span id="toastText"></span>
@@ -623,6 +685,7 @@
                 <ul>
                     <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 人员管理 › 工作人员管理」或外层「会议功能目录 › 工作人员管理」进入本页。</li>
                     <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
+                    <li><strong>页面操作区</strong>：标题右侧依次提供「设置小程序登录密码」与「＋ 添加工作人员」两个按钮。点击「设置小程序登录密码」弹出设置弹窗，填写新登录密码（6-20 位）并确认一致后保存，用于主办方小程序登录；密码保存在当前浏览器本地（<code>xxhy_miniapp_login_pwd</code>），原型演示。</li>
                     <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 工作人员管理」；点击「会议概览」「议程管理」「嘉宾管理」「报名管理」可跳转对应页面，其余待制作子页面点击以轻提示占位。</li>
                 </ul>
                 <h4>二、步骤一：添加人员信息</h4>
@@ -985,10 +1048,49 @@
             showToast(isEdit ? '工作组信息已更新' : '工作组已创建');
         }
 
+        /* ── 设置小程序登录密码 ── */
+        var MINIAPP_PWD_KEY = 'xxhy_miniapp_login_pwd';
+        function openPwdModal() {
+            $('newPwd').value = '';
+            $('confirmPwd').value = '';
+            $('newPwd').type = 'password';
+            $('confirmPwd').type = 'password';
+            $('newPwd').nextElementSibling.textContent = '显示';
+            $('confirmPwd').nextElementSibling.textContent = '显示';
+            clearErr('fieldNewPwd');
+            clearErr('fieldConfirmPwd');
+            $('pwdMask').classList.add('show');
+            setTimeout(function () { $('newPwd').focus(); }, 60);
+        }
+        function closePwdModal() { $('pwdMask').classList.remove('show'); }
+        function togglePwdVisible(id, btn) {
+            var input = $(id);
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? '隐藏' : '显示';
+        }
+        function submitPwd() {
+            var pwd = val('newPwd');
+            var confirm = val('confirmPwd');
+            clearErr('fieldNewPwd');
+            clearErr('fieldConfirmPwd');
+            var ok = true;
+            if (!pwd) { setErr('fieldNewPwd', '请输入新登录密码'); ok = false; }
+            else if (pwd.length < 6 || pwd.length > 20) { setErr('fieldNewPwd', '密码长度需为 6-20 位'); ok = false; }
+            if (!confirm) { setErr('fieldConfirmPwd', '请再次输入登录密码'); ok = false; }
+            else if (confirm !== pwd) { setErr('fieldConfirmPwd', '两次输入的密码不一致'); ok = false; }
+            if (!ok) return;
+            try { localStorage.setItem(MINIAPP_PWD_KEY, pwd); } catch (err) {}
+            closePwdModal();
+            showToast('小程序登录密码已设置');
+        }
+
         /* ── 全局 Esc 关闭 ── */
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape') return;
-            if ($('groupMask').classList.contains('show')) {
+            if ($('pwdMask').classList.contains('show')) {
+                closePwdModal();
+            } else if ($('groupMask').classList.contains('show')) {
                 closeGroupModal();
             } else if ($('staffMask').classList.contains('show')) {
                 closeStaffModal();
