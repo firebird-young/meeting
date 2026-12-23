@@ -179,6 +179,15 @@
         .venue-cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #e8eef5; flex-shrink: 0; }
         .venue-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
         .venue-card:hover .venue-cover img { transform: scale(1.04); }
+        .venue-status {
+            position: absolute; right: 10px; top: 10px; z-index: 1;
+            display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+            border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); backdrop-filter: blur(6px);
+        }
+        .venue-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .venue-status.published { background: rgba(232, 248, 239, 0.95); color: #17865a; }
+        .venue-status.unpublished { background: rgba(245, 245, 247, 0.95); color: #86868b; }
         .venue-body { padding: 15px 17px; display: flex; flex-direction: column; justify-content: center; flex: 1; }
         .venue-body h4 { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; }
         .venue-time {
@@ -382,6 +391,7 @@
             <a class="venue-card" href="会议概览.html">
                 <div class="venue-cover">
                     <img src="../asset/covers/cover-1.svg" alt="艺海国际会议中心 · 主会议 封面">
+                    <span class="venue-status published">已发布</span>
                 </div>
                 <div class="venue-body">
                     <h4>艺海国际商贸会议</h4>
@@ -396,6 +406,7 @@
             <a class="venue-card" href="会议概览.html">
                 <div class="venue-cover">
                     <img src="../asset/covers/cover-2.svg" alt="艺海滨江宴会厅 封面">
+                    <span class="venue-status unpublished">未发布</span>
                 </div>
                 <div class="venue-body">
                     <h4>第三节艺海数字资产研讨会</h4>
@@ -410,6 +421,7 @@
             <a class="venue-card" href="会议概览.html">
                 <div class="venue-cover">
                     <img src="../asset/covers/cover-3.svg" alt="艺海科创中心报告厅 封面">
+                    <span class="venue-status unpublished">未发布</span>
                 </div>
                 <div class="venue-body">
                     <h4>艺海科创交流会</h4>
@@ -456,7 +468,7 @@
                 </ul>
                 <h4>三、会议列表</h4>
                 <ul>
-                    <li><strong>卡片网格</strong>：展示当前主办方名下的所有会议，每张卡片包含封面图、会议名称、会议时间与所属行业。</li>
+                    <li><strong>卡片网格</strong>：展示当前主办方名下的所有会议，每张卡片包含封面图（右上角标注「已发布」/「未发布」状态）、会议名称、会议时间与所属行业。</li>
                     <li><strong>进入详情</strong>：点击任意会议卡片进入该会议的详情页「会议配置」。</li>
                     <li><strong>新建入口</strong>：列表末尾提供虚线「新建会议」卡片，与右上角「＋ 新建会议」按钮功能一致。</li>
                 </ul>
