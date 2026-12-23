@@ -20,7 +20,7 @@
                 { name: '主办方登录', href: '../organizer/登录.html' },
                 { name: '会议管理',   href: '../organizer/会议管理.html' },
                 { name: '新建会议',   href: '../organizer/新建会议.html' },
-                { name: '会议概览',   href: '../organizer/会议概览.html' },
+                { name: '会议配置',   href: '../organizer/会议概览.html' },
                 { name: '会议主页配置', href: '../organizer/会议主页配置.html' },
                 { name: '议程管理',   href: '../organizer/议程管理.html' },
                 { name: '嘉宾管理',   href: '../organizer/嘉宾管理.html' },
@@ -35,7 +35,8 @@
                 { name: '主办方管理', href: '../admin/主办方管理.html' },
                 { name: '会议管理',   href: '../admin/会议管理.html' },
                 { name: '报名管理',   href: '../admin/报名管理.html' },
-                { name: '行业管理',   href: '../admin/行业管理.html' }
+                { name: '行业管理',   href: '../admin/行业管理.html' },
+                { name: '系统配置',   href: '../admin/系统配置.html' }
             ]
         },
         {

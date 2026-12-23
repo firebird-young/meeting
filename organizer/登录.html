@@ -400,7 +400,7 @@
                                 </div>
                                 <div class="login-extra">
                                     <label><input type="checkbox" class="chk" id="rememberMe"><span>记住我</span></label>
-                                    <a href="javascript:;" class="link" onclick="showToast('原型演示：请使用短信验证码重置密码')">忘记密码？</a>
+                                    <a href="找回密码.html" class="link">忘记密码？</a>
                                 </div>
                                 <button type="submit" class="btn-submit" id="loginSubmit">登 录</button>
                             </form>
@@ -529,7 +529,7 @@
                     <li><strong>手机号</strong>：必填，校验 11 位大陆手机号格式。</li>
                     <li><strong>密码</strong>：必填，长度不少于 6 位；右侧「显示/隐藏」可切换明文查看。</li>
                     <li><strong>记住我</strong>：勾选后用于保持登录状态（原型示意）。</li>
-                    <li><strong>忘记密码</strong>：点击提示通过短信验证码重置密码（原型占位提示）。</li>
+                    <li><strong>忘记密码</strong>：点击跳转「找回密码」页，通过手机号 + 短信验证码验证身份后重置密码。</li>
                     <li><strong>登录按钮</strong>：校验通过后模拟登录成功并提示进入主办方后台。</li>
                 </ul>
                 <h4>三、注册</h4>
@@ -546,7 +546,6 @@
                 <h4>四、校验与演示说明</h4>
                 <ul>
                     <li><strong>错误提示</strong>：校验失败在对应字段下方红字提示并标红输入框，重新输入时自动清除。</li>
-                    <li><strong>原型演示</strong>：验证码、登录、注册均为前端模拟，不请求真实接口。</li>
                 </ul>
             </div>
         </div>
@@ -797,8 +796,17 @@
         function openAgreement(type) {
             var d = AGREEMENTS[type];
             if (!d) return;
+            var body = d.body;
+            // 优先读取平台运营「系统配置」中保存的富文本内容
+            try {
+                var raw = localStorage.getItem('xxhy_sys_config_v1');
+                if (raw) {
+                    var saved = JSON.parse(raw);
+                    if (saved && saved[type] && saved[type].html) body = saved[type].html;
+                }
+            } catch (err) {}
             $('agreementTitle').textContent = d.title;
-            $('agreementBody').innerHTML = d.body;
+            $('agreementBody').innerHTML = body;
             $('agreementMask').classList.add('show');
         }
         function closeAgreement() {

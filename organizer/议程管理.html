@@ -566,7 +566,6 @@
                     <strong>艺海科技</strong>
                     <span>138****8888</span>
                 </div>
-                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
                 <a class="ud-item danger" href="登录.html">退出登录</a>
             </div>
         </div>
@@ -750,11 +749,19 @@
                         <div class="err"></div>
                     </div>
                     <div class="field" id="fieldSubTime">
-                        <label for="subTime">时间</label>
-                        <div class="control">
-                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
-                            <input type="datetime-local" id="subTime">
+                        <label>时间段</label>
+                        <div class="time-row">
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                                <input type="datetime-local" id="subStart" aria-label="子环节开始时间" onchange="clearErr('fieldSubTime')">
+                            </div>
+                            <span class="time-sep">至</span>
+                            <div class="control">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                                <input type="datetime-local" id="subEnd" aria-label="子环节结束时间" onchange="clearErr('fieldSubTime')">
+                            </div>
                         </div>
+                        <div class="err"></div>
                     </div>
                     <div class="field" id="fieldSubGuests">
                         <label>嘉宾</label>
@@ -791,9 +798,7 @@
             <div class="fp-body">
                 <h4>一、页面入口与顶部栏</h4>
                 <ul>
-                    <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 活动流程配置 › 议程管理」或外层「会议功能目录 › 议程管理」进入本页。</li>
-                    <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
-                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「活动流程配置 › 议程管理」；点击「会议概览」可返回会议概览页，其余待制作子页面点击以轻提示占位。</li>
+                    <li><strong>页面入口</strong>：从会议配置左侧用户菜单「会议配置向导 › 活动流程配置 › 议程管理」或外层「会议功能目录 › 议程管理」进入本页。</li>
                 </ul>
                 <h4>二、议程列表</h4>
                 <ul>
@@ -808,7 +813,7 @@
                     <li><strong>活动地点</strong>：选填，文本输入。</li>
                     <li><strong>封面图</strong>：选填，点击上传图片（JPG / PNG / WebP，单张不超过 5MB），上传后显示 16:9 预览，可更换或移除。</li>
                     <li><strong>子环节</strong>：可添加多个；点击右上角「＋ 添加子环节」或点击已添加的子环节均可打开子环节弹窗进行新增 / 修改；列表项右侧「×」可删除该子环节。</li>
-                    <li><strong>子环节弹窗</strong>：包含子议程名称（必填）、时间、嘉宾（可多选，从已添加的嘉宾列表中选择）；点击「确定」校验后保存到表单。</li>
+                    <li><strong>子环节弹窗</strong>：包含子议程名称（必填）、时间段（开始时间与结束时间，结束时间需晚于开始时间，选填）、嘉宾（可多选，从已添加的嘉宾列表中选择）；点击「确定」校验后保存到表单，子环节列表按时间段展示。</li>
                     <li><strong>议程环节介绍</strong>：富文本编辑器，支持加粗、斜体、下划线、无序/有序列表以及插入图片（图片不超过 5MB）。</li>
                     <li><strong>会议资料</strong>：选填，点击「点击上传会议资料」区域选择文件上传，支持 PDF / PPT / PPTX / Word / Excel / TXT / ZIP / RAR 等格式，单个文件不超过 20MB，最多 10 个，可一次选择多个；已上传资料以文件类型标识、文件名与文件大小展示，点击右侧「×」可移除；编辑议程时回填已上传的资料列表，保存后随议程一并保存并在列表卡片「资料」行展示名称。</li>
                     <li><strong>嘉宾</strong>：多选下拉，点击展开已添加的嘉宾列表（姓名 + 头衔），勾选后以标签形式展示，标签上的「×」可移除。</li>
@@ -920,9 +925,9 @@
                 place: '艺海国际会议中心 · 主会议',
                 cover: '../asset/covers/cover-1.svg',
                 subs: [
-                    { name: '开幕致辞', time: '2026-03-18T09:00', guests: ['g5'] },
-                    { name: '主题演讲：数字会展新趋势', time: '2026-03-18T10:00', guests: ['g1', 'g4'] },
-                    { name: '圆桌对话：会展数字化转型', time: '2026-03-18T14:00', guests: ['g2', 'g3', 'g6'] }
+                    { name: '开幕致辞', start: '2026-03-18T09:00', end: '2026-03-18T09:30', guests: ['g5'] },
+                    { name: '主题演讲：数字会展新趋势', start: '2026-03-18T10:00', end: '2026-03-18T11:00', guests: ['g1', 'g4'] },
+                    { name: '圆桌对话：会展数字化转型', start: '2026-03-18T14:00', end: '2026-03-18T15:30', guests: ['g2', 'g3', 'g6'] }
                 ],
                 introHtml: '<p><strong>议程环节介绍：</strong>主论坛围绕数字会展、智慧场馆与会务协同展开，邀请行业专家与企业代表分享趋势与实践。</p>',
                 materials: [
@@ -939,8 +944,8 @@
                 place: '艺海科创中心报告厅',
                 cover: '../asset/covers/cover-3.svg',
                 subs: [
-                    { name: '新品揭幕', time: '2026-03-25T14:10', guests: ['g1', 'g5'] },
-                    { name: '媒体问答', time: '2026-03-25T15:30', guests: ['g2', 'g6'] }
+                    { name: '新品揭幕', start: '2026-03-25T14:10', end: '2026-03-25T14:40', guests: ['g1', 'g5'] },
+                    { name: '媒体问答', start: '2026-03-25T15:30', end: '2026-03-25T16:10', guests: ['g2', 'g6'] }
                 ],
                 introHtml: '<p>发布年度新品并解读产品亮点，会后安排媒体专访。</p>',
                 guests: ['g1', 'g2', 'g5', 'g6']
@@ -953,7 +958,7 @@
                 place: '艺海滨江宴会厅',
                 cover: '../asset/covers/cover-2.svg',
                 subs: [
-                    { name: '晚宴签到', time: '2026-04-02T18:00', guests: [] }
+                    { name: '晚宴签到', start: '2026-04-02T18:00', end: '2026-04-02T18:30', guests: [] }
                 ],
                 introHtml: '',
                 guests: ['g2', 'g3']
@@ -1101,7 +1106,7 @@
                 $('agendaPlace').value = a.place || '';
                 tempCover = a.cover || '';
                 tempSubs = (a.subs || []).map(function (s) {
-                    return { name: s.name, time: s.time || '', guests: (s.guests || []).slice() };
+                    return { name: s.name, start: s.start || '', end: s.end || '', guests: (s.guests || []).slice() };
                 });
                 tempMaterials = (a.materials || []).map(function (m) {
                     return { name: m.name, size: m.size || 0, ext: m.ext || materialExt(m.name) };
@@ -1263,7 +1268,7 @@
             }
             box.innerHTML = tempSubs.map(function (s, i) {
                 var meta = [];
-                meta.push(s.time ? '时间：' + formatDateTime(s.time) : '时间待定');
+                meta.push('时间：' + formatRange(s.start, s.end));
                 meta.push(s.guests && s.guests.length
                     ? '嘉宾：' + s.guests.map(function (id) { return guestById(id).name; }).join('、')
                     : '嘉宾：未选择');
@@ -1291,12 +1296,14 @@
                 var s = tempSubs[index];
                 $('subModalTitle').textContent = '编辑子环节';
                 $('subName').value = s.name;
-                $('subTime').value = s.time || '';
+                $('subStart').value = s.start || '';
+                $('subEnd').value = s.end || '';
                 setGuestChecks('subGuestPicker', s.guests || []);
             } else {
                 $('subModalTitle').textContent = '添加子环节';
                 $('subName').value = '';
-                $('subTime').value = '';
+                $('subStart').value = '';
+                $('subEnd').value = '';
                 setGuestChecks('subGuestPicker', []);
             }
             $('subMask').classList.add('show');
@@ -1311,15 +1318,23 @@
         function saveSub(e) {
             if (e) e.preventDefault();
             clearErr('fieldSubName');
+            clearErr('fieldSubTime');
             var name = val('subName');
             if (!name) {
                 setErr('fieldSubName', '请输入子议程名称');
                 $('subName').focus();
                 return;
             }
+            var start = val('subStart');
+            var end = val('subEnd');
+            if (start && end && new Date(end).getTime() <= new Date(start).getTime()) {
+                setErr('fieldSubTime', '结束时间必须晚于开始时间');
+                return;
+            }
             var data = {
                 name: name,
-                time: $('subTime').value,
+                start: start,
+                end: end,
                 guests: getCheckedIds('subGuestPicker')
             };
             var isEdit = subEditingIndex >= 0;
@@ -1428,7 +1443,7 @@
                 place: val('agendaPlace'),
                 cover: tempCover,
                 subs: tempSubs.map(function (s) {
-                    return { name: s.name, time: s.time || '', guests: (s.guests || []).slice() };
+                    return { name: s.name, start: s.start || '', end: s.end || '', guests: (s.guests || []).slice() };
                 }),
                 introHtml: introHtml,
                 materials: tempMaterials.map(function (m) {

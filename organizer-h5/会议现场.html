@@ -385,7 +385,7 @@
         for (var i = 0; i < MEETINGS.length; i++) if (MEETINGS[i].id === id) meeting = MEETINGS[i];
         if (!meeting) meeting = MEETINGS[0];
         $('mtName').textContent = meeting.name;
-        $('mtDate').textContent = meeting.date + (meeting.place ? ' · ' + meeting.place : '');
+        $('mtDate').textContent = meeting.date;
         document.title = '会议现场 - ' + meeting.name;
     }
 

@@ -137,21 +137,7 @@
         .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
         .btn-primary:active { transform: scale(0.98); }
 
-        /* ===== 搜索与筛选 ===== */
-        .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-        .search-box { position: relative; flex: 1; min-width: 180px; max-width: 300px; }
-        .search-box svg {
-            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-            width: 15px; height: 15px; color: #9aa0a6; pointer-events: none;
-        }
-        .search-box input {
-            width: 100%; height: 38px; padding: 0 12px 0 34px;
-            border: 1px solid var(--border); border-radius: 8px;
-            font-size: 13px; font-family: inherit; color: var(--ink); background: #fff;
-            outline: none; transition: all 0.16s;
-        }
-        .search-box input::placeholder { color: #b3b7bf; }
-        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        /* ===== 列表栏 ===== */
         .list-bar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
         .list-bar h3 { font-size: 15px; font-weight: 600; color: var(--ink); display: inline; }
         .sh-count { margin-left: 8px; font-size: 12.5px; color: var(--ink-subtle); }
@@ -363,7 +349,6 @@
             .modal-head { padding: 15px 16px; }
             .modal-body { padding: 16px 16px 4px; }
             .modal-foot { padding: 12px 16px; }
-            .search-box { max-width: none; }
         }
 
         /* ===== 右侧功能说明面板 ===== */
@@ -492,16 +477,8 @@
                     <div class="section-head">
                         <div>
                             <h3>一、人员信息</h3>
-                            <p>添加工作人员后形成人员列表，供后续工作分组选择使用</p>
                         </div>
                         <span class="section-count">共 <strong id="staffCountTop">0</strong> 位人员</span>
-                    </div>
-
-                    <div class="toolbar">
-                        <div class="search-box">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                            <input type="text" id="searchInput" placeholder="搜索姓名、性别、手机号或备注" oninput="applyFilter()">
-                        </div>
                     </div>
 
                     <div class="list-bar">
@@ -684,14 +661,13 @@
                 <h4>一、页面入口与顶部栏</h4>
                 <ul>
                     <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 人员管理 › 工作人员管理」或外层「会议功能目录 › 工作人员管理」进入本页。</li>
-                    <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
-                    <li><strong>页面操作区</strong>：标题右侧依次提供「设置小程序登录密码」与「＋ 添加工作人员」两个按钮。点击「设置小程序登录密码」弹出设置弹窗，填写新登录密码（6-20 位）并确认一致后保存，用于主办方小程序登录；密码保存在当前浏览器本地（<code>xxhy_miniapp_login_pwd</code>），原型演示。</li>
+                    <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧提供「设置小程序登录密码」按钮与当前登录用户「艺海科技」下拉菜单（可退出登录）。</li>
+                    <li><strong>设置小程序登录密码</strong>：点击顶部按钮弹出设置弹窗，填写新登录密码（6-20 位）并确认一致后保存，用于主办方小程序登录；密码保存在当前浏览器本地（<code>xxhy_miniapp_login_pwd</code>），原型演示。</li>
                     <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 工作人员管理」；点击「会议概览」「议程管理」「嘉宾管理」「报名管理」可跳转对应页面，其余待制作子页面点击以轻提示占位。</li>
                 </ul>
                 <h4>二、步骤一：添加人员信息</h4>
                 <ul>
-                    <li><strong>表格列表</strong>：添加工作人员后以表格展示，一行一人，列为姓名、性别、手机号、备注与操作；顶部显示当前数量。</li>
-                    <li><strong>搜索</strong>：支持按姓名、性别、手机号、备注关键词搜索，结果实时更新；无结果或暂无数据时显示空状态。</li>
+                    <li><strong>表格列表</strong>：添加工作人员后以表格展示，一行一人，列为姓名、性别、手机号、备注与操作；顶部显示当前数量，全部展示不提供搜索；暂无数据时显示空状态。</li>
                     <li><strong>编辑与删除</strong>：编辑回填弹窗修改；删除二次确认后移除，并同步清理其在工作组中的成员关系。</li>
                 </ul>
                 <h4>三、添加 / 编辑工作人员弹窗</h4>
@@ -796,22 +772,15 @@
             { id: 'wg3', name: '现场保障组', content: '负责音响、灯光、大屏设备保障与现场秩序应急。', members: ['s4', 's6'] }
         ];
 
-        /* ── 列表渲染与筛选 ── */
+        /* ── 列表渲染 ── */
         function renderStaffList() {
-            var keyword = val('searchInput').toLowerCase();
-            var items = STAFF.map(function (s, i) { return { s: s, i: i }; }).filter(function (item) {
-                var s = item.s;
-                if (!keyword) return true;
-                return [s.name, s.gender, s.phone, s.remark].join(' ').toLowerCase().indexOf(keyword) > -1;
-            });
+            var items = STAFF.map(function (s, i) { return { s: s, i: i }; });
             $('staffCount').textContent = items.length;
             $('staffCountTop').textContent = STAFF.length;
 
             var tbody = $('staffTbody');
             if (!items.length) {
-                tbody.innerHTML = '<tr class="table-empty"><td colspan="5">'
-                    + (STAFF.length ? '未找到符合条件的工作人员，请调整搜索条件' : '暂无工作人员，点击右上角「＋ 添加工作人员」添加第一位工作人员')
-                    + '</td></tr>';
+                tbody.innerHTML = '<tr class="table-empty"><td colspan="5">暂无工作人员，点击右上角「＋ 添加工作人员」添加第一位工作人员</td></tr>';
                 return;
             }
             tbody.innerHTML = items.map(function (item) {
@@ -836,7 +805,6 @@
                 + '</tr>';
             }).join('');
         }
-        function applyFilter() { renderStaffList(); }
 
         function removeStaff(index) {
             var s = STAFF[index];

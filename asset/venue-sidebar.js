@@ -25,7 +25,7 @@
     var MENU = [
         {
             items: [
-                { name: '会议概览', href: '会议概览.html', icon: 'overview' }
+                { name: '会议配置', href: '会议概览.html', icon: 'overview' }
             ]
         },
         {

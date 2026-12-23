@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>找回密码 - xxx会务云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --accent-dark: #004d99;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --danger: #e5484d;
+            --success: #1a9f5b;
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #dcdfe6;
+            --border-light: #eef0f4;
+            --radius-card: 18px;
+            --radius-control: 8px;
+            --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 48px rgba(20, 30, 60, 0.08);
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+
+        /* ===== 面包屑 ===== */
+        .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+
+        /* ===== 中间内容区 ===== */
+        .main { padding: 10px 24px 40px; }
+        .auth-wrap {
+            display: flex; align-items: center; justify-content: center;
+            min-height: calc(100vh - 86px);
+            padding: 10px 0 20px;
+        }
+        .auth-card {
+            width: 100%; max-width: 880px;
+            display: flex; align-items: stretch;
+            background: #fff; border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card); overflow: hidden;
+        }
+
+        /* ===== 左侧品牌区 ===== */
+        .brand-panel {
+            flex: 0 0 340px; position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+            padding: 36px 30px 30px; color: #fff;
+            background: linear-gradient(158deg, #0066cc 0%, #0052a3 55%, #003b75 100%);
+        }
+        .brand-panel::before {
+            content: ''; position: absolute; width: 300px; height: 300px; border-radius: 50%;
+            right: -120px; top: -100px; background: rgba(255, 255, 255, 0.09);
+        }
+        .brand-panel::after {
+            content: ''; position: absolute; width: 220px; height: 220px; border-radius: 50%;
+            left: -90px; bottom: -80px; background: rgba(255, 255, 255, 0.06);
+        }
+        .brand-top, .brand-foot { position: relative; z-index: 1; }
+        .brand-logo { display: flex; align-items: center; gap: 10px; }
+        .logo-box {
+            width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+        }
+        .logo-box svg { width: 19px; height: 19px; color: #fff; }
+        .brand-name { font-size: 16px; font-weight: 600; letter-spacing: 0.5px; }
+        .brand-copy { margin-top: 38px; }
+        .brand-copy h1 { font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: 0.5px; }
+        .brand-copy p { margin-top: 12px; font-size: 13px; line-height: 1.8; color: rgba(255, 255, 255, 0.72); }
+        .brand-foot { margin-top: auto; padding-top: 32px; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+
+        /* ===== 右侧表单区 ===== */
+        .form-panel { flex: 1; min-width: 0; padding: 34px 44px 30px; }
+        .form-inner { max-width: 380px; margin: 0 auto; }
+
+        .form-brand { display: none; align-items: center; gap: 9px; margin-bottom: 22px; font-size: 14px; font-weight: 600; color: var(--ink); }
+        .form-brand .logo-box { width: 32px; height: 32px; background: var(--accent); box-shadow: none; }
+        .form-brand .logo-box svg { width: 18px; height: 18px; }
+
+        /* 步骤条 */
+        .steps { display: flex; align-items: center; margin-bottom: 24px; }
+        .step { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-subtle); white-space: nowrap; }
+        .step .s-num {
+            width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #eef0f4; color: var(--ink-subtle); font-size: 12px; font-weight: 600;
+            transition: all 0.2s;
+        }
+        .step.active { color: var(--accent); font-weight: 600; }
+        .step.active .s-num { background: var(--accent); color: #fff; }
+        .step.done { color: var(--success); }
+        .step.done .s-num { background: var(--success); color: #fff; }
+        .step-line { flex: 1; height: 1px; margin: 0 10px; background: #e8eaee; }
+        .step-line.done { background: var(--success); }
+
+        .step-panel { display: none; animation: panelIn 0.22s ease; }
+        .step-panel.show { display: block; }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+        .form-head { margin-bottom: 20px; }
+        .form-head h2 { font-size: 21px; font-weight: 600; line-height: 1.35; }
+        .form-head p { margin-top: 6px; font-size: 13px; color: var(--ink-subtle); line-height: 1.6; }
+
+        /* 表单字段 */
+        .field { margin-bottom: 14px; }
+        .field > label {
+            display: block; font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-bottom: 6px;
+        }
+        .control { position: relative; }
+        .control .ico {
+            position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+            width: 16px; height: 16px; color: #9aa0a6; pointer-events: none;
+        }
+        .control input {
+            width: 100%; height: 44px; padding: 0 14px 0 40px;
+            border: 1px solid var(--border); border-radius: var(--radius-control);
+            font-size: 14px; font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .control input::placeholder { color: #b3b7bf; }
+        .control input:hover { border-color: #c5cad3; }
+        .control input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .control input.has-toggle { padding-right: 58px; }
+        .pwd-toggle {
+            position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+            height: 32px; padding: 0 10px; border: none; background: transparent;
+            font-size: 13px; font-family: inherit; color: var(--ink-subtle);
+            cursor: pointer; border-radius: 6px; transition: color 0.16s;
+        }
+        .pwd-toggle:hover { color: var(--accent); }
+
+        /* 验证码 */
+        .code-row { display: flex; gap: 10px; align-items: center; }
+        .code-row .control { flex: 1; min-width: 0; }
+        .btn-code {
+            flex: 0 0 124px; height: 44px; border: 1px solid var(--accent); border-radius: var(--radius-control);
+            background: #fff; color: var(--accent); font-size: 13px; font-family: inherit; font-weight: 500;
+            cursor: pointer; white-space: nowrap; transition: all 0.18s;
+        }
+        .btn-code:hover:not(:disabled) { background: #f0f7ff; }
+        .btn-code:disabled { border-color: var(--border); background: #f7f8fa; color: #b0b4bb; cursor: not-allowed; }
+        .code-hint { margin-top: 7px; font-size: 12px; color: var(--ink-subtle); }
+        .code-hint strong { color: var(--accent); font-weight: 600; }
+
+        /* 密码强度 */
+        .pwd-strength { display: none; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--ink-subtle); }
+        .pwd-strength.show { display: flex; }
+        .pwd-strength .bars { display: flex; gap: 4px; }
+        .pwd-strength .bars i { width: 24px; height: 4px; border-radius: 2px; background: #e8eaee; transition: background 0.18s; }
+        .pwd-strength[data-level="1"] .bars i:nth-child(1) { background: var(--danger); }
+        .pwd-strength[data-level="2"] .bars i:nth-child(-n+2) { background: #f59e0b; }
+        .pwd-strength[data-level="3"] .bars i { background: var(--success); }
+
+        /* 错误提示 */
+        .err { display: none; margin-top: 5px; font-size: 12px; color: var(--danger); line-height: 1.5; }
+        .field.invalid .err { display: block; }
+        .field.invalid input { border-color: var(--danger); }
+        .field.invalid input:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12); }
+        .field.invalid .ico { color: var(--danger); }
+
+        .btn-submit {
+            width: 100%; height: 46px; border: none; border-radius: var(--radius-control);
+            background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; font-family: inherit;
+            letter-spacing: 1px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.22); transition: background 0.18s, transform 0.1s, box-shadow 0.18s;
+            margin-top: 6px;
+        }
+        .btn-submit:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 8px 20px rgba(0, 102, 204, 0.26); }
+        .btn-submit:active:not(:disabled) { transform: scale(0.99); }
+        .btn-submit:disabled { opacity: 0.72; cursor: default; box-shadow: none; }
+        .btn-submit.loading::before {
+            content: ''; width: 14px; height: 14px; border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: #fff;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .btn-plain {
+            width: 100%; height: 44px; border: 1px solid var(--border); border-radius: var(--radius-control);
+            background: #fff; color: var(--ink-muted); font-size: 14px; font-weight: 500; font-family: inherit;
+            cursor: pointer; transition: all 0.16s; margin-top: 6px;
+        }
+        .btn-plain:hover { border-color: #c5cad3; background: #fafbfc; color: var(--ink); }
+
+        .switch-line { margin-top: 18px; text-align: center; font-size: 13px; color: var(--ink-subtle); }
+        .switch-line a { margin-left: 4px; font-weight: 500; }
+        .switch-line a:hover { text-decoration: underline; }
+
+        /* 完成态 */
+        .done-box { text-align: center; padding: 14px 0 6px; }
+        .done-ico {
+            width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 16px;
+            background: #eaf8f0; color: var(--success);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .done-ico svg { width: 28px; height: 28px; }
+        .done-box h2 { font-size: 20px; font-weight: 600; }
+        .done-box p { margin-top: 8px; font-size: 13px; color: var(--ink-subtle); line-height: 1.7; }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 1100;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 11px 18px 11px 14px;
+            background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 1365.98px) {
+            .brand-panel { display: none; }
+            .auth-card { max-width: 440px; }
+            .form-brand { display: flex; }
+        }
+        @media (max-width: 560px) {
+            .breadcrumb { padding: 12px 16px 0; }
+            .main { padding: 8px 12px 28px; }
+            .form-panel { padding: 26px 22px 22px; }
+        }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20, 30, 60, 0.04);
+            display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright;
+            font-size: 13px; font-weight: 600; letter-spacing: 6px; color: var(--ink-subtle);
+            align-items: center; justify-content: center; font-family: inherit; transition: all 0.2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="breadcrumb">
+        <span>首页</span><span class="sep">&gt;</span><a href="登录.html">主办方登录</a><span class="sep">&gt;</span><span class="current">找回密码</span>
+    </div>
+
+    <div class="main">
+        <div class="auth-wrap">
+            <div class="auth-card">
+                <!-- 左侧品牌区（宽屏展示） -->
+                <aside class="brand-panel">
+                    <div class="brand-top">
+                        <div class="brand-logo">
+                            <span class="logo-box">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                            </span>
+                            <span class="brand-name">xxx会务云</span>
+                        </div>
+                        <div class="brand-copy">
+                            <h1>找回登录密码</h1>
+                            <p>使用注册手机号接收短信验证码，验证身份后即可重置主办方后台登录密码。</p>
+                        </div>
+                    </div>
+                    <div class="brand-foot">© 2026 xxx会务云 · 主办方中心</div>
+                </aside>
+
+                <!-- 右侧表单区 -->
+                <section class="form-panel">
+                    <div class="form-inner">
+                        <div class="form-brand">
+                            <span class="logo-box">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                            </span>
+                            <span>xxx会务云 · 会务管理平台</span>
+                        </div>
+
+                        <!-- 步骤条 -->
+                        <div class="steps" id="steps">
+                            <div class="step active" id="step1"><span class="s-num">1</span><span>验证手机号</span></div>
+                            <div class="step-line" id="stepLine"></div>
+                            <div class="step" id="step2"><span class="s-num">2</span><span>设置新密码</span></div>
+                        </div>
+
+                        <!-- 步骤 1：手机号 + 短信验证码 -->
+                        <div class="step-panel show" id="panelVerify">
+                            <div class="form-head">
+                                <h2>找回密码</h2>
+                                <p>请输入注册时使用的手机号，获取短信验证码验证身份</p>
+                            </div>
+                            <form id="verifyForm" novalidate onsubmit="handleVerify(event)">
+                                <div class="field" id="fieldPhone">
+                                    <label for="phone">手机号</label>
+                                    <div class="control">
+                                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+                                        <input type="tel" id="phone" maxlength="11" autocomplete="tel" placeholder="请输入 11 位注册手机号" oninput="clearErr('fieldPhone')">
+                                    </div>
+                                    <div class="err"></div>
+                                </div>
+                                <div class="field" id="fieldCode">
+                                    <label for="code">短信验证码</label>
+                                    <div class="code-row">
+                                        <div class="control">
+                                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                            <input type="text" id="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="请输入 6 位验证码" oninput="clearErr('fieldCode')">
+                                        </div>
+                                        <button type="button" class="btn-code" id="btnSendCode" onclick="sendCode()">获取验证码</button>
+                                    </div>
+                                    <div class="err"></div>
+                                    <div class="code-hint" id="codeHint" style="display:none;"></div>
+                                </div>
+                                <button type="submit" class="btn-submit" id="verifySubmit">下一步</button>
+                            </form>
+                            <div class="switch-line">想起密码了？<a href="登录.html">返回登录</a></div>
+                        </div>
+
+                        <!-- 步骤 2：设置新密码 -->
+                        <div class="step-panel" id="panelReset">
+                            <div class="form-head">
+                                <h2>设置新密码</h2>
+                                <p id="resetSub">手机号 <strong id="verifiedPhone"></strong> 已验证，请设置新的登录密码</p>
+                            </div>
+                            <form id="resetForm" novalidate onsubmit="handleReset(event)">
+                                <div class="field" id="fieldNewPwd">
+                                    <label for="newPwd">新密码</label>
+                                    <div class="control">
+                                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                                        <input type="password" id="newPwd" class="has-toggle" maxlength="20" autocomplete="new-password" placeholder="8-20 位，需包含字母和数字" oninput="updateStrength(); clearErr('fieldNewPwd')">
+                                        <button type="button" class="pwd-toggle" onclick="togglePwd('newPwd', this)">显示</button>
+                                    </div>
+                                    <div class="pwd-strength" id="pwdStrength" data-level="1">
+                                        <span class="bars"><i></i><i></i><i></i></span>
+                                        <span id="pwdStrengthText">密码强度：弱</span>
+                                    </div>
+                                    <div class="err"></div>
+                                </div>
+                                <div class="field" id="fieldConfirmPwd">
+                                    <label for="confirmPwd">确认新密码</label>
+                                    <div class="control">
+                                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                                        <input type="password" id="confirmPwd" class="has-toggle" maxlength="20" autocomplete="new-password" placeholder="请再次输入新密码" oninput="clearErr('fieldConfirmPwd')">
+                                        <button type="button" class="pwd-toggle" onclick="togglePwd('confirmPwd', this)">显示</button>
+                                    </div>
+                                    <div class="err"></div>
+                                </div>
+                                <button type="submit" class="btn-submit" id="resetSubmit">确认重置密码</button>
+                                <button type="button" class="btn-plain" onclick="goBackVerify()">返回上一步</button>
+                            </form>
+                        </div>
+
+                        <!-- 完成态 -->
+                        <div class="step-panel" id="panelDone">
+                            <div class="done-box">
+                                <div class="done-ico">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                </div>
+                                <h2>密码重置成功</h2>
+                                <p>请使用新密码登录主办方后台</p>
+                            </div>
+                            <button type="button" class="btn-submit" onclick="location.href='登录.html'">返回登录</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="t-ico">✓</span><span id="toastText"></span>
+    </div>
+
+    <!-- 右侧功能说明面板 -->
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、页面定位</h4>
+                <ul>
+                    <li><strong>找回密码</strong>：主办方忘记登录密码时，通过注册手机号 + 短信验证码验证身份后重置密码，从「主办方登录」页「忘记密码？」入口进入。</li>
+                    <li><strong>两步流程</strong>：顶部步骤条展示「1 验证手机号 → 2 设置新密码」，完成后展示成功提示并返回登录。</li>
+                </ul>
+                <h4>二、第一步：验证手机号</h4>
+                <ul>
+                    <li><strong>手机号</strong>：必填，校验 11 位大陆手机号格式，需与注册手机号一致。</li>
+                    <li><strong>获取验证码</strong>：先校验手机号，发送成功后按钮 60 秒倒计时；原型演示会提示本次验证码（任意 6 位数字亦可）。</li>
+                    <li><strong>短信验证码</strong>：必填，6 位数字；点击「下一步」校验通过进入第二步。</li>
+                </ul>
+                <h4>三、第二步：设置新密码</h4>
+                <ul>
+                    <li><strong>新密码</strong>：8-20 位且同时包含字母和数字，输入时实时展示密码强度（弱 / 中 / 强），支持显示 / 隐藏。</li>
+                    <li><strong>确认新密码</strong>：必须与新密码一致。</li>
+                    <li><strong>返回上一步</strong>：可回到手机号验证步骤重新操作。</li>
+                    <li><strong>重置成功</strong>：展示成功态，点击「返回登录」回到登录页。</li>
+                </ul>
+                <h4>四、校验与演示说明</h4>
+                <ul>
+                    <li><strong>错误提示</strong>：校验失败在对应字段下方红字提示并标红输入框，重新输入时自动清除。</li>
+                    <li><strong>原型演示</strong>：短信验证码发送、身份校验与密码重置均为前端模拟，不请求真实接口。</li>
+                </ul>
+            </div>
+        </div>
+        <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+    </aside>
+
+    <script>
+        /* ── 右侧功能说明面板：收起 / 展开 ── */
+        function toggleFuncPanel() {
+            document.body.classList.toggle('fp-collapsed');
+        }
+
+        /* ── 工具函数 ── */
+        var PHONE_RE = /^1[3-9]\d{9}$/;
+        var toastTimer = null;
+        var codeTimer = null;
+        var sentCode = '';       // 原型演示：记录本次发送的验证码
+        var verifiedPhone = '';
+
+        function $(id) { return document.getElementById(id); }
+        function val(id) { return $(id).value.trim(); }
+        function setErr(fieldId, msg) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.add('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = msg;
+        }
+        function clearErr(fieldId) {
+            var f = $(fieldId);
+            if (!f) return;
+            f.classList.remove('invalid');
+            var e = f.querySelector('.err');
+            if (e) e.textContent = '';
+        }
+        function clearPanelErr(panelId) {
+            var panel = $(panelId);
+            if (!panel) return;
+            panel.querySelectorAll('.invalid').forEach(function (f) { f.classList.remove('invalid'); });
+            panel.querySelectorAll('.err').forEach(function (e) { e.textContent = ''; });
+        }
+        function showToast(msg) {
+            $('toastText').textContent = msg;
+            $('toast').classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2400);
+        }
+        function setLoading(btn, loading, text) {
+            btn.disabled = loading;
+            btn.classList.toggle('loading', loading);
+            btn.textContent = text;
+        }
+        function togglePwd(inputId, btn) {
+            var input = $(inputId);
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? '隐藏' : '显示';
+        }
+
+        /* ── 步骤切换 ── */
+        function showStep(n) {
+            $('panelVerify').classList.toggle('show', n === 1);
+            $('panelReset').classList.toggle('show', n === 2);
+            $('panelDone').classList.toggle('show', n === 3);
+            $('steps').style.display = n === 3 ? 'none' : 'flex';
+            $('step1').className = 'step ' + (n === 1 ? 'active' : 'done');
+            $('step2').className = 'step ' + (n === 2 ? 'active' : (n === 3 ? 'done' : ''));
+            $('stepLine').className = 'step-line' + (n >= 2 ? ' done' : '');
+        }
+        function goBackVerify() {
+            clearPanelErr('panelReset');
+            showStep(1);
+        }
+
+        /* ── 发送短信验证码 ── */
+        function sendCode() {
+            var phone = val('phone');
+            clearErr('fieldPhone');
+            if (!phone) {
+                setErr('fieldPhone', '请先输入手机号');
+                $('phone').focus();
+                return;
+            }
+            if (!PHONE_RE.test(phone)) {
+                setErr('fieldPhone', '请输入正确的 11 位手机号');
+                $('phone').focus();
+                return;
+            }
+            // 原型演示：随机生成 6 位验证码
+            sentCode = String(Math.floor(100000 + Math.random() * 900000));
+            var hint = $('codeHint');
+            hint.style.display = 'block';
+            hint.innerHTML = '验证码已发送至 ' + phone + '，原型演示：<strong>' + sentCode + '</strong>（任意 6 位数字亦可）';
+
+            var btn = $('btnSendCode');
+            var left = 60;
+            btn.disabled = true;
+            btn.textContent = left + 's 后重发';
+            clearInterval(codeTimer);
+            codeTimer = setInterval(function () {
+                left--;
+                if (left <= 0) {
+                    clearInterval(codeTimer);
+                    codeTimer = null;
+                    btn.disabled = false;
+                    btn.textContent = '重新获取';
+                } else {
+                    btn.textContent = left + 's 后重发';
+                }
+            }, 1000);
+            showToast('短信验证码已发送');
+        }
+
+        /* ── 第一步：验证手机号与验证码 ── */
+        function handleVerify(e) {
+            e.preventDefault();
+            clearPanelErr('panelVerify');
+            var phone = val('phone');
+            var code = val('code');
+            var ok = true;
+            if (!phone) {
+                setErr('fieldPhone', '请输入手机号');
+                ok = false;
+            } else if (!PHONE_RE.test(phone)) {
+                setErr('fieldPhone', '请输入正确的 11 位手机号');
+                ok = false;
+            }
+            if (!code) {
+                setErr('fieldCode', '请输入短信验证码');
+                ok = false;
+            } else if (!/^\d{6}$/.test(code)) {
+                setErr('fieldCode', '请输入 6 位数字验证码');
+                ok = false;
+            } else if (sentCode && code !== sentCode) {
+                setErr('fieldCode', '验证码不正确，请核对后重试');
+                ok = false;
+            }
+            if (!ok) return;
+
+            var btn = $('verifySubmit');
+            setLoading(btn, true, '验证中…');
+            setTimeout(function () {
+                setLoading(btn, false, '下一步');
+                verifiedPhone = phone;
+                $('verifiedPhone').textContent = phone.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+                clearInterval(codeTimer);
+                codeTimer = null;
+                showStep(2);
+                showToast('身份验证通过，请设置新密码');
+            }, 600);
+        }
+
+        /* ── 密码强度 ── */
+        function updateStrength() {
+            var pwd = $('newPwd').value;
+            var box = $('pwdStrength');
+            box.classList.toggle('show', pwd.length > 0);
+            if (!pwd.length) return;
+            var score = 0;
+            if (pwd.length >= 8) score++;
+            if (/[A-Za-z]/.test(pwd) && /\d/.test(pwd)) score++;
+            if (pwd.length >= 12 || /[^A-Za-z0-9]/.test(pwd)) score++;
+            if (score < 1) score = 1;
+            box.setAttribute('data-level', score);
+            $('pwdStrengthText').textContent = '密码强度：' + ['弱', '中', '强'][score - 1];
+        }
+
+        /* ── 第二步：重置密码 ── */
+        function handleReset(e) {
+            e.preventDefault();
+            clearPanelErr('panelReset');
+            var pwd = $('newPwd').value;
+            var confirm = $('confirmPwd').value;
+            var ok = true;
+            if (!pwd) {
+                setErr('fieldNewPwd', '请设置新密码');
+                ok = false;
+            } else if (pwd.length < 8 || pwd.length > 20 || !/[A-Za-z]/.test(pwd) || !/\d/.test(pwd)) {
+                setErr('fieldNewPwd', '密码需为 8-20 位，且同时包含字母和数字');
+                ok = false;
+            }
+            if (!confirm) {
+                setErr('fieldConfirmPwd', '请再次输入新密码');
+                ok = false;
+            } else if (confirm !== pwd) {
+                setErr('fieldConfirmPwd', '两次输入的密码不一致');
+                ok = false;
+            }
+            if (!ok) return;
+
+            var btn = $('resetSubmit');
+            setLoading(btn, true, '重置中…');
+            setTimeout(function () {
+                setLoading(btn, false, '确认重置密码');
+                showStep(3);
+                showToast('密码已重置，请重新登录');
+            }, 700);
+        }
+    </script>
+    <script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

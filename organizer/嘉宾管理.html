@@ -167,6 +167,19 @@
             transform: translateY(-2px);
             box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.14), 0 12px 26px rgba(20, 30, 60, 0.09);
         }
+        .guest-card[draggable="true"] { cursor: grab; }
+        .guest-card.dragging { opacity: 0.45; cursor: grabbing; }
+        .guest-card.drag-over {
+            box-shadow: 0 0 0 2px var(--accent), 0 12px 26px rgba(0, 102, 204, 0.14);
+            background: #f7fbff;
+        }
+        .gc-drag {
+            flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+            color: #b8bec7; cursor: grab; padding: 2px; margin-left: 2px; transition: color 0.16s;
+        }
+        .gc-drag:hover { color: var(--accent); }
+        .gc-drag svg { width: 14px; height: 14px; }
+        .drag-hint { margin-left: 10px; font-size: 12px; color: var(--ink-subtle); }
         .gc-head { display: flex; align-items: center; gap: 11px; }
         .gc-avatar {
             width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
@@ -471,7 +484,6 @@
                     <strong>艺海科技</strong>
                     <span>138****8888</span>
                 </div>
-                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
                 <a class="ud-item danger" href="登录.html">退出登录</a>
             </div>
         </div>
@@ -514,13 +526,12 @@
                             <option value="default">默认排序</option>
                             <option value="home">展示到主页优先</option>
                             <option value="type">按嘉宾类型排序</option>
-                            <option value="name">按姓名排序</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="list-bar">
-                    <div><h3>嘉宾列表</h3><span class="sh-count">共 <strong id="guestCount">0</strong> 位</span></div>
+                    <div><h3>嘉宾列表</h3><span class="sh-count">共 <strong id="guestCount">0</strong> 位</span><span class="drag-hint" id="dragHint">按住卡片可拖拽调整展示顺序（默认排序下生效）</span></div>
                 </div>
                 <div class="guest-grid" id="guestGrid"></div>
             </div>
@@ -639,16 +650,17 @@
             <div class="fp-body">
                 <h4>一、页面入口与顶部栏</h4>
                 <ul>
-                    <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 人员管理 › 嘉宾管理」或外层「会议功能目录 › 嘉宾管理」进入本页。</li>
+                    <li><strong>页面入口</strong>：从会议配置左侧用户菜单「会议配置向导 › 人员管理 › 嘉宾管理」或外层「会议功能目录 › 嘉宾管理」进入本页。</li>
                     <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
-                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 嘉宾管理」；点击「会议概览」「议程管理」可跳转对应页面，其余待制作子页面点击以轻提示占位。</li>
+                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 嘉宾管理」；点击「会议配置」「议程管理」可跳转对应页面，其余待制作子页面点击以轻提示占位。</li>
                 </ul>
                 <h4>二、嘉宾列表</h4>
                 <ul>
-                    <li><strong>卡片展示</strong>：展示已添加的嘉宾，包含嘉宾照片（未上传时展示姓名首字头像）、姓名、嘉宾类型标签（演讲嘉宾 / 圆桌嘉宾 / 主持嘉宾 / 特邀嘉宾）、职务与所属机构、脱敏手机号及邮箱；顶部显示嘉宾总数。</li>
+                    <li><strong>卡片展示</strong>：展示已添加的嘉宾，包含嘉宾照片（未上传时展示姓名首字头像）、姓名、嘉宾类型标签（演讲嘉宾 / 圆桌嘉宾 / 主持嘉宾 / 特邀嘉宾）、职务与所属机构、完整手机号及邮箱；顶部显示嘉宾总数。</li>
                     <li><strong>展示到主页</strong>：每张嘉宾卡片底部提供「展示到主页」开关，开启后该嘉宾将展示在会议主页（会议展示页）的嘉宾模块中；关闭则不在主页展示，切换后即时提示并同步状态，新增嘉宾默认关闭，编辑嘉宾不会改变该开关状态。</li>
                     <li><strong>搜索与筛选</strong>：支持按姓名、职务、机构、邮箱关键词搜索，并按嘉宾类型筛选，结果实时更新；无结果或暂无数据时显示空状态提示。</li>
-                    <li><strong>排序</strong>：工具栏右侧提供排序下拉，支持「默认排序」（添加顺序）、「展示到主页优先」（开启展示到主页的嘉宾排前）、「按嘉宾类型排序」（演讲嘉宾 › 圆桌嘉宾 › 主持嘉宾 › 特邀嘉宾）、「按姓名排序」，可与搜索、类型筛选组合生效，仅调整展示顺序、不改变嘉宾本身数据。</li>
+                    <li><strong>排序</strong>：工具栏右侧提供排序下拉，支持「默认排序」（添加顺序）、「展示到主页优先」（开启展示到主页的嘉宾排前）、「按嘉宾类型排序」（演讲嘉宾 › 圆桌嘉宾 › 主持嘉宾 › 特邀嘉宾），可与搜索、类型筛选组合生效，仅调整展示顺序、不改变嘉宾本身数据。</li>
+                    <li><strong>拖拽排序</strong>：在「默认排序」且未输入搜索词、未选择类型筛选时，嘉宾卡片左上角显示拖拽手柄，按住卡片拖拽到其他卡片位置即可调整嘉宾展示顺序（同步更新嘉宾数据顺序，影响默认排序与会议主页嘉宾展示先后）；切换其他排序或启用筛选时禁用拖拽并给出提示。</li>
                     <li><strong>编辑</strong>：点击卡片「编辑」打开弹窗并回填该嘉宾信息，保存后更新列表。</li>
                     <li><strong>删除</strong>：点击「删除」二次确认后从列表移除（原型演示，仅当前页面数据）。</li>
                 </ul>
@@ -658,7 +670,7 @@
                     <li><strong>姓名</strong>：必填，2-20 个字符。</li>
                     <li><strong>嘉宾类型</strong>：必选，支持演讲嘉宾、圆桌嘉宾、主持嘉宾、特邀嘉宾。</li>
                     <li><strong>职务/头衔、所属机构</strong>：选填，展示在嘉宾卡片头衔行。</li>
-                    <li><strong>手机号</strong>：选填，填写时校验 11 位手机号格式，列表中脱敏展示（如 138****1234）。</li>
+                    <li><strong>手机号</strong>：选填，填写时校验 11 位手机号格式，列表中完整展示（如 13800001234）。</li>
                     <li><strong>邮箱</strong>：选填，填写时校验邮箱格式。</li>
                     <li><strong>个人简介</strong>：选填，最多 200 字，实时显示字数统计。</li>
                 </ul>
@@ -724,10 +736,6 @@
             if (!e.target.closest('#userMenu')) closeUserMenu();
         });
 
-        function maskPhone(p) {
-            if (!p) return '';
-            return p.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
-        }
         function typeClass(t) {
             if (t === '演讲嘉宾') return 'speech';
             if (t === '圆桌嘉宾') return 'round';
@@ -766,12 +774,12 @@
                 items.sort(function (a, b) {
                     return (typeOrder[a.g.type] - typeOrder[b.g.type]) || a.i - b.i;
                 });
-            } else if (sort === 'name') {
-                items.sort(function (a, b) {
-                    return a.g.name.localeCompare(b.g.name, 'zh-Hans-CN') || a.i - b.i;
-                });
             }
             $('guestCount').textContent = items.length;
+            var canDrag = sort === 'default' && !keyword && !type;
+            $('dragHint').textContent = canDrag
+                ? '按住卡片可拖拽调整展示顺序（默认排序下生效）'
+                : '切换为「默认排序」且清空搜索与筛选后可拖拽排序';
 
             var grid = $('guestGrid');
             if (!items.length) {
@@ -785,7 +793,7 @@
                 var i = item.i;
                 var title = [g.job, g.org].filter(Boolean).join(' · ');
                 var phoneHtml = g.phone
-                    ? '<span title="' + esc(g.phone) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>' + esc(maskPhone(g.phone)) + '</span>'
+                    ? '<span title="' + esc(g.phone) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>' + esc(g.phone) + '</span>'
                     : '<span class="none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>未填写手机号</span>';
                 var emailHtml = g.email
                     ? '<span title="' + esc(g.email) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>' + esc(g.email) + '</span>'
@@ -794,8 +802,12 @@
                 var avatarHtml = g.photo
                     ? '<div class="gc-avatar has-photo"><img src="' + esc(g.photo) + '" alt="' + esc(g.name) + ' 照片"></div>'
                     : '<div class="gc-avatar av' + (i % 5) + '">' + esc(g.name.charAt(0)) + '</div>';
-                return '<div class="guest-card">'
+                var dragHandle = canDrag
+                    ? '<span class="gc-drag" title="按住拖拽排序"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg></span>'
+                    : '';
+                return '<div class="guest-card"' + (canDrag ? ' draggable="true" data-index="' + i + '"' : '') + '>'
                     + '<div class="gc-head">'
+                        + dragHandle
                         + avatarHtml
                         + '<div class="gc-info">'
                             + '<div class="gc-name-row">'
@@ -993,6 +1005,54 @@
             } else {
                 closeUserMenu();
             }
+        });
+
+        /* ── 嘉宾卡片拖拽排序（默认排序且无筛选时生效） ── */
+        var dragFromIndex = -1;
+        var guestGrid = $('guestGrid');
+        guestGrid.addEventListener('dragstart', function (e) {
+            var card = e.target.closest('.guest-card[draggable="true"]');
+            if (!card) { e.preventDefault(); return; }
+            dragFromIndex = Number(card.getAttribute('data-index'));
+            card.classList.add('dragging');
+            try {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(dragFromIndex));
+            } catch (err) {}
+        });
+        guestGrid.addEventListener('dragover', function (e) {
+            var card = e.target.closest('.guest-card[draggable="true"]');
+            if (!card || dragFromIndex < 0) return;
+            e.preventDefault();
+            try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+            guestGrid.querySelectorAll('.guest-card.drag-over').forEach(function (c) {
+                if (c !== card) c.classList.remove('drag-over');
+            });
+            card.classList.add('drag-over');
+        });
+        guestGrid.addEventListener('dragleave', function (e) {
+            var card = e.target.closest('.guest-card[draggable="true"]');
+            if (card && !card.contains(e.relatedTarget)) card.classList.remove('drag-over');
+        });
+        guestGrid.addEventListener('drop', function (e) {
+            var card = e.target.closest('.guest-card[draggable="true"]');
+            if (!card || dragFromIndex < 0) return;
+            e.preventDefault();
+            var toIndex = Number(card.getAttribute('data-index'));
+            card.classList.remove('drag-over');
+            if (toIndex !== dragFromIndex && toIndex >= 0 && toIndex < GUESTS.length) {
+                var moved = GUESTS.splice(dragFromIndex, 1)[0];
+                GUESTS.splice(toIndex, 0, moved);
+                renderGuestList();
+                showToast('嘉宾展示顺序已更新');
+            }
+            dragFromIndex = -1;
+        });
+        guestGrid.addEventListener('dragend', function () {
+            dragFromIndex = -1;
+            guestGrid.querySelectorAll('.guest-card').forEach(function (c) {
+                c.classList.remove('dragging', 'drag-over');
+            });
         });
 
         /* ── 初始化 ── */

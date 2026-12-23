@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>会议概览 - xxx会务云</title>
+    <title>会议配置 - xxx会务云</title>
     <link rel="stylesheet" href="../asset/admin-sidebar.css">
     <link rel="stylesheet" href="../asset/venue-sidebar.css">
     <style>
@@ -123,6 +123,18 @@
         .vp-info h2 { font-size: 18px; font-weight: 600; color: var(--ink); line-height: 1.45; }
         .vp-owner { margin-top: 10px; font-size: 12.5px; color: var(--ink-subtle); }
         .vp-owner em { font-style: normal; color: var(--ink-muted); font-weight: 500; }
+        .vp-time {
+            display: flex; align-items: center; gap: 5px; margin-top: 8px;
+            font-size: 12.5px; color: var(--ink-subtle); line-height: 1.5;
+        }
+        .vp-time svg { width: 14px; height: 14px; flex-shrink: 0; color: #9aa0a6; }
+        .vp-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .vp-tag {
+            display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px;
+            border-radius: 999px; background: #f0f5fc; color: var(--accent);
+            font-size: 11.5px; line-height: 1.6;
+        }
+        .vp-tag em { font-style: normal; color: #7f97b8; }
 
         /* ===== 会议配置向导 ===== */
         .wizard-card {
@@ -168,6 +180,44 @@
             line-height: 1.6; cursor: pointer; transition: all 0.16s;
         }
         .sub-pill:hover { border-color: var(--accent); background: #f4f9ff; color: var(--accent); }
+        /* 会议主页发布访问信息 */
+        .publish-block {
+            margin-top: 14px; padding: 14px 16px; border-radius: 12px;
+            background: #f6faff; border: 1px solid #e2eefb;
+        }
+        .pb-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .pb-status {
+            display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+            border-radius: 999px; background: #e8f7ef; color: var(--success);
+            font-size: 11.5px; font-weight: 600; line-height: 1.6;
+        }
+        .pb-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .pb-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+        .pb-body { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .pb-qr {
+            flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 8px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #e8eef5;
+        }
+        .pb-qr img { width: 92px; height: 92px; display: block; }
+        .pb-qr span { font-size: 11px; color: var(--ink-subtle); }
+        .pb-info { flex: 1; min-width: 220px; }
+        .pb-label { font-size: 12px; color: var(--ink-subtle); margin-bottom: 5px; }
+        .pb-url {
+            padding: 8px 11px; border-radius: 8px; background: #fff; border: 1px solid #e4ebf4;
+            font-size: 12.5px; color: var(--ink-muted); word-break: break-all; line-height: 1.5;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .pb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .pb-btn {
+            display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px;
+            border-radius: 7px; border: 1px solid #c9d6e8; background: #fff; color: var(--accent);
+            font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer;
+            text-decoration: none; transition: all 0.16s;
+        }
+        .pb-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .pb-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .pb-btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+        .pb-btn svg { width: 13px; height: 13px; }
         .step-btn {
             display: inline-flex; align-items: center; text-decoration: none;
             flex-shrink: 0; height: 32px; padding: 0 12px; margin-top: 1px;
@@ -297,14 +347,13 @@
                     <strong>艺海科技</strong>
                     <span>138****8888</span>
                 </div>
-                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
                 <a class="ud-item danger" href="登录.html">退出登录</a>
             </div>
         </div>
     </header>
 
     <div class="breadcrumb">
-        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><a href="会议管理.html">会议管理</a><span class="sep">&gt;</span><span class="current">会议概览</span>
+        <a href="会议管理.html">首页</a><span class="sep">&gt;</span><a href="会议管理.html">会议管理</a><span class="sep">&gt;</span><span class="current">会议配置</span>
     </div>
 
     <div class="main">
@@ -320,7 +369,12 @@
                     </div>
                     <div class="vp-info">
                         <h2>艺海国际商贸会议</h2>
-                        <div class="vp-owner">所属主办方：<em>艺海科技</em></div>
+                        <div class="vp-owner">主办方：<em>艺海科技</em></div>
+                        <div class="vp-time">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            <span>2026-12-18 09:00 ~ 17:30</span>
+                        </div>
+                        <div class="vp-meta"><span class="vp-tag"><em>行业：</em>互联网/科技</span></div>
                     </div>
                 </section>
 
@@ -329,7 +383,7 @@
                     <div class="wizard-head">
                         <div>
                             <h3>会议配置向导</h3>
-                            <p>按步骤完成会议配置，依次设置会议主页、活动流程与人员管理</p>
+                            <p>完成会议配置，设置会议主页、活动流程与人员管理</p>
                         </div>
                     </div>
 
@@ -343,6 +397,32 @@
                             <p class="step-desc">设置会议主页的显示内容，及网站导航、主题、海报等视觉元素</p>
                             <div class="step-subs">
                                 <a class="sub-pill" href="会议主页配置.html">会议主页配置</a>
+                            </div>
+                            <div class="publish-block">
+                                <div class="pb-head">
+                                    <span class="pb-status">已发布</span>
+                                    <span class="pb-title">会议主页访问方式</span>
+                                </div>
+                                <div class="pb-body">
+                                    <div class="pb-qr">
+                                        <img src="../asset/qrcodes/qr-1.svg" alt="会议主页访问二维码">
+                                        <span>扫码访问会议主页</span>
+                                    </div>
+                                    <div class="pb-info">
+                                        <div class="pb-label">会议主页访问链接</div>
+                                        <div class="pb-url" id="homeUrl">https://m.xxxhuiwuyun.com/meeting/10001</div>
+                                        <div class="pb-actions">
+                                            <button type="button" class="pb-btn primary" onclick="copyHomeUrl()">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                                复制链接
+                                            </button>
+                                            <a class="pb-btn" href="../guest/会议详情.html" target="_blank" rel="noopener">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+                                                预览主页
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -394,26 +474,21 @@
                 <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
             </div>
             <div class="fp-body">
-                <h4>一、顶部栏与两套左侧菜单</h4>
+                <h4>一、会议配置菜单与入口说明</h4>
                 <ul>
-                    <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」）；「会议管理」当前高亮，点击返回会议管理页；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
-                    <li><strong>外层功能目录</strong>：页面最左侧深色「会议功能目录」为开发/产品查看页面清单用。</li>
-                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单为实际用户使用的会议内部导航，与「会议功能目录」相互独立；由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，会议详情的其他页面同样引用这两份文件即可复用。</li>
-                </ul>
-                <h4>二、会议概览菜单与入口说明</h4>
-                <ul>
-                    <li><strong>当前页高亮</strong>：左侧菜单第一项「会议概览」为当前页并高亮；在会议管理页点击任意会议卡片进入本页。</li>
+                    <li><strong>当前页高亮</strong>：左侧菜单第一项「会议配置」为当前页并高亮；在会议管理页点击任意会议卡片进入本页。</li>
                     <li><strong>会议配置向导菜单</strong>：菜单下方分组包含「会议主页配置」「活动流程配置」（子版块：议程管理）、「人员管理」（子版块：嘉宾管理、工作人员管理、报名管理）；「会议主页配置」「议程管理」「嘉宾管理」「工作人员管理」「报名管理」均可点击进入对应页面，其余子页面待制作，点击以轻提示占位。体验版与基础版均可配置并发布会议主页；体验版的限制在于仅可创建 1 个会议。</li>
                 </ul>
-                <h4>三、会议卡片</h4>
+                <h4>二、会议卡片</h4>
                 <ul>
-                    <li><strong>会议信息</strong>：展示当前会议封面图、会议名称及所属主办方。</li>
+                    <li><strong>会议信息</strong>：展示当前会议封面图、会议名称、所属主办方、会议时间及所属行业。</li>
                 </ul>
-                <h4>四、会议配置向导</h4>
+                <h4>三、会议配置向导</h4>
                 <ul>
-                    <li><strong>步骤一 会议主页配置</strong>：通过模块化低代码编辑器配置会议展示页面（海报轮播等模块）；子版块「会议主页配置」可直接点击进入配置页，体验版与基础版均可配置并发布，不受版本限制。</li>
-                    <li><strong>步骤二 活动流程配置</strong>：编排活动流程与时间节点；子版块「议程管理」可点击进入议程管理页。</li>
-                    <li><strong>步骤三 人员管理</strong>：管理与会人员；包含子版块「嘉宾管理」「工作人员管理」「报名管理」，均可点击进入对应页面。</li>
+                    <li><strong>会议主页配置</strong>：通过模块化低代码编辑器配置会议展示页面（海报轮播等模块）；子版块「会议主页配置」可直接点击进入配置页，体验版与基础版均可配置并发布，不受版本限制。</li>
+                    <li><strong>主页发布访问方式</strong>：会议主页发布后，在「会议主页配置」步骤下方展示「已发布」状态、会议主页访问二维码与访问链接（原型模拟生成，链接为 <code>https://m.xxxhuiwuyun.com/meeting/10001</code>）；点击「复制链接」可复制访问链接，「预览主页」可打开参会用户端会议详情页查看主页效果。</li>
+                    <li><strong>活动流程配置</strong>：编排活动流程与时间节点；子版块「议程管理」可点击进入议程管理页。</li>
+                    <li><strong>人员管理</strong>：管理与会人员；包含子版块「嘉宾管理」「工作人员管理」「报名管理」，均可点击进入对应页面。</li>
                 </ul>
             </div>
         </div>
@@ -455,6 +530,28 @@
         /* ── 配置向导入口（子页面待制作，先占位提示） ── */
         function openTodo(name) {
             showToast('原型演示：' + name + '页面待制作');
+        }
+
+        /* ── 复制会议主页访问链接 ── */
+        function copyHomeUrl() {
+            var url = document.getElementById('homeUrl').textContent.trim();
+            function done() { showToast('会议主页访问链接已复制'); }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url, done); });
+            } else {
+                fallbackCopy(url, done);
+            }
+        }
+        function fallbackCopy(text, cb) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            cb();
         }
 
     </script>

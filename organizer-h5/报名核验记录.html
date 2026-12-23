@@ -509,12 +509,6 @@
         <div class="page-body">
             <!-- 会议信息 + 汇总统计 -->
             <section class="rec-hero">
-                <div class="hero-brand">
-                    <span class="logo-box">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-                    </span>
-                    <span>xxx会展云 · 主办方中心</span>
-                </div>
                 <h1 id="mtName">艺海国际商贸会议</h1>
                 <p class="hero-sub" id="mtMeta"></p>
                 <div class="hero-stats">
@@ -677,7 +671,7 @@
         if (!m) return;
         var st = meetingStats();
         $('mtName').textContent = m.name;
-        $('mtMeta').textContent = m.date + ' · ' + m.place;
+        $('mtMeta').textContent = m.date;
         $('sumSignup').textContent = st.signup;
         $('sumChecked').textContent = st.verified;
         $('sumRate').textContent = st.rate + '%';

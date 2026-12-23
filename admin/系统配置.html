@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统配置 - xxx会务云</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --accent: #0066cc;
+            --accent-hover: #0071e3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --ink: #1d1d1f;
+            --ink-muted: #3f424b;
+            --ink-subtle: #86868b;
+            --border: #e0e0e0;
+            --border-light: #eef0f4;
+            --radius-pill: 9999px;
+            --radius-card: 18px;
+            --shadow-card: 0 0 0 1px rgba(0,0,0,0.06);
+            --font: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font); background: var(--bg); color: var(--ink);
+            min-height: 100vh; -webkit-font-smoothing: antialiased;
+        }
+        .breadcrumb { padding: 16px 24px 0; font-size: 13px; color: var(--ink-subtle); }
+        .breadcrumb a { color: var(--ink-subtle); text-decoration: none; }
+        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb .sep { margin: 0 6px; color: #c0c4cc; }
+        .breadcrumb .current { color: var(--ink); font-weight: 500; }
+        .main { padding: 16px 24px 40px; }
+
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .page-header h2 { font-size: 20px; font-weight: 600; }
+        .page-header p { margin-top: 6px; font-size: 13px; color: var(--ink-subtle); }
+        .btn {
+            height: 36px; padding: 0 20px; border-radius: var(--radius-pill);
+            font-size: 13px; cursor: pointer; border: none; font-family: inherit; font-weight: 500;
+            transition: background 0.16s, color 0.16s, border-color 0.16s;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-ghost { background: #fff; color: var(--ink-muted); border: 1px solid var(--border); }
+        .btn-ghost:hover { color: var(--ink); border-color: #c8cdd4; }
+
+        /* 配置入口按钮 */
+        .config-list {
+            background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+        .config-entry {
+            display: flex; align-items: center; gap: 14px; width: 100%;
+            padding: 20px 24px; border: none; border-bottom: 1px solid var(--border-light);
+            background: #fff; text-align: left; font-family: inherit; cursor: pointer;
+            transition: background 0.16s;
+        }
+        .config-entry:last-child { border-bottom: none; }
+        .config-entry:hover { background: #fafbfc; }
+        .ch-icon {
+            width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+            background: var(--accent-soft); color: var(--accent);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .ch-icon svg { width: 20px; height: 20px; }
+        .ce-main { flex: 1; min-width: 0; }
+        .ch-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+        .ch-desc { margin-top: 3px; font-size: 12px; color: var(--ink-subtle); }
+        .ch-time { display: block; margin-top: 6px; font-size: 12px; color: var(--ink-subtle); }
+        .ce-go {
+            display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+            height: 32px; padding: 0 14px; border-radius: var(--radius-pill);
+            background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 500;
+        }
+        .ce-go svg { width: 13px; height: 13px; }
+
+        /* 富文本工具栏 */
+        .editor-toolbar {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+            padding: 10px 24px; background: #fafbfc; border-bottom: 1px solid var(--border-light);
+        }
+        .tb-btn {
+            min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid transparent;
+            border-radius: 6px; background: transparent; color: var(--ink-muted);
+            font-size: 13px; font-family: inherit; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.14s;
+        }
+        .tb-btn:hover { background: #eef0f4; color: var(--ink); }
+        .tb-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(0,102,204,.2); }
+        .tb-btn svg { width: 15px; height: 15px; }
+        .tb-sep { width: 1px; height: 18px; margin: 0 6px; background: #e3e6eb; }
+        .tb-select {
+            height: 30px; padding: 0 6px; border: 1px solid #e3e6eb; border-radius: 6px;
+            background: #fff; color: var(--ink-muted); font-size: 12.5px; font-family: inherit;
+            cursor: pointer; outline: none;
+        }
+        .tb-select:focus { border-color: var(--accent); }
+
+        /* 富文本编辑区 */
+        .rich-editor {
+            min-height: 260px; max-height: 46vh; overflow-y: auto;
+            padding: 20px 24px; font-size: 14px; line-height: 1.9; color: var(--ink-muted);
+            outline: none; word-break: break-word;
+        }
+        .rich-editor:focus { background: #fcfdff; }
+        .rich-editor h3 { font-size: 16px; font-weight: 600; color: var(--ink); margin: 14px 0 6px; }
+        .rich-editor h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin: 12px 0 4px; }
+        .rich-editor p { margin: 0 0 8px; }
+        .rich-editor ul, .rich-editor ol { padding-left: 22px; margin: 0 0 8px; }
+        .rich-editor li { margin-bottom: 3px; }
+        .rich-editor a { color: var(--accent); }
+
+        /* 配置弹窗 */
+        .modal-mask {
+            display: none; position: fixed; inset: 0; z-index: 1000;
+            background: rgba(20,30,50,.38); align-items: flex-start; justify-content: center;
+            padding: 24px 20px; overflow-y: auto;
+        }
+        .modal-mask.show { display: flex; }
+        .modal {
+            width: 100%; max-width: 720px; margin: auto; background: #fff;
+            border-radius: 16px; box-shadow: 0 24px 64px rgba(20,30,60,.22); overflow: hidden;
+        }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 18px 24px; border-bottom: 1px solid var(--border-light);
+        }
+        .modal-head h3 { font-size: 16px; font-weight: 600; }
+        .modal-head .mh-tip { font-size: 12px; color: var(--ink-subtle); }
+        .modal-x {
+            width: 28px; height: 28px; border: none; background: #f5f5f7; border-radius: 50%;
+            color: var(--ink-subtle); font-size: 18px; line-height: 1; cursor: pointer;
+        }
+        .modal-x:hover { color: var(--ink); background: #eef0f4; }
+        .modal-foot {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            padding: 14px 24px; border-top: 1px solid var(--border-light); background: #fafbfc;
+        }
+        .modal-foot .mf-tip { font-size: 12px; color: var(--ink-subtle); }
+        .modal-foot .mf-actions { display: flex; gap: 10px; }
+
+        /* 轻提示 */
+        .toast {
+            position: fixed; left: 50%; bottom: 36px; transform: translate(-50%, 12px);
+            z-index: 1300; padding: 11px 20px; border-radius: var(--radius-pill);
+            background: rgba(29,29,31,.92); color: #fff; font-size: 13px;
+            opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* 右侧功能说明面板 */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb;
+            box-shadow: -1px 0 12px rgba(20,30,60,.04); display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title {
+            display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f;
+        }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(0,102,204,.12);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+            border-radius: 50%; color: var(--ink-subtle); font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright; font-size: 13px; font-weight: 600;
+            letter-spacing: 6px; color: var(--ink-subtle); align-items: center; justify-content: center;
+            font-family: inherit; transition: all .2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+        @media (max-width: 640px) {
+            .breadcrumb { padding: 12px 16px 0; }
+            .main { padding: 12px 14px 30px; }
+            .config-entry, .editor-toolbar, .rich-editor, .modal-head, .modal-foot { padding-left: 16px; padding-right: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="breadcrumb">
+        <a href="../index.html">首页</a><span class="sep">&gt;</span><span>平台运营</span><span class="sep">&gt;</span><span class="current">系统配置</span>
+    </div>
+
+    <div class="main">
+        <div class="page-header">
+            <div>
+                <h2>系统配置</h2>
+                <p>维护平台协议类文案，配置内容将在主办方注册、用户报名等场景展示</p>
+            </div>
+        </div>
+
+        <!-- 协议配置入口 -->
+        <div class="config-list">
+            <button type="button" class="config-entry" onclick="openConfig('service')">
+                <span class="ch-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg>
+                </span>
+                <span class="ce-main">
+                    <span class="ch-title">平台服务协议</span>
+                    <span class="ch-desc">主办方注册及使用平台服务时需同意的协议内容</span>
+                    <span class="ch-time" id="timeService"></span>
+                </span>
+                <span class="ce-go">配置详情<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+            </button>
+            <button type="button" class="config-entry" onclick="openConfig('privacy')">
+                <span class="ch-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                </span>
+                <span class="ce-main">
+                    <span class="ch-title">隐私政策</span>
+                    <span class="ch-desc">平台收集、使用与保护用户信息的说明条款</span>
+                    <span class="ch-time" id="timePrivacy"></span>
+                </span>
+                <span class="ce-go">配置详情<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 协议配置详情弹窗 -->
+    <div class="modal-mask" id="configMask" onclick="if (event.target === this) closeConfig()">
+        <div class="modal">
+            <div class="modal-head">
+                <div>
+                    <h3 id="modalTitle">平台服务协议</h3>
+                    <div class="mh-tip" id="modalTip"></div>
+                </div>
+                <button type="button" class="modal-x" onclick="closeConfig()" title="关闭">×</button>
+            </div>
+            <div class="editor-toolbar" data-target="editorModal">
+                <select class="tb-select" data-cmd="fontSize" title="字号">
+                    <option value="">字号</option>
+                    <option value="2">小</option>
+                    <option value="3" selected>正常</option>
+                    <option value="4">大</option>
+                    <option value="5">特大</option>
+                </select>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-cmd="bold" title="加粗"><b>B</b></button>
+                <button type="button" class="tb-btn" data-cmd="italic" title="斜体"><i>I</i></button>
+                <button type="button" class="tb-btn" data-cmd="underline" title="下划线"><u>U</u></button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
+                <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-cmd="justifyLeft" title="左对齐">左</button>
+                <button type="button" class="tb-btn" data-cmd="justifyCenter" title="居中">中</button>
+                <button type="button" class="tb-btn" data-cmd="removeFormat" title="清除格式">清除格式</button>
+            </div>
+            <div class="rich-editor" id="editorModal" contenteditable="true" spellcheck="false"></div>
+            <div class="modal-foot">
+                <span class="mf-tip">支持富文本编辑，保存后同步用于主办方登录注册页协议弹窗</span>
+                <div class="mf-actions">
+                    <button type="button" class="btn btn-ghost" onclick="resetConfig(currentKey)">恢复默认</button>
+                    <button type="button" class="btn btn-ghost" onclick="closeConfig()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveConfig(currentKey)">保存配置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、页面定位</h4>
+                <ul>
+                    <li><strong>系统配置</strong>：平台运营侧维护协议类文案，当前包含「平台服务协议」与「隐私政策」两项配置入口，以按钮形式展示，并显示各自最近更新时间（未保存时为「默认配置」）。</li>
+                    <li><strong>配置弹窗</strong>：点击对应协议按钮弹出配置详情弹窗，展示并编辑该协议的富文本内容；点击「×」、遮罩、取消或按 Esc 关闭弹窗。</li>
+                    <li><strong>联动展示</strong>：保存后的内容用于主办方登录 / 注册页的协议弹窗展示。</li>
+                </ul>
+                <h4>二、富文本编辑</h4>
+                <ul>
+                    <li><strong>工具栏</strong>：支持字号、加粗、斜体、下划线、无序 / 有序列表、左对齐 / 居中与清除格式。</li>
+                    <li><strong>编辑区</strong>：可直接在弹窗内容区输入、换行与排版，内容可滚动查看。</li>
+                </ul>
+                <h4>三、保存与恢复</h4>
+                <ul>
+                    <li><strong>保存配置</strong>：两项独立保存，需有实际内容，保存后记录更新时间、给出提示并关闭弹窗。</li>
+                    <li><strong>恢复默认</strong>：二次确认后在弹窗内恢复内置默认协议文案。</li>
+                    <li><strong>数据存储</strong>：原型演示数据保存在当前浏览器本地（<code>xxhy_sys_config_v1</code>），刷新不丢失；清理缓存后恢复默认。</li>
+                </ul>
+            </div>
+            <button class="fp-open" onclick="toggleFuncPanel()">功能说明</button>
+        </div>
+    </aside>
+
+<script>
+    /* ── 默认协议内容（与主办方登录页协议弹窗一致） ── */
+    var CONFIG_KEY = 'xxhy_sys_config_v1';
+    var DEFAULTS = {
+        service: '<h4>一、服务内容</h4><p>平台为主办方提供会议发布、在线报名、二维码核验、数据统计等 SaaS 服务。</p>'
+            + '<h4>二、账号管理</h4><p>主办方应妥善保管账号及密码，并对账号下发生的一切操作负责。</p>'
+            + '<h4>三、合规使用</h4><p>主办方发布的会议信息应真实、合法，不得侵犯他人合法权益。</p>'
+            + '<h4>四、其他</h4><p>本协议为原型演示占位内容，正式条款以平台上线版本为准。</p>',
+        privacy: '<h4>一、信息收集</h4><p>注册及使用过程中，平台会收集主办方名称、账号类型、手机号等必要信息。</p>'
+            + '<h4>二、信息使用</h4><p>收集的信息仅用于账号登录、身份核验及平台服务通知。</p>'
+            + '<h4>三、信息保护</h4><p>平台采用加密传输与存储等措施保护您的信息安全。</p>'
+            + '<h4>四、其他</h4><p>本政策为原型演示占位内容，正式条款以平台上线版本为准。</p>'
+    };
+    var TIME_MAP = { service: 'timeService', privacy: 'timePrivacy' };
+    var NAME_MAP = { service: '平台服务协议', privacy: '隐私政策' };
+    var DESC_MAP = { service: '主办方注册及使用平台服务时需同意的协议内容', privacy: '平台收集、使用与保护用户信息的说明条款' };
+    var config = {};
+    var currentKey = null;
+    var toastTimer = null;
+
+    function $(id) { return document.getElementById(id); }
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function nowStr() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' '
+            + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function showToast(msg) {
+        var el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2300);
+    }
+    function toggleFuncPanel() { document.body.classList.toggle('fp-collapsed'); }
+
+    function load() {
+        try {
+            var raw = localStorage.getItem(CONFIG_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') { config = parsed; return; }
+            }
+        } catch (e) {}
+        config = {};
+    }
+    function persist() {
+        try { localStorage.setItem(CONFIG_KEY, JSON.stringify(config)); } catch (e) {}
+    }
+    function renderAll() {
+        Object.keys(TIME_MAP).forEach(function (key) {
+            var item = config[key];
+            $(TIME_MAP[key]).textContent = item && item.updatedAt ? ('最近更新：' + item.updatedAt) : '默认配置';
+        });
+    }
+    function openConfig(key) {
+        if (!DEFAULTS[key]) return;
+        currentKey = key;
+        $('modalTitle').textContent = NAME_MAP[key];
+        $('modalTip').textContent = DESC_MAP[key];
+        var item = config[key];
+        $('editorModal').innerHTML = item && item.html ? item.html : DEFAULTS[key];
+        $('configMask').classList.add('show');
+        $('editorModal').focus();
+    }
+    function closeConfig() {
+        $('configMask').classList.remove('show');
+        currentKey = null;
+    }
+    function saveConfig(key) {
+        if (!key) return;
+        var html = $('editorModal').innerHTML.trim();
+        var text = $('editorModal').innerText.trim();
+        if (!text) { showToast('请填写' + NAME_MAP[key] + '内容'); return; }
+        // 仅保留安全的基础富文本标签，剔除脚本类内容
+        html = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        config[key] = { html: html, updatedAt: nowStr() };
+        persist();
+        renderAll();
+        showToast(NAME_MAP[key] + '已保存');
+        closeConfig();
+    }
+    function resetConfig(key) {
+        if (!key) return;
+        if (!confirm('确定恢复「' + NAME_MAP[key] + '」为默认内容吗？当前编辑内容将被覆盖。')) return;
+        delete config[key];
+        persist();
+        $('editorModal').innerHTML = DEFAULTS[key];
+        renderAll();
+        showToast(NAME_MAP[key] + '已恢复默认');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && $('configMask').classList.contains('show')) closeConfig();
+    });
+
+    /* ── 富文本工具栏 ── */
+    document.querySelectorAll('.editor-toolbar').forEach(function (bar) {
+        var editor = $(bar.getAttribute('data-target'));
+        bar.addEventListener('mousedown', function (e) {
+            var btn = e.target.closest('[data-cmd]');
+            if (!btn) return;
+            e.preventDefault(); // 保持编辑区选区不丢失
+            var cmd = btn.getAttribute('data-cmd');
+            var value = btn.tagName === 'SELECT' ? btn.value : null;
+            editor.focus();
+            if (cmd === 'fontSize') {
+                if (value) document.execCommand('fontSize', false, value);
+            } else {
+                document.execCommand(cmd, false, null);
+            }
+            syncToolbar(bar, editor);
+        });
+        bar.addEventListener('change', function (e) {
+            var sel = e.target.closest('select[data-cmd]');
+            if (!sel) return;
+            editor.focus();
+            if (sel.value) document.execCommand('fontSize', false, sel.value);
+            syncToolbar(bar, editor);
+        });
+        editor.addEventListener('keyup', function () { syncToolbar(bar, editor); });
+        editor.addEventListener('mouseup', function () { syncToolbar(bar, editor); });
+    });
+    function syncToolbar(bar, editor) {
+        var states = ['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList', 'justifyLeft', 'justifyCenter'];
+        states.forEach(function (cmd) {
+            var btn = bar.querySelector('.tb-btn[data-cmd="' + cmd + '"]');
+            if (btn) {
+                try { btn.classList.toggle('active', document.queryCommandState(cmd)); } catch (e) {}
+            }
+        });
+    }
+
+    load();
+    renderAll();
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+</body>
+</html>

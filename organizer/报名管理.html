@@ -312,7 +312,7 @@
         /* ===== 报名列表 ===== */
         .list-card { padding: 0; overflow: hidden; }
         .table-wrap { overflow-x: auto; }
-        .reg-table { width: 100%; min-width: 1160px; border-collapse: collapse; }
+        .reg-table { width: 100%; min-width: 1260px; border-collapse: collapse; }
         .reg-table th {
             text-align: left; padding: 12px 14px; white-space: nowrap;
             background: #fafbfc; border-bottom: 1px solid var(--border-light);
@@ -397,12 +397,73 @@
         #detailMask { z-index: 950; }
         #rejectMask { z-index: 960; }
         #fieldMask { z-index: 970; }
+        #noticeMask { z-index: 980; }
         .modal.modal-lg { width: 760px; }
         .modal.modal-md { width: 600px; }
         .modal.modal-sm { width: 440px; }
         .set-sec + .set-sec { margin-top: 18px; padding-top: 18px; border-top: 1px solid #f0f1f4; padding-bottom: 6px; }
         .set-sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
         .set-sec h4 { font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+
+        /* 报名须知入口按钮 */
+        .notice-entry {
+            display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px;
+            padding: 13px 15px; border: 1px solid var(--border); border-radius: 10px;
+            background: #fafbfc; text-align: left; font-family: inherit; cursor: pointer;
+            transition: all 0.16s;
+        }
+        .notice-entry:hover { border-color: #b9d3f4; background: #f4f9ff; }
+        .ne-icon {
+            width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+            background: var(--accent-soft); color: var(--accent);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .ne-icon svg { width: 18px; height: 18px; }
+        .ne-main { flex: 1; min-width: 0; }
+        .ne-title { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+        .ne-status { display: block; margin-top: 3px; font-size: 12px; color: var(--ink-subtle); }
+        .ne-go {
+            display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+            font-size: 12.5px; font-weight: 500; color: var(--accent);
+        }
+        .ne-go svg { width: 13px; height: 13px; }
+
+        /* 报名须知富文本编辑弹窗 */
+        .editor-toolbar {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+            padding: 9px 22px; margin-top: 12px; background: #fafbfc;
+            border: 1px solid var(--border-light); border-bottom: none;
+            border-radius: 10px 10px 0 0;
+        }
+        .tb-btn {
+            min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid transparent;
+            border-radius: 6px; background: transparent; color: var(--ink-muted);
+            font-size: 13px; font-family: inherit; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.14s;
+        }
+        .tb-btn:hover { background: #eef0f4; color: var(--ink); }
+        .tb-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(0,102,204,.2); }
+        .tb-sep { width: 1px; height: 18px; margin: 0 6px; background: #e3e6eb; }
+        .tb-select {
+            height: 30px; padding: 0 6px; border: 1px solid #e3e6eb; border-radius: 6px;
+            background: #fff; color: var(--ink-muted); font-size: 12.5px; font-family: inherit;
+            cursor: pointer; outline: none;
+        }
+        .tb-select:focus { border-color: var(--accent); }
+        .rich-editor {
+            min-height: 240px; max-height: 45vh; overflow-y: auto;
+            padding: 18px 22px; font-size: 14px; line-height: 1.9; color: var(--ink-muted);
+            border: 1px solid var(--border-light); border-radius: 0 0 10px 10px;
+            outline: none; word-break: break-word;
+        }
+        .rich-editor:focus { border-color: #b9d3f4; background: #fcfdff; }
+        .rich-editor h3 { font-size: 16px; font-weight: 600; color: var(--ink); margin: 14px 0 6px; }
+        .rich-editor h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin: 12px 0 4px; }
+        .rich-editor p { margin: 0 0 8px; }
+        .rich-editor ul, .rich-editor ol { padding-left: 22px; margin: 0 0 8px; }
+        .rich-editor li { margin-bottom: 3px; }
+        .rich-editor a { color: var(--accent); }
 
         /* 签到方式（当前仅被扫签到，后续扩展预留） */
         .signway-list { display: grid; gap: 10px; margin-top: 14px; }
@@ -721,7 +782,6 @@
                     <strong>艺海科技</strong>
                     <span>138****8888</span>
                 </div>
-                <a class="ud-item" href="javascript:;" onclick="closeUserMenu(); showToast('原型演示：账号资料页面待制作')">账号资料</a>
                 <a class="ud-item danger" href="登录.html">退出登录</a>
             </div>
         </div>
@@ -800,6 +860,7 @@
                                     <th class="check-col"><input type="checkbox" class="row-check" id="checkAll" onchange="toggleCheckAll(this.checked)" aria-label="全选未签到报名"></th>
                                     <th>报名人 / 单位</th>
                                     <th>联系方式</th>
+                                    <th>推荐人</th>
                                     <th>报名人数</th>
                                     <th>手工签名</th>
                                     <th>签到状态</th>
@@ -896,6 +957,21 @@
                 </div>
 
                 <div class="set-sec">
+                    <h4>报名须知</h4>
+                    <p class="card-sub">设置报名人在填写报名表单前需阅读的须知内容</p>
+                    <button type="button" class="notice-entry" onclick="openNoticeModal()">
+                        <span class="ne-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg>
+                        </span>
+                        <span class="ne-main">
+                            <span class="ne-title">编辑报名须知</span>
+                            <span class="ne-status" id="noticeStatus">默认配置</span>
+                        </span>
+                        <span class="ne-go">配置<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+                    </button>
+                </div>
+
+                <div class="set-sec">
                     <h4>签到方式</h4>
                     <p class="card-sub">配置参会者的签到核验方式，当前仅支持被扫签到</p>
                     <div class="signway-list">
@@ -917,6 +993,49 @@
                 <div class="mf-right">
                     <button type="button" class="btn-plain" onclick="closeSettingsModal()">取消</button>
                     <button type="button" class="btn-primary" onclick="saveSettings()">保存设置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 报名须知富文本编辑弹窗 -->
+    <div class="modal-mask" id="noticeMask" onclick="if (event.target === this) closeNoticeModal()">
+        <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle">
+            <div class="modal-head">
+                <h3 id="noticeModalTitle">报名须知</h3>
+                <button type="button" class="modal-close" onclick="closeNoticeModal()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="card-sub" style="margin-top:0">设置报名人在填写报名表单前需阅读的须知内容，支持富文本排版</p>
+                <div class="editor-toolbar" id="noticeToolbar">
+                    <select class="tb-select" data-cmd="fontSize" title="字号">
+                        <option value="">字号</option>
+                        <option value="2">小</option>
+                        <option value="3" selected>正常</option>
+                        <option value="4">大</option>
+                        <option value="5">特大</option>
+                    </select>
+                    <span class="tb-sep"></span>
+                    <button type="button" class="tb-btn" data-cmd="bold" title="加粗"><b>B</b></button>
+                    <button type="button" class="tb-btn" data-cmd="italic" title="斜体"><i>I</i></button>
+                    <button type="button" class="tb-btn" data-cmd="underline" title="下划线"><u>U</u></button>
+                    <span class="tb-sep"></span>
+                    <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
+                    <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
+                    <span class="tb-sep"></span>
+                    <button type="button" class="tb-btn" data-cmd="justifyLeft" title="左对齐">左</button>
+                    <button type="button" class="tb-btn" data-cmd="justifyCenter" title="居中">中</button>
+                    <button type="button" class="tb-btn" data-cmd="removeFormat" title="清除格式">清除格式</button>
+                </div>
+                <div class="rich-editor" id="noticeEditor" contenteditable="true" spellcheck="false"></div>
+            </div>
+            <div class="modal-foot has-left">
+                <div class="mf-left">
+                    <button type="button" class="btn-plain" onclick="resetNotice()">恢复默认</button>
+                </div>
+                <div class="mf-right">
+                    <button type="button" class="btn-plain" onclick="closeNoticeModal()">取消</button>
+                    <button type="button" class="btn-primary" onclick="saveNotice()">保存须知</button>
                 </div>
             </div>
         </div>
@@ -999,6 +1118,7 @@
                                 <option value="单行文本">单行文本</option>
                                 <option value="多行文本">多行文本</option>
                                 <option value="数字">数字</option>
+                                <option value="手机号">手机号</option>
                                 <option value="下拉选择">下拉选择</option>
                             </select>
                         </div>
@@ -1046,14 +1166,14 @@
             <div class="fp-body">
                 <h4>一、页面入口与顶部栏</h4>
                 <ul>
-                    <li><strong>页面入口</strong>：从会议概览左侧用户菜单「会议配置向导 › 人员管理 › 报名管理」或外层「会议功能目录 › 报名管理」进入本页。</li>
+                    <li><strong>页面入口</strong>：从会议配置左侧用户菜单「会议配置向导 › 人员管理 › 报名管理」或外层「会议功能目录 › 报名管理」进入本页。</li>
                     <li><strong>顶部栏</strong>：左侧展示 xxx会务云 logo 与顶部导航「会议管理」「数据资产」（二级菜单「AI数据助手」，点击「会议管理」返回会议管理页）；右侧展示当前登录用户「艺海科技」，可下拉退出登录。</li>
-                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 报名管理」；「会议概览」「议程管理」「嘉宾管理」「工作人员管理」均可点击跳转。</li>
-                    <li><strong>页面布局</strong>：页面默认展示当前报名记录列表；右上角提供「报名设置」按钮，点击后以弹窗形式展示并编辑报名方式设置、报名信息字段，并查看签到方式预留板块。</li>
+                    <li><strong>用户侧会议菜单</strong>：内容区左侧白色菜单由公用模块 <code>asset/venue-sidebar.js / css</code> 注入，当前高亮「人员管理 › 报名管理」；「会议配置」「议程管理」「嘉宾管理」「工作人员管理」均可点击跳转。</li>
+                    <li><strong>页面布局</strong>：页面默认展示当前报名记录列表；右上角提供「报名设置」按钮，点击后以弹窗形式展示并编辑报名方式设置、报名信息字段、报名须知（按钮入口，点击另弹窗富文本编辑），并查看签到方式预留板块。</li>
                 </ul>
                 <h4>二、报名列表与筛选</h4>
                 <ul>
-                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号脱敏展示）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
+                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号完整展示）、推荐人（推荐人手机号完整展示，无推荐人时显示「—」）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
                     <li><strong>后台代签</strong>：仅「未签到」报名可勾选，表头复选框支持全选当前筛选出的未签到记录；选中后顶部出现操作条，点击「后台帮忙签到」即可批量代签，代签后签到状态变为「已签到」、签到方式记为「系统」并记录签到时间；本人扫码签到的记录签到方式记为「本人」。</li>
                     <li><strong>状态页签</strong>：顶部页签按「全部 / 待审核 / 已通过 / 已驳回」筛选，页签数字实时统计各状态数量；审核操作后数量与状态同步更新。</li>
                     <li><strong>搜索与筛选</strong>：支持按报名人及所有参会人姓名、公司名称、职位、行业或手机号搜索，并按签到状态（已签到 / 未签到）筛选，可与状态页签组合生效；无匹配时展示空状态提示。</li>
@@ -1072,8 +1192,9 @@
                 <ul>
                     <li><strong>入口</strong>：点击页面标题右侧「报名设置」按钮打开设置弹窗，点击取消、关闭按钮、遮罩或按 Esc 关闭且不保存本次修改。</li>
                     <li><strong>报名方式设置</strong>：所有报名人统一填写报名表单，不区分报名主体；「一次性报名多人」开关开启后可设置「单次最多可报名人数」（2-100 整数）。</li>
-                    <li><strong>报名信息字段</strong>：默认包含姓名（必填）、年龄、所属公司、职位、行业（下拉选择）、公司介绍、个人介绍；可切换启用 / 必填、编辑、删除，或点击「＋ 添加字段」新增字段（名称 2-20 字且不重名，类型支持单行文本、多行文本、数字、下拉选择，选下拉时可填写选项）。</li>
+                    <li><strong>报名信息字段</strong>：默认包含姓名（必填）、年龄、所属公司、职位、行业（下拉选择）、公司介绍、个人介绍；可切换启用 / 必填、编辑、删除，或点击「＋ 添加字段」新增字段（名称 2-20 字且不重名，类型支持单行文本、多行文本、数字、手机号、下拉选择，选下拉时可填写选项）。</li>
                     <li><strong>手工签名</strong>：开关项，默认开启；开启后参会端报名表单中每位参会人均需手写签名用于参会确认，关闭后不展示签名项。开关状态通过 localStorage（<code>xxhy_signup_signature</code>）与参会端「报名」页共享。</li>
+                    <li><strong>报名须知</strong>：以按钮形式提供入口，显示「默认配置」或最近更新时间；点击打开报名须知富文本编辑弹窗，支持字号、加粗、斜体、下划线、列表、对齐与清除格式，可保存或恢复默认；内容保存在当前浏览器本地（<code>xxhy_signup_notice_v1</code>），点击取消、关闭按钮、遮罩或按 Esc 关闭且不保存本次修改。</li>
                     <li><strong>签到方式</strong>：位于报名字段下方，为预留板块；当前仅启用「被扫签到」（参会者出示二维码由现场工作人员扫码核验），并标注后续将扩展更多签到方式，供开发对接参考，本板块仅展示、暂不可配置。</li>
                     <li><strong>保存与恢复默认</strong>：保存设置时校验人数上限与至少一个启用字段，保存成功后关闭弹窗并提示「报名设置已保存」；「恢复默认」二次确认后恢复默认报名方式与默认字段列表。</li>
                 </ul>
@@ -1154,6 +1275,14 @@
         var FIELDS = defaultFields();          // 已保存的报名信息字段
         var DRAFT_FIELDS = [];                 // 报名设置弹窗中正在编辑的字段草稿
         var SIGNATURE_KEY = 'xxhy_signup_signature'; // 与参会端报名页共享的手工签名开关
+        var NOTICE_KEY = 'xxhy_signup_notice_v1';    // 报名须知富文本内容
+        var DEFAULT_NOTICE = '<h4>报名须知</h4>'
+            + '<p>欢迎报名参加本次活动，请在填写报名信息前仔细阅读以下须知：</p>'
+            + '<ol><li>请如实填写报名人及参会人信息，以便会务组完成身份核验与现场签到。</li>'
+            + '<li>每位参会人均需手写签名用于参会确认，请确保签名清晰可辨。</li>'
+            + '<li>报名提交后请耐心等待审核，审核通过后凭报名二维码入场。</li>'
+            + '<li>如行程有变，请及时联系会务组，避免影响席位安排。</li></ol>'
+            + '<p>本须知为原型演示占位内容，正式条款以主办方发布版本为准。</p>';
         var SETTINGS = { multi: true, maxCount: 10, signature: loadSignatureSetting() }; // 已保存的报名方式
 
         function loadSignatureSetting() {
@@ -1169,7 +1298,7 @@
         var REGS = [
             {
                 id: 'r1', name: '陈志远', company: '星河智能科技有限公司',
-                position: '市场总监', industry: '互联网/科技', phone: '13812342210', email: 'chenzy@xinghe-tech.cn',
+                position: '市场总监', industry: '互联网/科技', phone: '13812342210', email: 'chenzy@xinghe-tech.cn', referrer: '13688223301',
                 count: 3, checkedIn: false, time: '2026-12-16 09:42', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '陈志远' }, { k: '年龄', v: '36' }, { k: '所属公司', v: '星河智能科技有限公司' },
@@ -1185,7 +1314,7 @@
             },
             {
                 id: 'r2', name: '林雅琪', company: '安和医疗科技有限公司',
-                position: '产品经理', industry: '医疗健康', phone: '13956787765', email: 'linyq@anhe-med.cn',
+                position: '产品经理', industry: '医疗健康', phone: '13956787765', email: 'linyq@anhe-med.cn', referrer: '',
                 count: 2, checkedIn: false, time: '2026-12-16 09:15', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '林雅琪' }, { k: '年龄', v: '29' }, { k: '所属公司', v: '安和医疗科技有限公司' },
@@ -1200,7 +1329,7 @@
             },
             {
                 id: 'r3', name: '王建国', company: '恒泰金融服务有限公司',
-                position: '运营经理', industry: '金融', phone: '13688223301', email: 'wangjg@hengtai-fin.cn',
+                position: '运营经理', industry: '金融', phone: '13688223301', email: 'wangjg@hengtai-fin.cn', referrer: '13812342210',
                 count: 2, checkedIn: true, checkInWay: '本人', checkInTime: '2026-12-18 09:12', time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
                 values: [
                     { k: '姓名', v: '王建国' }, { k: '年龄', v: '41' }, { k: '所属公司', v: '恒泰金融服务有限公司' },
@@ -1215,7 +1344,7 @@
             },
             {
                 id: 'r4', name: '赵子涵', company: '自由职业',
-                position: '独立设计师', industry: '文化传媒', phone: '13799001128', email: 'zhaozh@design.me',
+                position: '独立设计师', industry: '文化传媒', phone: '13799001128', email: 'zhaozh@design.me', referrer: '13177889900',
                 count: 1, checkedIn: false, time: '2026-12-16 08:50', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '赵子涵' }, { k: '年龄', v: '27' }, { k: '所属公司', v: '自由职业' },
@@ -1226,7 +1355,7 @@
             },
             {
                 id: 'r5', name: '刘思雨', company: '博远教育集团',
-                position: '培训主管', industry: '教育', phone: '13566120084', email: 'liusy@boyuan-edu.cn',
+                position: '培训主管', industry: '教育', phone: '13566120084', email: 'liusy@boyuan-edu.cn', referrer: '',
                 count: 5, checkedIn: false, time: '2026-12-15 14:30', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '刘思雨' }, { k: '年龄', v: '33' }, { k: '所属公司', v: '博远教育集团' },
@@ -1244,7 +1373,7 @@
             },
             {
                 id: 'r6', name: '周文博', company: '',
-                position: '', industry: '制造业', phone: '13012345678', email: '',
+                position: '', industry: '制造业', phone: '13012345678', email: '', referrer: '',
                 count: 1, checkedIn: false, time: '2026-12-14 19:26', status: 'rejected', reviewTime: '2026-12-15 10:02', rejectReason: '报名信息不完整，请补充所属公司与职位后重新提交。',
                 values: [
                     { k: '姓名', v: '周文博' }, { k: '年龄', v: '31' }, { k: '所属公司', v: '' },
@@ -1255,7 +1384,7 @@
             },
             {
                 id: 'r7', name: '孙丽娜', company: '云帆会展服务有限公司',
-                position: '项目经理', industry: '会展服务', phone: '13177889900', email: 'sunln@yunfan-expo.cn',
+                position: '项目经理', industry: '会展服务', phone: '13177889900', email: 'sunln@yunfan-expo.cn', referrer: '',
                 count: 4, checkedIn: true, checkInWay: '本人', checkInTime: '2026-12-18 09:26', time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
                 values: [
                     { k: '姓名', v: '孙丽娜' }, { k: '年龄', v: '38' }, { k: '所属公司', v: '云帆会展服务有限公司' },
@@ -1272,7 +1401,7 @@
             },
             {
                 id: 'r8', name: '吴晓彤', company: '浙东师范大学',
-                position: '会展专业学生', industry: '教育', phone: '15822114477', email: 'wuxiaotong@zdnu.edu.cn',
+                position: '会展专业学生', industry: '教育', phone: '15822114477', email: 'wuxiaotong@zdnu.edu.cn', referrer: '13566120084',
                 count: 1, checkedIn: false, time: '2026-12-13 15:40', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '吴晓彤' }, { k: '年龄', v: '21' }, { k: '所属公司', v: '浙东师范大学' },
@@ -1499,9 +1628,6 @@
         }
 
         /* ── 报名列表与审核 ── */
-        function maskPhone(p) {
-            return p && p.length === 11 ? p.slice(0, 3) + '****' + p.slice(7) : (p || '');
-        }
         function statusText(s) {
             return { pending: '待审核', approved: '已通过', rejected: '已驳回' }[s] || s;
         }
@@ -1523,7 +1649,7 @@
             return [o];
         }
         function lockBody() {
-            var anyOpen = ['settingsMask', 'detailMask', 'sigMask', 'rejectMask', 'fieldMask'].some(function (id) {
+            var anyOpen = ['settingsMask', 'noticeMask', 'detailMask', 'sigMask', 'rejectMask', 'fieldMask'].some(function (id) {
                 return $(id).classList.contains('show');
             });
             document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -1554,7 +1680,7 @@
                     var pText = peopleOf(r).map(function (p) {
                         return [p.name, p.company, p.position, p.industry].filter(Boolean).join(' ');
                     }).join(' ');
-                    var hay = (r.name + ' ' + r.company + ' ' + r.phone + ' ' + pText).toLowerCase();
+                    var hay = (r.name + ' ' + r.company + ' ' + r.phone + ' ' + (r.referrer || '') + ' ' + pText).toLowerCase();
                     if (hay.indexOf(kw) === -1) return false;
                 }
                 return true;
@@ -1639,7 +1765,8 @@
                     + '<td class="check-col">' + cb + '</td>'
                     + '<td><div class="rt-main">' + esc(r.name) + '</div>'
                         + (sub ? '<div class="rt-sub">' + esc(sub) + '</div>' : '') + namesLine + '</td>'
-                    + '<td><div class="rt-phone">' + esc(maskPhone(r.phone)) + '</div></td>'
+                    + '<td><div class="rt-phone">' + esc(r.phone) + '</div></td>'
+                    + '<td>' + (r.referrer ? '<div class="rt-phone">' + esc(r.referrer) + '</div>' : '<span class="rt-time">—</span>') + '</td>'
                     + '<td>' + r.count + ' 人</td>'
                     + '<td>' + sigCellHtml(r) + '</td>'
                     + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
@@ -1670,6 +1797,7 @@
             var items = [
                 { k: '报名人（联系人）', v: r.name },
                 { k: '手机号', v: r.phone },
+                { k: '推荐人', v: r.referrer || '—', muted: !r.referrer },
                 { k: '邮箱', v: r.email },
                 { k: '报名人数', v: r.count + ' 人' },
                 { k: '签到状态', v: r.checkedIn ? '已签到' : '未签到' },
@@ -1678,7 +1806,7 @@
                 { k: '提交时间', v: r.time }
             ];
             var peopleHtml = '<div class="people-sec">'
-                + '<div class="people-sec-head"><h4>参会人信息</h4><span>共 ' + people.length + ' 位 · 选几人填几人</span></div>'
+                + '<div class="people-sec-head"><h4>参会人信息</h4><span>共 ' + people.length + ' 位 </span></div>'
                 + people.map(function (p, idx) {
                     var fields = [
                         { k: '姓名', v: p.name },
@@ -1855,10 +1983,99 @@
             showToast('已恢复默认配置，点击「保存设置」后生效');
         }
 
+        /* ── 报名须知富文本编辑 ── */
+        function loadNotice() {
+            try {
+                var raw = localStorage.getItem(NOTICE_KEY);
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.html === 'string') return parsed;
+                }
+            } catch (err) {}
+            return null;
+        }
+        function persistNotice(item) {
+            try {
+                if (item) localStorage.setItem(NOTICE_KEY, JSON.stringify(item));
+                else localStorage.removeItem(NOTICE_KEY);
+            } catch (err) {}
+        }
+        function renderNoticeStatus() {
+            var item = loadNotice();
+            $('noticeStatus').textContent = item && item.updatedAt
+                ? ('最近更新：' + item.updatedAt) : '默认配置';
+        }
+        function openNoticeModal() {
+            var item = loadNotice();
+            $('noticeEditor').innerHTML = item && item.html ? item.html : DEFAULT_NOTICE;
+            $('noticeMask').classList.add('show');
+            lockBody();
+        }
+        function closeNoticeModal() {
+            $('noticeMask').classList.remove('show');
+            lockBody();
+        }
+        function saveNotice() {
+            var html = $('noticeEditor').innerHTML.trim();
+            var text = $('noticeEditor').innerText.trim();
+            if (!text) { showToast('请填写报名须知内容'); return; }
+            html = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+            persistNotice({ html: html, updatedAt: nowText() });
+            renderNoticeStatus();
+            closeNoticeModal();
+            showToast('报名须知已保存');
+        }
+        function resetNotice() {
+            if (!confirm('确定恢复「报名须知」为默认内容吗？当前编辑内容将被覆盖。')) return;
+            $('noticeEditor').innerHTML = DEFAULT_NOTICE;
+            persistNotice(null);
+            renderNoticeStatus();
+            showToast('报名须知已恢复默认');
+        }
+        /* 报名须知富文本工具栏 */
+        (function () {
+            var bar = $('noticeToolbar');
+            var editor = $('noticeEditor');
+            bar.addEventListener('mousedown', function (e) {
+                var btn = e.target.closest('[data-cmd]');
+                if (!btn) return;
+                e.preventDefault();
+                var cmd = btn.getAttribute('data-cmd');
+                var value = btn.tagName === 'SELECT' ? btn.value : null;
+                editor.focus();
+                if (cmd === 'fontSize') {
+                    if (value) document.execCommand('fontSize', false, value);
+                } else {
+                    document.execCommand(cmd, false, null);
+                }
+                syncNoticeToolbar();
+            });
+            bar.addEventListener('change', function (e) {
+                var sel = e.target.closest('select[data-cmd]');
+                if (!sel) return;
+                editor.focus();
+                if (sel.value) document.execCommand('fontSize', false, sel.value);
+                syncNoticeToolbar();
+            });
+            editor.addEventListener('keyup', syncNoticeToolbar);
+            editor.addEventListener('mouseup', syncNoticeToolbar);
+        })();
+        function syncNoticeToolbar() {
+            var states = ['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList', 'justifyLeft', 'justifyCenter'];
+            states.forEach(function (cmd) {
+                var btn = $('noticeToolbar').querySelector('.tb-btn[data-cmd="' + cmd + '"]');
+                if (btn) {
+                    try { btn.classList.toggle('active', document.queryCommandState(cmd)); } catch (err) {}
+                }
+            });
+        }
+
         /* ── 全局 Esc 关闭 ── */
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape') return;
-            if ($('fieldMask').classList.contains('show')) {
+            if ($('noticeMask').classList.contains('show')) {
+                closeNoticeModal();
+            } else if ($('fieldMask').classList.contains('show')) {
                 closeFieldModal();
             } else if ($('rejectMask').classList.contains('show')) {
                 closeRejectModal();
@@ -1903,6 +2120,7 @@
                 var ppl = peopleOf(r);
                 var fields = [
                     { k: '联系方式', v: r.phone },
+                    { k: '推荐人', v: r.referrer || '—' },
                     { k: '邮箱', v: r.email },
                     { k: '报名人数', v: r.count + ' 人' },
                     { k: '签到状态', v: r.checkedIn ? '已签到' : '未签到' },
@@ -1953,6 +2171,7 @@
         /* ── 初始化 ── */
         initDemoSignatures();
         renderSummary();
+        renderNoticeStatus();
         renderFields();
         renderList();
     </script>
