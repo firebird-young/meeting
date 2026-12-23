@@ -296,6 +296,14 @@
             border-right: 1.6px solid #9aa0a6; border-bottom: 1.6px solid #9aa0a6;
             transform: translateY(-70%) rotate(45deg); pointer-events: none;
         }
+        .btn-export {
+            display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px;
+            margin-left: auto; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; color: var(--ink-muted); font-size: 13px; font-weight: 500;
+            font-family: inherit; cursor: pointer; white-space: nowrap; transition: all .16s;
+        }
+        .btn-export svg { width: 15px; height: 15px; }
+        .btn-export:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
         .list-bar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
         .list-bar h3 { font-size: 15px; font-weight: 600; color: var(--ink); display: inline; }
         .sh-count { margin-left: 8px; font-size: 12.5px; color: var(--ink-subtle); }
@@ -304,7 +312,7 @@
         /* ===== 报名列表 ===== */
         .list-card { padding: 0; overflow: hidden; }
         .table-wrap { overflow-x: auto; }
-        .reg-table { width: 100%; min-width: 1040px; border-collapse: collapse; }
+        .reg-table { width: 100%; min-width: 1160px; border-collapse: collapse; }
         .reg-table th {
             text-align: left; padding: 12px 14px; white-space: nowrap;
             background: #fafbfc; border-bottom: 1px solid var(--border-light);
@@ -434,6 +442,27 @@
         .dg-item span { display: block; font-size: 13.5px; color: var(--ink); line-height: 1.7; word-break: break-word; white-space: pre-wrap; }
         .dg-item span.muted { color: #b3b7bf; }
         .rt-names { margin-top: 3px; font-size: 11.5px; color: var(--accent); line-height: 1.5; }
+        /* 手工签名列 */
+        .sig-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .sig-thumb {
+            width: 58px; height: 28px; object-fit: contain; cursor: pointer;
+            background: #fff; border: 1px solid var(--border-light); border-radius: 4px; padding: 1px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .sig-thumb:hover { border-color: var(--accent); box-shadow: 0 1px 6px rgba(37, 99, 235, .16); }
+        .sig-more {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 28px; padding: 0 6px; border-radius: 4px; background: #f3f4f6;
+            font-size: 11px; color: var(--ink-subtle); white-space: nowrap;
+        }
+        .sig-none { color: #b3b7bf; font-size: 12.5px; }
+        .sig-preview-wrap {
+            display: flex; align-items: center; justify-content: center; min-height: 150px;
+            background: #fafbfc; border: 1px dashed var(--border-light); border-radius: 8px; padding: 14px;
+        }
+        .sig-preview-wrap img { max-width: 100%; max-height: 180px; object-fit: contain; }
+        .sig-preview-name { margin-top: 12px; text-align: center; font-size: 13px; color: var(--ink-muted); }
+        .sig-preview-name strong { color: var(--ink); }
         /* 逐人参会人信息 */
         .people-sec { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f0f1f4; }
         .people-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -622,6 +651,39 @@
             .func-panel { display: none; }
             .main, .breadcrumb { margin-right: 0; }
         }
+
+        /* ===== 导出 PDF（打印版报名人员信息表） ===== */
+        #printReport { display: none; }
+        @media print {
+            @page { size: A4; margin: 14mm 12mm; }
+            html, body { background: #fff !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+            body > *:not(#printReport) { display: none !important; }
+            #printReport { display: block !important; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #1d1d1f; font-size: 12px; }
+            .pr-head { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid #0066cc; padding-bottom: 10px; margin-bottom: 12px; }
+            .pr-title { font-size: 20px; font-weight: 700; margin: 0; color: #1d1d1f; }
+            .pr-sub { margin-top: 4px; font-size: 11px; color: #6b7280; }
+            .pr-meta { text-align: right; font-size: 11px; color: #6b7280; line-height: 1.7; }
+            .pr-meta strong { color: #0066cc; }
+            .pr-filter { background: #f5f8fd; border: 1px solid #e3ecf9; border-radius: 6px; padding: 8px 12px; margin-bottom: 14px; font-size: 11.5px; color: #3f424b; }
+            .pr-filter em { font-style: normal; color: #6b7280; }
+            .pr-filter strong { color: #1d1d1f; }
+            .pr-card { border: 1px solid #e3e6eb; border-radius: 6px; margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid; overflow: hidden; }
+            .pr-card-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fafbfc; border-bottom: 1px solid #eef0f4; }
+            .pr-idx { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #0066cc; color: #fff; font-size: 11px; font-weight: 600; }
+            .pr-name { font-size: 13px; font-weight: 600; color: #1d1d1f; }
+            .pr-badge { margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eef0f4; color: #6b7280; }
+            .pr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 12px; padding: 10px 12px; }
+            .pr-item em { display: block; font-style: normal; font-size: 10.5px; color: #9aa0a6; margin-bottom: 1px; }
+            .pr-item span { font-size: 12px; color: #3f424b; word-break: break-all; }
+            .pr-people { border-top: 1px dashed #e8eaee; padding: 8px 12px 10px; }
+            .pr-people-title { font-size: 11.5px; font-weight: 600; color: #0066cc; margin-bottom: 6px; }
+            .pr-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+            .pr-table th { text-align: left; padding: 5px 8px; background: #fafbfc; border: 1px solid #eef0f4; color: #6b7280; font-weight: 500; white-space: nowrap; }
+            .pr-table td { padding: 5px 8px; border: 1px solid #eef0f4; color: #3f424b; vertical-align: middle; word-break: break-all; }
+            .pr-sig-img { width: 76px; height: 28px; object-fit: contain; border: 1px solid #eef0f4; border-radius: 3px; background: #fff; }
+            .pr-none { color: #b3b7bf; }
+            .pr-foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid #e3e6eb; font-size: 10.5px; color: #9aa0a6; text-align: center; }
+        }
     </style>
 </head>
 <body>
@@ -688,6 +750,7 @@
                 <div class="set-summary" id="setSummary">
                     <span class="sm-chip"><em>多人报名</em><strong id="sumMulti">支持，最多 10 人/次</strong></span>
                     <span class="sm-chip"><em>报名表单</em><strong id="sumFields">启用 7 个字段</strong></span>
+                    <span class="sm-chip"><em>手工签名</em><strong id="sumSignature">开启</strong></span>
                 </div>
 
                 <div class="tabs" id="statusTabs">
@@ -709,6 +772,10 @@
                             <option value="out">未签到</option>
                         </select>
                     </div>
+                    <button type="button" class="btn-export" onclick="exportPdf()" title="根据当前查询条件导出 PDF，含手工签名图片">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9.5 14.5L12 17l2.5-2.5"/></svg>
+                        导出 PDF
+                    </button>
                 </div>
 
                 <div class="list-bar">
@@ -734,6 +801,7 @@
                                     <th>报名人 / 单位</th>
                                     <th>联系方式</th>
                                     <th>报名人数</th>
+                                    <th>手工签名</th>
                                     <th>签到状态</th>
                                     <th>签到方式</th>
                                     <th>签到时间</th>
@@ -811,6 +879,23 @@
                 </div>
 
                 <div class="set-sec">
+                    <h4>手工签名</h4>
+                    <p class="card-sub">设置参会报名时是否需要每位参会人手写签名</p>
+                    <div class="sub-block">
+                        <div class="multi-head">
+                            <div>
+                                <div class="block-label">开启手工签名</div>
+                                <div class="block-desc">开启后，报名表单中每位参会人均需手写签名用于参会确认；关闭后不展示签名项</div>
+                            </div>
+                            <label class="switch" title="开启/关闭手工签名">
+                                <input type="checkbox" id="signatureToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="set-sec">
                     <h4>签到方式</h4>
                     <p class="card-sub">配置参会者的签到核验方式，当前仅支持被扫签到</p>
                     <div class="signway-list">
@@ -846,6 +931,20 @@
             </div>
             <div class="modal-body" id="detailBody"></div>
             <div class="modal-foot" id="detailFoot"></div>
+        </div>
+    </div>
+
+    <!-- 手工签名大图预览弹窗 -->
+    <div class="modal-mask" id="sigMask" onclick="if (event.target === this) closeSigPreview()">
+        <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="sigModalTitle">
+            <div class="modal-head">
+                <h3 id="sigModalTitle">手工签名</h3>
+                <button type="button" class="modal-close" onclick="closeSigPreview()" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="sig-preview-wrap"><img id="sigPreviewImg" alt="手工签名"></div>
+                <div class="sig-preview-name" id="sigPreviewName"></div>
+            </div>
         </div>
     </div>
 
@@ -954,11 +1053,12 @@
                 </ul>
                 <h4>二、报名列表与筛选</h4>
                 <ul>
-                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号脱敏展示）、报名人数、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
+                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号脱敏展示）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
                     <li><strong>后台代签</strong>：仅「未签到」报名可勾选，表头复选框支持全选当前筛选出的未签到记录；选中后顶部出现操作条，点击「后台帮忙签到」即可批量代签，代签后签到状态变为「已签到」、签到方式记为「系统」并记录签到时间；本人扫码签到的记录签到方式记为「本人」。</li>
                     <li><strong>状态页签</strong>：顶部页签按「全部 / 待审核 / 已通过 / 已驳回」筛选，页签数字实时统计各状态数量；审核操作后数量与状态同步更新。</li>
                     <li><strong>搜索与筛选</strong>：支持按报名人及所有参会人姓名、公司名称、职位、行业或手机号搜索，并按签到状态（已签到 / 未签到）筛选，可与状态页签组合生效；无匹配时展示空状态提示。</li>
-                    <li><strong>设置摘要</strong>：标题下方展示当前生效的报名设置摘要（多人报名规则、启用字段数），保存报名设置后同步更新。</li>
+                    <li><strong>导出 PDF</strong>：点击工具栏「导出 PDF」按当前查询条件（状态页签、签到状态、搜索关键词）生成报名人员信息表，包含联系方式、签到与审核信息、逐位参会人明细及手工签名图片；通过浏览器打印窗口「另存为 PDF」保存，无匹配记录时给出提示。</li>
+                    <li><strong>设置摘要</strong>：标题下方展示当前生效的报名设置摘要（多人报名规则、启用字段数、手工签名开关），保存报名设置后同步更新。</li>
                 </ul>
                 <h4>三、报名审核</h4>
                 <ul>
@@ -973,6 +1073,7 @@
                     <li><strong>入口</strong>：点击页面标题右侧「报名设置」按钮打开设置弹窗，点击取消、关闭按钮、遮罩或按 Esc 关闭且不保存本次修改。</li>
                     <li><strong>报名方式设置</strong>：所有报名人统一填写报名表单，不区分报名主体；「一次性报名多人」开关开启后可设置「单次最多可报名人数」（2-100 整数）。</li>
                     <li><strong>报名信息字段</strong>：默认包含姓名（必填）、年龄、所属公司、职位、行业（下拉选择）、公司介绍、个人介绍；可切换启用 / 必填、编辑、删除，或点击「＋ 添加字段」新增字段（名称 2-20 字且不重名，类型支持单行文本、多行文本、数字、下拉选择，选下拉时可填写选项）。</li>
+                    <li><strong>手工签名</strong>：开关项，默认开启；开启后参会端报名表单中每位参会人均需手写签名用于参会确认，关闭后不展示签名项。开关状态通过 localStorage（<code>xxhy_signup_signature</code>）与参会端「报名」页共享。</li>
                     <li><strong>签到方式</strong>：位于报名字段下方，为预留板块；当前仅启用「被扫签到」（参会者出示二维码由现场工作人员扫码核验），并标注后续将扩展更多签到方式，供开发对接参考，本板块仅展示、暂不可配置。</li>
                     <li><strong>保存与恢复默认</strong>：保存设置时校验人数上限与至少一个启用字段，保存成功后关闭弹窗并提示「报名设置已保存」；「恢复默认」二次确认后恢复默认报名方式与默认字段列表。</li>
                 </ul>
@@ -1052,7 +1153,17 @@
         }
         var FIELDS = defaultFields();          // 已保存的报名信息字段
         var DRAFT_FIELDS = [];                 // 报名设置弹窗中正在编辑的字段草稿
-        var SETTINGS = { multi: true, maxCount: 10 }; // 已保存的报名方式
+        var SIGNATURE_KEY = 'xxhy_signup_signature'; // 与参会端报名页共享的手工签名开关
+        var SETTINGS = { multi: true, maxCount: 10, signature: loadSignatureSetting() }; // 已保存的报名方式
+
+        function loadSignatureSetting() {
+            try {
+                var v = localStorage.getItem(SIGNATURE_KEY);
+                if (v === '0') return false;
+                if (v === '1') return true;
+            } catch (err) {}
+            return true; // 默认开启
+        }
 
         /* ── 报名记录示例数据 ── */
         var REGS = [
@@ -1175,6 +1286,62 @@
         var detailId = null;
         var rejectingId = null;
         var selectedCheckIn = {};   // 待后台代签的报名 id 集合（仅未签到）
+
+        /* ── 示例手工签名图片（内联 SVG，仅用于原型展示） ── */
+        function demoSig(name, seed) {
+            var w1 = 26 + (seed % 9) * 3, w2 = 40 + (seed % 7) * 4;
+            var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="64" viewBox="0 0 180 64">'
+                + '<rect width="180" height="64" fill="#fff"/>'
+                + '<path d="M14 44 C ' + (14 + w1) + ' 10, ' + (24 + w1) + ' 52, ' + (44 + w1) + ' 30 S ' + (w2 + 70) + ' 12, 160 40" '
+                + 'fill="none" stroke="#1f3a5f" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>'
+                + '<path d="M20 54 Q 90 60 158 48" fill="none" stroke="#1f3a5f" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>'
+                + '<text x="16" y="30" font-family="KaiTi,STKaiti,cursive" font-size="22" font-style="italic" fill="#1f3a5f">' + name + '</text>'
+                + '</svg>';
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+        function initDemoSignatures() {
+            var signed = { r1: [0, 1, 2], r2: [0, 1], r3: [0, 1], r5: [0, 1, 2], r7: [0, 1, 2, 3] };
+            var seed = 1;
+            REGS.forEach(function (r) {
+                var idxs = signed[r.id] || [];
+                var ppl = peopleOf(r);
+                idxs.forEach(function (i) {
+                    if (ppl[i]) ppl[i].signature = demoSig(ppl[i].name, seed++);
+                });
+            });
+        }
+        function sigCellHtml(r) {
+            var signed = peopleOf(r).filter(function (p) { return p && p.signature; });
+            if (!signed.length) return '<span class="sig-none">—</span>';
+            var max = 3;
+            var html = '<div class="sig-cell">';
+            signed.slice(0, max).forEach(function (p, i) {
+                html += '<img class="sig-thumb" src="' + p.signature + '" alt="' + esc(p.name) + ' 的手工签名" '
+                    + 'title="' + esc(p.name) + ' 的手工签名（点击查看大图）" '
+                    + 'onclick="openSigPreview(\'' + r.id + '\',' + i + ')">';
+            });
+            if (signed.length > max) {
+                html += '<span class="sig-more" style="cursor:pointer" title="查看其余 ' + (signed.length - max) + ' 份签名" '
+                    + 'onclick="openSigPreview(\'' + r.id + '\',' + max + ')">+' + (signed.length - max) + '</span>';
+            }
+            return html + '</div>';
+        }
+        function openSigPreview(id, idx) {
+            var r = findReg(id);
+            if (!r) return;
+            var signed = peopleOf(r).filter(function (p) { return p && p.signature; });
+            var p = signed[idx];
+            if (!p) return;
+            $('sigPreviewImg').src = p.signature;
+            $('sigPreviewImg').alt = p.name + ' 的手工签名';
+            $('sigPreviewName').innerHTML = '参会人：<strong>' + esc(p.name) + '</strong> 的手工签名';
+            $('sigMask').classList.add('show');
+            lockBody();
+        }
+        function closeSigPreview() {
+            $('sigMask').classList.remove('show');
+            lockBody();
+        }
 
         /* ── 多人报名 ── */
         function toggleMulti() {
@@ -1356,7 +1523,7 @@
             return [o];
         }
         function lockBody() {
-            var anyOpen = ['settingsMask', 'detailMask', 'rejectMask', 'fieldMask'].some(function (id) {
+            var anyOpen = ['settingsMask', 'detailMask', 'sigMask', 'rejectMask', 'fieldMask'].some(function (id) {
                 return $(id).classList.contains('show');
             });
             document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -1474,6 +1641,7 @@
                         + (sub ? '<div class="rt-sub">' + esc(sub) + '</div>' : '') + namesLine + '</td>'
                     + '<td><div class="rt-phone">' + esc(maskPhone(r.phone)) + '</div></td>'
                     + '<td>' + r.count + ' 人</td>'
+                    + '<td>' + sigCellHtml(r) + '</td>'
                     + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
                     + '<td>' + wayHtml(r) + '</td>'
                     + '<td>' + (r.checkedIn && r.checkInTime ? '<span class="rt-time">' + esc(r.checkInTime) + '</span>' : '<span class="rt-time">—</span>') + '</td>'
@@ -1626,10 +1794,12 @@
             $('sumMulti').textContent = SETTINGS.multi ? ('支持，最多 ' + SETTINGS.maxCount + ' 人/次') : '仅支持单人报名';
             var n = FIELDS.filter(function (f) { return f.enabled; }).length;
             $('sumFields').textContent = '启用 ' + n + ' 个字段';
+            $('sumSignature').textContent = SETTINGS.signature ? '开启（每人必签）' : '关闭';
         }
         function syncSettingsUI() {
             $('multiToggle').checked = !!SETTINGS.multi;
             $('maxCount').value = SETTINGS.maxCount;
+            $('signatureToggle').checked = !!SETTINGS.signature;
             clearCountErr();
             toggleMulti();
         }
@@ -1665,7 +1835,9 @@
                 showToast('请至少启用一个报名信息字段');
                 return;
             }
-            SETTINGS = { multi: multi, maxCount: maxCount };
+            var signature = $('signatureToggle').checked;
+            SETTINGS = { multi: multi, maxCount: maxCount, signature: signature };
+            try { localStorage.setItem(SIGNATURE_KEY, signature ? '1' : '0'); } catch (err) {}
             FIELDS = cloneFields(DRAFT_FIELDS);
             closeSettingsModal();
             renderSummary();
@@ -1676,6 +1848,7 @@
             DRAFT_FIELDS = defaultFields();
             $('multiToggle').checked = true;
             $('maxCount').value = 10;
+            $('signatureToggle').checked = true;
             clearCountErr();
             toggleMulti();
             renderFields();
@@ -1691,6 +1864,8 @@
                 closeRejectModal();
             } else if ($('detailMask').classList.contains('show')) {
                 closeDetailModal();
+            } else if ($('sigMask').classList.contains('show')) {
+                closeSigPreview();
             } else if ($('settingsMask').classList.contains('show')) {
                 closeSettingsModal();
             } else {
@@ -1698,11 +1873,92 @@
             }
         });
 
+        /* ── 导出 PDF（按当前查询条件生成打印版报名表，含手工签名图片） ── */
+        function exportPdf() {
+            var list = getFilteredList();
+            if (!list.length) {
+                showToast('当前查询条件下暂无可导出的报名记录');
+                return;
+            }
+            var now = new Date();
+            var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+            var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' '
+                + pad(now.getHours()) + ':' + pad(now.getMinutes());
+            var totalPeople = list.reduce(function (s, r) { return s + peopleOf(r).length; }, 0);
+            var conds = [];
+            conds.push('审核状态：' + (activeStatus ? statusText(activeStatus) : '全部'));
+            conds.push('签到状态：' + ($('enterFilter').value === 'in' ? '已签到' : $('enterFilter').value === 'out' ? '未签到' : '全部'));
+            if (val('searchInput')) conds.push('关键词：' + val('searchInput'));
+
+            var html = '<div class="pr-head">'
+                + '<div><h1 class="pr-title">报名人员信息表</h1>'
+                + '<div class="pr-sub">xxx会务云 · 报名管理</div></div>'
+                + '<div class="pr-meta">导出时间：<strong>' + stamp + '</strong><br>'
+                + '共 <strong>' + list.length + '</strong> 条报名 / <strong>' + totalPeople + '</strong> 位参会人</div>'
+                + '</div>'
+                + '<div class="pr-filter"><em>查询条件：</em>' + esc(conds.join('　｜　'))
+                + '　<em>（含手工签名图片）</em></div>';
+
+            list.forEach(function (r, idx) {
+                var ppl = peopleOf(r);
+                var fields = [
+                    { k: '联系方式', v: r.phone },
+                    { k: '邮箱', v: r.email },
+                    { k: '报名人数', v: r.count + ' 人' },
+                    { k: '签到状态', v: r.checkedIn ? '已签到' : '未签到' },
+                    { k: '签到方式', v: r.checkedIn ? (r.checkInWay === '系统' ? '系统（后台代签）' : '本人（扫码核验）') : '—' },
+                    { k: '签到时间', v: r.checkedIn && r.checkInTime ? r.checkInTime : '—' },
+                    { k: '提交时间', v: r.time },
+                    { k: '审核状态', v: statusText(r.status) }
+                ];
+                if (r.status === 'rejected' && r.rejectReason) {
+                    fields.push({ k: '驳回原因', v: r.rejectReason });
+                }
+                var grid = '<div class="pr-grid">' + fields.map(function (f) {
+                    return '<div class="pr-item"><em>' + esc(f.k) + '</em><span' + (!f.v || f.v === '—' ? ' class="pr-none"' : '') + '>' + esc(f.v || '—') + '</span></div>';
+                }).join('') + '</div>';
+
+                var table = '<div class="pr-people"><div class="pr-people-title">参会人信息及手工签名（共 ' + ppl.length + ' 位）</div>'
+                    + '<table class="pr-table"><thead><tr>'
+                    + '<th style="width:36px">序号</th><th>姓名</th><th>年龄</th><th>所属公司</th><th>职位</th><th>行业</th><th style="width:96px">手工签名</th>'
+                    + '</tr></thead><tbody>'
+                    + ppl.map(function (p, i) {
+                        var sig = p && p.signature
+                            ? '<img class="pr-sig-img" src="' + p.signature + '" alt="' + esc(p.name) + ' 的手工签名">'
+                            : '<span class="pr-none">未签名</span>';
+                        return '<tr>'
+                            + '<td>' + (i + 1) + '</td>'
+                            + '<td>' + esc((p && p.name) || '—') + '</td>'
+                            + '<td>' + esc((p && p.age) || '—') + '</td>'
+                            + '<td>' + esc((p && p.company) || '—') + '</td>'
+                            + '<td>' + esc((p && p.position) || '—') + '</td>'
+                            + '<td>' + esc((p && p.industry) || '—') + '</td>'
+                            + '<td>' + sig + '</td>'
+                            + '</tr>';
+                    }).join('')
+                    + '</tbody></table></div>';
+
+                html += '<section class="pr-card">'
+                    + '<div class="pr-card-head"><span class="pr-idx">' + (idx + 1) + '</span>'
+                    + '<span class="pr-name">' + esc(r.name) + (r.company ? ' · ' + esc(r.company) : '') + '</span>'
+                    + '<span class="pr-badge">' + statusText(r.status) + '</span></div>'
+                    + grid + table + '</section>';
+            });
+
+            html += '<div class="pr-foot">本表由 xxx会务云 报名管理按当前查询条件导出 · 手工签名图片仅供参会核验存档使用</div>';
+            $('printReport').innerHTML = html;
+            try { window.print(); } catch (err) { showToast('请通过浏览器打印窗口选择「另存为 PDF」'); }
+        }
+
         /* ── 初始化 ── */
+        initDemoSignatures();
         renderSummary();
         renderFields();
         renderList();
     </script>
+    <!-- 导出 PDF 专用打印容器 -->
+    <div id="printReport"></div>
+
     <script src="../asset/venue-sidebar.js"></script>
     <script src="../asset/admin-sidebar.js"></script>
 </body>

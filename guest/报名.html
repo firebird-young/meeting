@@ -235,6 +235,69 @@
         .field-err { display: none; margin-top: 5px; font-size: 11.5px; color: var(--danger); line-height: 1.5; }
         .field.invalid .field-err { display: block; }
 
+        /* ===== 手工签名（每位参会人一份） ===== */
+        .sig-box {
+            position: relative; width: 100%; height: 92px; border: 1.5px dashed #cfd6e2; border-radius: 10px;
+            background: #fafbfd; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; overflow: hidden; transition: border-color 0.16s, background 0.16s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sig-box:hover { border-color: var(--accent); background: #f4f9ff; }
+        .sig-empty { text-align: center; color: #adb3bd; }
+        .sig-empty svg { width: 24px; height: 24px; display: block; margin: 0 auto 5px; }
+        .sig-empty span { font-size: 12px; }
+        .sig-preview { width: 100%; height: 100%; object-fit: contain; display: none; }
+        .sig-signed .sig-empty { display: none; }
+        .sig-signed .sig-preview { display: block; }
+        .sig-redraw {
+            position: absolute; right: 8px; bottom: 8px; padding: 3px 9px; border: 1px solid #cfe0f5;
+            border-radius: 999px; background: rgba(255,255,255,.92); color: var(--accent);
+            font-size: 11px; font-family: inherit; cursor: pointer; display: none;
+        }
+        .sig-signed .sig-redraw { display: inline-block; }
+        .field.invalid .sig-box { border-color: var(--danger); background: #fff; }
+
+        /* 签名弹层 */
+        .sig-mask {
+            position: fixed; inset: 0; z-index: 170; background: rgba(15, 23, 42, 0.52);
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .sig-mask.show { display: flex; }
+        .sig-card {
+            width: 100%; max-width: 400px; background: #fff; border-radius: 18px; padding: 16px 16px 18px;
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.25); animation: sheetUp 0.2s ease;
+        }
+        .sig-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .sig-head strong { font-size: 15px; font-weight: 600; color: var(--ink); }
+        .sig-head button {
+            width: 26px; height: 26px; border: none; border-radius: 50%; background: #f5f5f7;
+            color: var(--ink-3); font-size: 16px; line-height: 1; cursor: pointer;
+        }
+        .sig-desc { margin-bottom: 10px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+        .sig-canvas-wrap {
+            position: relative; border: 1.5px solid #dde3ec; border-radius: 12px; background: #fcfdff; overflow: hidden;
+        }
+        .sig-canvas { display: block; width: 100%; height: 200px; touch-action: none; cursor: crosshair; }
+        .sig-line {
+            position: absolute; left: 16px; right: 16px; bottom: 34px; height: 1px;
+            border-bottom: 1px dashed #d5dce6; pointer-events: none;
+        }
+        .sig-line-label {
+            position: absolute; left: 16px; bottom: 12px; font-size: 10px; color: #c0c6d0; pointer-events: none;
+        }
+        .sig-acts { display: flex; gap: 10px; margin-top: 12px; }
+        .sig-acts button {
+            flex: 1; height: 40px; border-radius: 999px; font-family: inherit;
+            font-size: 13px; font-weight: 500; cursor: pointer;
+        }
+        .sig-clear { border: 1px solid var(--border); background: #fff; color: var(--ink-2); }
+        .sig-clear:hover { border-color: #c5cad3; }
+        .sig-confirm {
+            border: none; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+        }
+        .sig-confirm:hover { box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .sig-result-img { max-width: 100%; max-height: 110px; display: block; margin-top: 4px; border-radius: 6px; }
+
         /* ===== 参会人信息分组 ===== */
         .person-card {
             padding: 12px 12px 2px; margin-bottom: 12px;
@@ -316,6 +379,8 @@
         .info-row > span { flex-shrink: 0; color: var(--ink-3); }
         .info-row > strong { max-width: 70%; font-weight: 500; color: var(--ink); text-align: right; word-break: break-word; }
         .info-row > strong.muted { color: #b0b4bb; font-weight: 400; }
+        .info-row.sig-row > strong { max-width: 78%; }
+        .info-row.sig-row > strong.muted { color: #b0b4bb; font-weight: 400; }
         .qr-card { display: flex; flex-direction: column; align-items: center; padding: 20px 16px 18px; }
         .qr-box {
             padding: 10px; border-radius: 14px; background: #fff; border: 1px solid #eef0f4;
@@ -579,6 +644,26 @@
     </div>
 </div>
 
+<!-- 手工签名弹窗 -->
+<div class="sig-mask" id="sigMask" onclick="if (event.target === this) closeSigModal()">
+    <div class="sig-card" role="dialog" aria-modal="true" aria-labelledby="sigTitle">
+        <div class="sig-head">
+            <strong id="sigTitle">参会人 1 · 手工签名</strong>
+            <button type="button" onclick="closeSigModal()" aria-label="关闭">×</button>
+        </div>
+        <p class="sig-desc">请在下方区域手写签名，签名将作为参会确认依据（每位参会人均需签名）</p>
+        <div class="sig-canvas-wrap">
+            <canvas class="sig-canvas" id="sigCanvas"></canvas>
+            <div class="sig-line"></div>
+            <span class="sig-line-label">请在虚线上方签名</span>
+        </div>
+        <div class="sig-acts">
+            <button type="button" class="sig-clear" onclick="clearSigCanvas()">重写</button>
+            <button type="button" class="sig-confirm" onclick="confirmSig()">确认签名</button>
+        </div>
+    </div>
+</div>
+
 <!-- 轻提示 -->
 <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="t-ico">✓</span><span id="toastText"></span>
@@ -734,9 +819,18 @@
     }
 
     /* ── 报名配置（对应「报名管理 › 报名设置」当前配置） ── */
+    var SIGNATURE_KEY = 'xxhy_signup_signature'; // 与主办方「报名设置」共享的手工签名开关
+    function loadSignatureEnabled() {
+        try {
+            var v = localStorage.getItem(SIGNATURE_KEY);
+            if (v === '0') return false;
+        } catch (err) {}
+        return true; // 默认开启
+    }
     var FORM_CONFIG = {
         multi: true,        // 开启一次性报名多人
         maxCount: 10,       // 单次最多可报名人数
+        signature: loadSignatureEnabled(), // 是否要求每位参会人手工签名
         fields: [
             { key: 'name', name: '姓名', type: 'text', enabled: true, required: true, placeholder: '请输入真实姓名', maxlength: 20 },
             { key: 'age', name: '年龄', type: 'number', enabled: true, required: false, placeholder: '请输入年龄' },
@@ -805,6 +899,22 @@
             + '<p class="field-err"></p>'
             + '</div>';
     }
+    function signatureFieldHtml(idx) {
+        var sig = state.people[idx] && state.people[idx].signature ? state.people[idx].signature : '';
+        var signed = sig ? ' sig-signed' : '';
+        return '<div class="field" data-idx="' + idx + '" data-field="signature">'
+            + '<label class="field-label">手工签名<span class="req">*</span><span class="hint" style="margin-left:6px;color:var(--ink-3);font-weight:400;">需本人手写</span></label>'
+            + '<div class="sig-box' + signed + '" data-idx="' + idx + '" onclick="openSigModal(' + idx + ')" role="button" tabindex="0" aria-label="参会人 ' + (idx + 1) + ' 手工签名">'
+            +   '<div class="sig-empty">'
+            +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c2.5-7 5-10 7-10 1.5 0 1 4 2.5 4S15 7 17 7c1.5 0 1.5 3 3 3"/><path d="M3 20h18"/></svg>'
+            +     '<span>点击手写签名</span>'
+            +   '</div>'
+            +   '<img class="sig-preview" src="' + (sig ? esc(sig) : '') + '" alt="参会人 ' + (idx + 1) + ' 签名">'
+            +   '<button type="button" class="sig-redraw" data-idx="' + idx + '" onclick="event.stopPropagation(); openSigModal(' + idx + ')">重新签名</button>'
+            + '</div>'
+            + '<p class="field-err"></p>'
+            + '</div>';
+    }
     function personCardHtml(idx) {
         var defs = FORM_CONFIG.fields.filter(function (f) { return f.enabled; });
         return '<div class="person-card" data-idx="' + idx + '">'
@@ -813,6 +923,7 @@
             +   '<span class="person-tag">' + (idx === 0 ? '报名联系人' : '同行参会人') + '</span>'
             + '</div>'
             + defs.map(function (f) { return fieldHtml(f, idx); }).join('')
+            + (FORM_CONFIG.signature ? signatureFieldHtml(idx) : '')
             + '</div>';
     }
     function syncPeople() {
@@ -832,8 +943,134 @@
         var html = '';
         for (var i = 0; i < state.count; i++) html += personCardHtml(i);
         $('fieldsBox').innerHTML = html;
-        $('fieldsSub').textContent = '共 ' + state.count + ' 位 · 带 * 为必填项';
+        $('fieldsSub').textContent = '共 ' + state.count + ' 位 · 带 * 为必填项' + (FORM_CONFIG.signature ? '（含手工签名）' : '');
     }
+
+    /* ── 手工签名画板（每位参会人独立） ── */
+    var sigState = { idx: -1, drawing: false, hasStroke: false, color: '#1d1d1f' };
+    function sigCanvasEl() { return $('sigCanvas'); }
+    function resizeSigCanvas() {
+        var canvas = sigCanvasEl();
+        if (!canvas) return;
+        var rect = canvas.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        var w = Math.max(1, Math.round(rect.width * dpr));
+        var h = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w; canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.strokeStyle = sigState.color;
+        }
+    }
+    function openSigModal(idx) {
+        sigState.idx = idx;
+        sigState.hasStroke = false;
+        $('sigTitle').textContent = '参会人 ' + (idx + 1) + ' · 手工签名';
+        $('sigMask').classList.add('show');
+        setTimeout(function () {
+            resizeSigCanvas();
+            var canvas = sigCanvasEl();
+            var ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            var saved = state.people[idx] && state.people[idx].signature;
+            if (saved) {
+                var img = new Image();
+                img.onload = function () {
+                    var rect = canvas.getBoundingClientRect();
+                    var scale = Math.min(rect.width / img.width, rect.height / img.height, 1);
+                    var dw = img.width * scale, dh = img.height * scale;
+                    ctx.drawImage(img, (rect.width - dw) / 2, (rect.height - dh) / 2, dw, dh);
+                    sigState.hasStroke = true;
+                };
+                img.src = saved;
+            }
+        }, 60);
+    }
+    function closeSigModal() {
+        $('sigMask').classList.remove('show');
+        sigState.idx = -1;
+    }
+    function clearSigCanvas() {
+        var canvas = sigCanvasEl();
+        var ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        sigState.hasStroke = false;
+    }
+    function sigPos(e) {
+        var canvas = sigCanvasEl();
+        var rect = canvas.getBoundingClientRect();
+        var pt = e.touches && e.touches.length ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+    }
+    function sigStart(e) {
+        e.preventDefault();
+        resizeSigCanvas();
+        var ctx = sigCanvasEl().getContext('2d');
+        var p = sigPos(e);
+        sigState.drawing = true;
+        sigState.hasStroke = true;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + 0.1, p.y + 0.1);
+        ctx.stroke();
+    }
+    function sigMove(e) {
+        if (!sigState.drawing) return;
+        e.preventDefault();
+        var ctx = sigCanvasEl().getContext('2d');
+        var p = sigPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+    }
+    function sigEnd(e) {
+        if (!sigState.drawing) return;
+        e.preventDefault();
+        sigState.drawing = false;
+    }
+    function confirmSig() {
+        if (sigState.idx < 0) return;
+        if (!sigState.hasStroke) {
+            showToast('请先手写签名');
+            return;
+        }
+        var idx = sigState.idx;
+        var dataUrl = sigCanvasEl().toDataURL('image/png');
+        syncPeople();
+        if (!state.people[idx]) state.people[idx] = {};
+        state.people[idx].signature = dataUrl;
+        var box = document.querySelector('.sig-box[data-idx="' + idx + '"]');
+        if (box) {
+            box.classList.add('sig-signed');
+            var preview = box.querySelector('.sig-preview');
+            if (preview) preview.src = dataUrl;
+        }
+        setFieldError(idx, 'signature', '');
+        closeSigModal();
+        showToast('参会人 ' + (idx + 1) + ' 签名已保存');
+    }
+    (function bindSigEvents() {
+        var canvas = $('sigCanvas');
+        if (!canvas) return;
+        canvas.addEventListener('mousedown', sigStart);
+        canvas.addEventListener('mousemove', sigMove);
+        window.addEventListener('mouseup', sigEnd);
+        canvas.addEventListener('touchstart', sigStart, { passive: false });
+        canvas.addEventListener('touchmove', sigMove, { passive: false });
+        window.addEventListener('touchend', sigEnd);
+        window.addEventListener('resize', function () {
+            if ($('sigMask').classList.contains('show')) resizeSigCanvas();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && $('sigMask').classList.contains('show')) closeSigModal();
+        });
+        $('fieldsBox').addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            var box = e.target.closest ? e.target.closest('.sig-box') : null;
+            if (box) { e.preventDefault(); openSigModal(Number(box.getAttribute('data-idx'))); }
+        });
+    })();
 
     /* ── 校验与提交 ── */
     function setFieldError(idx, key, msg) {
@@ -884,6 +1121,12 @@
                     if (!firstInvalid) firstInvalid = document.querySelector('.field[data-idx="' + i + '"][data-field="' + f.key + '"]');
                 }
             });
+            var sig = state.people[i] && state.people[i].signature ? state.people[i].signature : '';
+            values.signature = sig;
+            if (FORM_CONFIG.signature && !sig) {
+                setFieldError(i, 'signature', '请完成参会人 ' + (i + 1) + ' 的手工签名');
+                if (!firstInvalid) firstInvalid = document.querySelector('.field[data-idx="' + i + '"][data-field="signature"]');
+            }
             people.push(values);
         }
         if (!$('agree').checked) {
@@ -954,6 +1197,11 @@
             html += '<div class="person-info-block">'
                 + '<div class="person-info-title">参会人 ' + (idx + 1) + (idx === 0 ? '（报名联系人）' : '') + '</div>'
                 + lines.map(infoRowHtml).join('')
+                + (FORM_CONFIG.signature || p.signature
+                    ? '<div class="info-row sig-row"><span>手工签名</span><strong>'
+                      + (p.signature ? '<img class="sig-result-img" src="' + esc(p.signature) + '" alt="参会人 ' + (idx + 1) + ' 签名">' : '未签名')
+                      + '</strong></div>'
+                    : '')
                 + '</div>';
         });
         return html;
@@ -1137,7 +1385,8 @@
             <ul>
                 <li><strong>人数选择</strong>：选择报名人数后动态生成对应份数的参会人表单，切换人数时保留已填写内容。</li>
                 <li><strong>表单字段</strong>：姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍；逐人校验必填项。</li>
-                <li><strong>提交结果</strong>：按参会人逐位展示报名成功信息。</li>
+                <li><strong>手工签名</strong>：由主办方「报名设置 › 手工签名」开关控制（默认开启）。开启时每位参会人卡片末尾均含「手工签名」（必填），点击签名框弹出手写画板，支持鼠标 / 触摸手写、重写、重新签名，签名图保存到当前参会人并在结果页逐位展示；关闭时不展示签名项、提交不校验。切换人数或重渲染时已签内容保留。</li>
+                <li><strong>提交结果</strong>：按参会人逐位展示报名成功信息（含各自的手工签名）。</li>
             </ul>
             <h4>三、说明</h4>
             <ul>

@@ -131,6 +131,27 @@
         .dg-item.full { grid-column: 1 / -1; }
         .dg-item .muted { color: var(--ink-subtle); }
         .rt-names { margin-top: 3px; font-size: 11.5px; color: var(--accent); line-height: 1.5; }
+        /* 手工签名列 */
+        .sig-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .sig-thumb {
+            width: 58px; height: 28px; object-fit: contain; cursor: pointer;
+            background: #fff; border: 1px solid var(--border-light, #e8eaee); border-radius: 4px; padding: 1px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .sig-thumb:hover { border-color: var(--accent); box-shadow: 0 1px 6px rgba(37, 99, 235, .16); }
+        .sig-more {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 28px; padding: 0 6px; border-radius: 4px; background: #f3f4f6;
+            font-size: 11px; color: var(--ink-subtle); white-space: nowrap;
+        }
+        .sig-none { color: #b3b7bf; font-size: 12.5px; }
+        .sig-preview-wrap {
+            display: flex; align-items: center; justify-content: center; min-height: 150px;
+            background: #fafbfc; border: 1px dashed var(--border-light, #e8eaee); border-radius: 8px; padding: 14px;
+        }
+        .sig-preview-wrap img { max-width: 100%; max-height: 180px; object-fit: contain; }
+        .sig-preview-name { margin-top: 12px; text-align: center; font-size: 13px; color: var(--ink-muted); }
+        .sig-preview-name strong { color: var(--ink); }
         /* 逐人参会人信息 */
         .people-sec { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f0f1f4; }
         .people-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -272,6 +293,7 @@
                             <th>报名人 / 单位</th>
                             <th>联系方式</th>
                             <th>报名人数</th>
+                            <th>手工签名</th>
                             <th>签到状态</th>
                             <th>签到时间</th>
                             <th>提交时间</th>
@@ -300,6 +322,20 @@
         </div>
     </div>
 
+    <!-- 手工签名大图预览弹窗 -->
+    <div class="detail-mask" id="sigModal" onclick="if (event.target === this) closeSigPreview()">
+        <div class="detail-modal" style="max-width:440px;">
+            <div class="detail-head">
+                <h3>手工签名</h3>
+                <button class="detail-x" onclick="closeSigPreview()" title="关闭">×</button>
+            </div>
+            <div class="detail-body">
+                <div class="sig-preview-wrap"><img id="sigPreviewImg" alt="手工签名"></div>
+                <div class="sig-preview-name" id="sigPreviewName"></div>
+            </div>
+        </div>
+    </div>
+
     <aside class="func-panel">
         <div class="fp-inner">
             <div class="fp-header">
@@ -322,7 +358,7 @@
                 </ul>
                 <h4>四、报名列表</h4>
                 <ul>
-                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 单位（职位 · 公司）、脱敏手机号、报名人数、签到状态、签到时间、提交时间、审核状态与操作。</li>
+                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 单位（职位 · 公司）、脱敏手机号、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态、签到时间、提交时间、审核状态与操作。</li>
                     <li><strong>只读视图</strong>：平台侧不提供通过 / 驳回操作，仅可查看详情；审核操作仍由主办方在主办方端完成。</li>
                 </ul>
                 <h4>五、报名详情</h4>
@@ -489,6 +525,60 @@
             return [o];
         }
 
+        /* ── 示例手工签名图片（内联 SVG，仅用于原型展示） ── */
+        function demoSig(name, seed) {
+            var w1 = 26 + (seed % 9) * 3, w2 = 40 + (seed % 7) * 4;
+            var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="64" viewBox="0 0 180 64">'
+                + '<rect width="180" height="64" fill="#fff"/>'
+                + '<path d="M14 44 C ' + (14 + w1) + ' 10, ' + (24 + w1) + ' 52, ' + (44 + w1) + ' 30 S ' + (w2 + 70) + ' 12, 160 40" '
+                + 'fill="none" stroke="#1f3a5f" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>'
+                + '<path d="M20 54 Q 90 60 158 48" fill="none" stroke="#1f3a5f" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>'
+                + '<text x="16" y="30" font-family="KaiTi,STKaiti,cursive" font-size="22" font-style="italic" fill="#1f3a5f">' + name + '</text>'
+                + '</svg>';
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+        function initDemoSignatures() {
+            var signed = { r1: [0, 1, 2], r2: [0, 1], r3: [0, 1], r5: [0, 1, 2], r7: [0, 1, 2, 3] };
+            var seed = 1;
+            REGS.forEach(function (r) {
+                var idxs = signed[r.id] || [];
+                var ppl = peopleOf(r);
+                idxs.forEach(function (i) {
+                    if (ppl[i]) ppl[i].signature = demoSig(ppl[i].name, seed++);
+                });
+            });
+        }
+        function sigCellHtml(r) {
+            var signed = peopleOf(r).filter(function (p) { return p && p.signature; });
+            if (!signed.length) return '<span class="sig-none">—</span>';
+            var max = 3;
+            var html = '<div class="sig-cell">';
+            signed.slice(0, max).forEach(function (p, i) {
+                html += '<img class="sig-thumb" src="' + p.signature + '" alt="' + esc(p.name) + ' 的手工签名" '
+                    + 'title="' + esc(p.name) + ' 的手工签名（点击查看大图）" '
+                    + 'onclick="openSigPreview(\'' + r.id + '\',' + i + ')">';
+            });
+            if (signed.length > max) {
+                html += '<span class="sig-more" style="cursor:pointer" title="查看其余 ' + (signed.length - max) + ' 份签名" '
+                    + 'onclick="openSigPreview(\'' + r.id + '\',' + max + ')">+' + (signed.length - max) + '</span>';
+            }
+            return html + '</div>';
+        }
+        function openSigPreview(id, idx) {
+            var r = findReg(id);
+            if (!r) return;
+            var signed = peopleOf(r).filter(function (p) { return p && p.signature; });
+            var p = signed[idx];
+            if (!p) return;
+            document.getElementById('sigPreviewImg').src = p.signature;
+            document.getElementById('sigPreviewImg').alt = p.name + ' 的手工签名';
+            document.getElementById('sigPreviewName').innerHTML = '参会人：<strong>' + esc(p.name) + '</strong> 的手工签名';
+            document.getElementById('sigModal').style.display = 'flex';
+        }
+        function closeSigPreview() {
+            document.getElementById('sigModal').style.display = 'none';
+        }
+
         function initFilters() {
             var meetings = [], orgs = [];
             REGS.forEach(function (r) {
@@ -552,7 +642,7 @@
             var rows = getFiltered();
             var html = '';
             if (!rows.length) {
-                html = '<tr class="empty-row"><td colspan="10">暂无符合条件的报名记录，请调整筛选条件</td></tr>';
+                html = '<tr class="empty-row"><td colspan="11">暂无符合条件的报名记录，请调整筛选条件</td></tr>';
             } else {
                 rows.forEach(function (r) {
                     var sub = [r.position, r.company].filter(Boolean).join(' · ');
@@ -564,6 +654,7 @@
                         + '<td><div class="rt-main">' + esc(r.name) + '</div>' + (sub ? '<div class="rt-sub">' + esc(sub) + '</div>' : '') + namesLine + '</td>'
                         + '<td>' + esc(maskPhone(r.phone)) + '</td>'
                         + '<td>' + r.count + ' 人</td>'
+                        + '<td>' + sigCellHtml(r) + '</td>'
                         + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
                         + '<td><span class="rt-time">' + (r.checkedIn && r.checkInTime ? esc(r.checkInTime) : '—') + '</span></td>'
                         + '<td><span class="rt-time">' + esc(r.time) + '</span></td>'
@@ -669,9 +760,12 @@
             if (e.target === this) closeDetail();
         });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closeDetail();
+            if (e.key !== 'Escape') return;
+            if (document.getElementById('sigModal').style.display === 'flex') closeSigPreview();
+            else closeDetail();
         });
 
+        initDemoSignatures();
         initFilters();
         renderList();
     </script>
