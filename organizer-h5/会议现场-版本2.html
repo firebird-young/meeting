@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议现场（版本2） - 会议管理平台</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-dark: #0047b3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --ink: #1d1d1f;
+            --ink-2: #666;
+            --ink-3: #999;
+            --line: #f0f0f0;
+            --page-bg: #f5f5f5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        button { font-family: inherit; }
+
+        /* ===== 舞台说明（仅宽屏预览用，真机宽度隐藏） ===== */
+        .main { padding: 16px 24px 48px; }
+        .stage-tip {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .stage-tip .st-label { font-size: 13px; color: #86868b; }
+        .stage-tip .st-badge {
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: #fff; border: 1px solid #cfe0f5; border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        /* ===== 手机页面容器（无外框，平铺预览） ===== */
+        .app-container {
+            width: 100%; max-width: 430px; margin: 0 auto;
+            background: var(--page-bg); border-radius: 18px;
+            box-shadow: 0 10px 34px rgba(30, 60, 120, 0.14);
+        }
+        @media (max-width: 540px) {
+            .main { padding: 0; }
+            .stage-tip { display: none; }
+            .app-container { border-radius: 0; box-shadow: none; }
+            .page-top, .status-bar { border-radius: 0; }
+        }
+
+        /* ===== 顶部状态栏（时间/日期/信号/WiFi/电量） ===== */
+        .page-top {
+            position: sticky; top: 0; z-index: 80;
+            border-radius: 18px 18px 0 0;
+        }
+        .status-bar {
+            height: 44px; background: #fff; color: var(--ink);
+            border-radius: 18px 18px 0 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px;
+        }
+        .status-bar .sb-left { display: flex; align-items: baseline; gap: 8px; }
+        .status-bar .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+        .status-bar .sb-date { font-size: 12px; color: var(--ink-2); }
+        .status-bar .sb-right { display: flex; align-items: center; gap: 7px; }
+        .status-bar .sb-signal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+        .status-bar .sb-signal i { width: 3px; border-radius: 1px; background: currentColor; }
+        .status-bar .sb-signal i:nth-child(1) { height: 4px; }
+        .status-bar .sb-signal i:nth-child(2) { height: 6px; }
+        .status-bar .sb-signal i:nth-child(3) { height: 8px; }
+        .status-bar .sb-signal i:nth-child(4) { height: 11px; }
+        .status-bar .sb-wifi { width: 15px; height: 11px; position: relative; display: inline-block; }
+        .status-bar .sb-wifi::before {
+            content: ''; position: absolute; left: 50%; bottom: 0;
+            transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+        }
+        .status-bar .sb-wifi::after {
+            content: ''; position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 14px; height: 14px; box-sizing: border-box;
+            border-top: 2px solid currentColor; border-radius: 50%;
+        }
+        .status-bar .sb-batt {
+            width: 25px; height: 12px; border: 1.4px solid currentColor;
+            border-radius: 3px; padding: 1.5px; box-sizing: border-box; position: relative;
+        }
+        .status-bar .sb-batt::after {
+            content: ''; position: absolute; right: -3.5px; top: 50%;
+            transform: translateY(-50%);
+            width: 2px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0;
+        }
+        .status-bar .sb-batt i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1px; }
+
+        /* ===== 顶部标题栏（微信小程序风格） ===== */
+        .top-nav {
+            position: relative; height: 50px; background: #fff;
+            border-bottom: 1px solid #ededed;
+            display: flex; align-items: center; padding: 0 12px; justify-content: flex-start; gap: 8px;
+        }
+        .top-nav .nav-back {
+            width: 32px; height: 32px; flex-shrink: 0; border: none; border-radius: 50%;
+            background: transparent; color: var(--ink); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .top-nav .nav-back:hover { background: #f2f2f2; }
+        .top-nav .nav-back:active { transform: scale(0.95); }
+        .top-nav .nav-back svg { width: 18px; height: 18px; }
+        .top-nav .top-nav-title {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 17px; font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none;
+        }
+        .nav-capsule {
+            position: absolute; right: 10px; top: 9px; width: 78px; height: 32px; padding: 0;
+            display: flex; align-items: center; border: 1px solid #e5e5e5; border-radius: 16px;
+            background: rgba(255,255,255,.92); color: #333; overflow: hidden; font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-capsule .cap-more { flex: 1; text-align: center; font-size: 17px; line-height: 1; letter-spacing: 1px; }
+        .nav-capsule .cap-o { width: 43%; display: flex; align-items: center; justify-content: center; border-left: 1px solid #e5e5e5; }
+        .nav-capsule .cap-o i { width: 14px; height: 14px; border: 2px solid #333; border-radius: 50%; position: relative; }
+        .nav-capsule .cap-o i::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #333; border-radius: 50%; }
+
+        /* ===== 内容区 ===== */
+        .page-body { padding-bottom: 34px; }
+        .card {
+            background: #fff; border-radius: 14px; margin: 12px 16px 0;
+            padding: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        .mt-banner { display: flex; align-items: center; gap: 12px; }
+        .mt-banner .mb-ico {
+            width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff; display: flex; align-items: center; justify-content: center;
+        }
+        .mt-banner .mb-ico svg { width: 22px; height: 22px; }
+        .mt-banner .mb-txt { min-width: 0; }
+        .mt-banner h1 { font-size: 15px; font-weight: 700; line-height: 1.4; word-break: break-word; }
+        .mt-banner p { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); line-height: 1.4; }
+
+        .sec-head {
+            display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+            margin: 18px 16px 0;
+        }
+        .sec-head h2 { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+        .sec-head span { font-size: 11.5px; color: var(--ink-3); }
+
+        /* 地址填写表单 */
+        .addr-field { margin-bottom: 14px; }
+        .addr-field label {
+            display: block; font-size: 12.5px; font-weight: 600; color: var(--ink);
+            margin-bottom: 7px;
+        }
+        .addr-field label em { color: #e5484d; font-style: normal; margin-left: 2px; }
+        .addr-input {
+            width: 100%; height: 40px; padding: 0 12px;
+            border: 1px solid #e3e6eb; border-radius: 10px;
+            font-size: 13px; font-family: inherit; color: var(--ink); background: #fff;
+            outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .addr-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,102,204,.1); }
+        .addr-input::placeholder { color: #b3b7bf; }
+        .addr-save {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            width: 100%; height: 42px; margin-top: 4px; border: none; border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: box-shadow 0.16s; -webkit-tap-highlight-color: transparent;
+        }
+        .addr-save:hover { box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .addr-save:active { transform: scale(0.99); }
+
+        /* 空状态 */
+        .empty {
+            margin: 12px 16px 0; padding: 34px 16px; text-align: center;
+            background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+        .empty svg { width: 40px; height: 40px; color: #c4ccd8; }
+        .empty p { margin-top: 10px; font-size: 12px; color: var(--ink-3); line-height: 1.7; }
+
+        /* 内嵌网页 */
+        .embed-card {
+            margin: 12px 16px 0; background: #fff; border-radius: 14px;
+            overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        .embed-bar {
+            display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+            border-bottom: 1px solid var(--line); background: #fafbfc;
+        }
+        .embed-bar .eb-dot {
+            width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: #34c759;
+        }
+        .embed-bar .eb-url {
+            flex: 1; min-width: 0; font-size: 11.5px; color: var(--ink-2);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .embed-bar .eb-mode {
+            flex-shrink: 0; border: 1px solid #cfe0f5; background: #f4f9ff; color: var(--accent);
+            font-size: 11px; font-weight: 600; cursor: pointer; padding: 3px 8px; border-radius: 999px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .embed-bar .eb-open {
+            flex-shrink: 0; border: none; background: transparent; color: var(--accent);
+            font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 2px 4px;
+        }
+        .embed-viewport {
+            width: 100%; height: 480px; overflow: hidden; position: relative; background: #fff;
+        }
+        .embed-frame {
+            display: block; border: none; background: #fff; transform-origin: 0 0;
+        }
+
+        .page-foot {
+            margin: 20px 16px 0; text-align: center; font-size: 11px;
+            color: #b3b7bf; line-height: 1.7;
+        }
+
+        /* 轻提示 */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 1300;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 10px 16px;
+            background: rgba(29, 29, 31, 0.94); color: #fff; font-size: 12.5px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
+    <div class="stage-tip">
+        <span class="st-label">会议现场（版本2）· 主办方小程序 · 内嵌展示网页</span>
+        <span class="st-badge">主办方小程序</span>
+    </div>
+
+    <div class="app-container">
+
+        <!-- 顶部：状态栏 + 标题栏 -->
+        <header class="page-top">
+            <div class="status-bar">
+                <span class="sb-left">
+                    <span class="sb-time" id="sbTime">9:41</span>
+                    <span class="sb-date" id="sbDate">12月18日 星期五</span>
+                </span>
+                <span class="sb-right">
+                    <span class="sb-signal"><i></i><i></i><i></i><i></i></span>
+                    <span class="sb-wifi"></span>
+                    <span class="sb-batt"><i></i></span>
+                </span>
+            </div>
+            <div class="top-nav">
+                <button type="button" class="nav-back" onclick="goBack()" aria-label="返回会议列表">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="top-nav-title">会议现场</div>
+                <button type="button" class="nav-capsule" onclick="showToast('微信小程序胶囊菜单（原型占位）')" aria-label="小程序菜单">
+                    <span class="cap-more">···</span>
+                    <span class="cap-o"><i></i></span>
+                </button>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <!-- 当前会议信息 -->
+            <div class="card">
+                <div class="mt-banner">
+                    <span class="mb-ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    </span>
+                    <div class="mb-txt">
+                        <h1 id="mtName">艺海国际商贸会议</h1>
+                        <p id="mtDate"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 填写照片列表地址 -->
+            <div class="sec-head"><h2>照片列表地址</h2></div>
+            <div class="card">
+                <div class="addr-field">
+                    <label for="listUrl">照片列表地址<em>*</em></label>
+                    <input type="text" class="addr-input" id="listUrl" autocomplete="off">
+                </div>
+                <button type="button" class="addr-save" onclick="saveAddr()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    保存并展示网页
+                </button>
+            </div>
+
+            <!-- 照片列表（内嵌展示网页） -->
+            <div class="sec-head"><h2>照片列表</h2></div>
+            <div class="empty" id="emptyState">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <p>暂无现场照片<br>填写上方照片列表地址并保存，即可在此内嵌展示网页</p>
+            </div>
+            <div class="embed-card" id="embedCard" style="display:none;">
+                <div class="embed-bar">
+                    <span class="eb-dot"></span>
+                    <span class="eb-url" id="embedUrl"></span>
+                    <button type="button" class="eb-mode" id="viewModeBtn" onclick="toggleViewMode()">手机视图</button>
+                    <button type="button" class="eb-open" onclick="openEmbed()">新窗口打开</button>
+                </div>
+                <div class="embed-viewport" id="embedViewport">
+                    <iframe class="embed-frame" id="photoFrame" title="照片列表网页"></iframe>
+                </div>
+            </div>
+
+            <p class="page-foot">主办方：艺海科技 · xxx会务云<br>原型演示：照片列表地址仅保存在当前浏览器本地</p>
+        </div>
+    </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="t-ico">✓</span><span id="toastText"></span>
+</div>
+
+<script src="h5-data.js"></script>
+<script>
+    /* ── 基础工具 ── */
+    function $(id) { return document.getElementById(id); }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    var toastTimer = null;
+    function showToast(msg) {
+        $('toastText').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+    }
+    function refreshStatusBar() {
+        var now = new Date();
+        var week = ['日', '一', '二', '三', '四', '五', '六'];
+        $('sbTime').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
+    }
+    function goBack() {
+        if (window.history.length > 1 && document.referrer) history.back();
+        else location.href = '会议列表.html';
+    }
+
+    /* ── 会议参数 ── */
+    var LIST_URL_KEY = 'xxhy_h5_onsite_listurl_v1'; // 版本2 填写的照片列表地址
+    var meeting = null;
+    var listUrl = '';
+    var viewMode = 'mobile'; // 'mobile' 手机宽度原生渲染；'desktop' 桌面网页等比缩放适配
+
+    function applyQuery() {
+        var m = /[?&]meeting=([^&]*)/.exec(location.search);
+        var id = m ? decodeURIComponent(m[1]) : '';
+        meeting = null;
+        for (var i = 0; i < MEETINGS.length; i++) if (MEETINGS[i].id === id) meeting = MEETINGS[i];
+        if (!meeting) meeting = MEETINGS[0];
+        $('mtName').textContent = meeting.name;
+        $('mtDate').textContent = meeting.date;
+        document.title = '会议现场（版本2） - ' + meeting.name;
+    }
+
+    /* ── 本地存储（按会议隔离保存地址） ── */
+    function loadMeta() {
+        try { return JSON.parse(localStorage.getItem(LIST_URL_KEY) || '{}') || {}; }
+        catch (e) { return {}; }
+    }
+    function loadData() {
+        var meta = loadMeta();
+        listUrl = (meta[meeting.id] && meta[meeting.id].listUrl) || '';
+    }
+    function persist() {
+        var meta = loadMeta();
+        meta[meeting.id] = { listUrl: listUrl };
+        try { localStorage.setItem(LIST_URL_KEY, JSON.stringify(meta)); } catch (e) {}
+    }
+
+    /* ── 渲染地址与内嵌网页 ── */
+    var VIRTUAL_WIDTH = 980; // 缩放适配时的虚拟桌面视口宽度（手机浏览器浏览 PC 网页的基准）
+    var EMBED_HEIGHT = 480;  // 内嵌展示区可视高度
+    function layoutFrame() {
+        var vp = $('embedViewport');
+        var frame = $('photoFrame');
+        var cw = vp.clientWidth;
+        if (!cw) return;
+        if (viewMode === 'mobile') {
+            // 手机视图：iframe 视口宽度 = 容器宽度，移动/响应式网页按手机宽度原生渲染
+            frame.style.width = '100%';
+            frame.style.height = EMBED_HEIGHT + 'px';
+            frame.style.transform = 'none';
+            $('viewModeBtn').textContent = '手机视图';
+            $('viewModeBtn').title = '当前按手机宽度渲染，点击切换为缩放适配';
+        } else {
+            // 缩放适配：以 980px 虚拟视口渲染网页后等比缩小铺进容器，PC 宽页面不挤压、无横向溢出
+            var scale = cw / VIRTUAL_WIDTH;
+            frame.style.width = VIRTUAL_WIDTH + 'px';
+            frame.style.height = Math.round(EMBED_HEIGHT / scale) + 'px';
+            frame.style.transform = 'scale(' + scale + ')';
+            $('viewModeBtn').textContent = '缩放适配';
+            $('viewModeBtn').title = '当前等比缩放完整显示网页，点击切换为手机视图';
+        }
+    }
+    function renderAddr() {
+        $('listUrl').value = listUrl;
+        if (listUrl) {
+            $('embedUrl').textContent = listUrl;
+            $('emptyState').style.display = 'none';
+            $('embedCard').style.display = '';
+            if ($('photoFrame').getAttribute('src') !== listUrl) $('photoFrame').src = listUrl;
+            layoutFrame();
+        } else {
+            $('embedUrl').textContent = '';
+            $('emptyState').style.display = '';
+            $('embedCard').style.display = 'none';
+            $('photoFrame').src = '';
+        }
+    }
+    function saveAddr() {
+        var url = $('listUrl').value.trim();
+        if (!url) { showToast('请填写照片列表地址'); return; }
+        listUrl = url;
+        persist();
+        renderAddr();
+        showToast('已保存并加载照片列表网页');
+    }
+    function toggleViewMode() {
+        viewMode = viewMode === 'mobile' ? 'scale' : 'mobile';
+        layoutFrame();
+        showToast(viewMode === 'mobile' ? '手机视图：按手机宽度渲染' : '缩放适配：完整显示网页，不挤压');
+    }
+    function openEmbed() {
+        if (listUrl) window.open(listUrl, '_blank');
+    }
+    window.addEventListener('resize', function () {
+        if (listUrl) layoutFrame();
+    });
+
+    /* ── 初始化 ── */
+    refreshStatusBar();
+    applyQuery();
+    loadData();
+    renderAddr();
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>会议现场（版本2）</strong>：由会议列表卡片「会议现场」进入，展示当前会议并通过填写照片列表地址的方式配置现场照片内容，无需上传文件，携带会议参数。</li>
+                <li><strong>与版本1区别</strong>：版本1（<code>会议现场.html</code>）通过相册选择 / 现场拍照 / 拖拽上传图片；本版本改为填写单个照片列表地址，并在「照片列表」处以 iframe 内嵌展示该地址对应的网页。</li>
+                <li><strong>顶部栏</strong>：白色手机状态栏 + 标题栏 + 小程序胶囊菜单（原型占位），支持返回会议列表。</li>
+            </ul>
+            <h4>二、地址配置与内嵌展示</h4>
+            <ul>
+                <li><strong>照片列表地址</strong>：填写网页地址后点击「保存并展示网页」，即在下方「照片列表」区域以 iframe 内嵌展示该网页；地址栏显示当前地址，并提供「新窗口打开」。</li>
+                <li><strong>移动端视图适配</strong>：内嵌网页默认「手机视图」，按手机容器宽度渲染，移动/响应式网页按手机宽度原生展示；点击地址栏「手机视图」可切换为「缩放适配」，以 980px 虚拟视口渲染后等比缩小铺进容器，PC 宽页面不被挤压、无横向溢出，再点可切回。</li>
+                <li><strong>空状态</strong>：未填写地址时显示「暂无现场照片」提示；保存后自动切换为内嵌网页。</li>
+                <li><strong>存储</strong>：地址按会议隔离保存在当前浏览器 localStorage（<code>xxhy_h5_onsite_listurl_v1</code>），刷新或再次进入自动回填并内嵌展示。</li>
+                <li><strong>说明</strong>：能否正常内嵌取决于目标网页是否允许被 iframe 嵌入（站点安全策略）；原型演示仅做地址内嵌，不校验目标网页内容。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
+</body>
+</html>
