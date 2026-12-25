@@ -9,7 +9,14 @@
         :root {
             --accent: #0066cc;
             --accent-hover: #0071e3;
-            --accent-soft: rgba(0, 102, 204, 0.08);
+            --accent-dark: #0047b3;
+            --accent-rgb: 0, 102, 204;
+            --accent-soft: rgba(var(--accent-rgb), 0.08);
+            --t-bg: #122b4a;        /* 模块深色背景基色（随主题变化） */
+            --t-bg-deep: #0b1c33;   /* 轮播空态底色（随主题变化） */
+            --t-mask-rgb: 7, 20, 40;
+            --t-light-a: #eef5fd;
+            --t-light-b: #e3effc;
             --danger: #e5484d;
             --success: #1a9f5b;
             --ink: #1d1d1f;
@@ -43,7 +50,7 @@
             width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
             display: inline-flex; align-items: center; justify-content: center;
             background: linear-gradient(150deg, #0075e6, #0052a3);
-            box-shadow: 0 3px 8px rgba(0, 102, 204, 0.26);
+            box-shadow: 0 3px 8px rgba(var(--accent-rgb), 0.26);
         }
         .tb-logo svg { width: 17px; height: 17px; color: #fff; }
         .tb-name { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; color: var(--ink); }
@@ -106,9 +113,9 @@
             display: inline-flex; align-items: center; justify-content: center; gap: 6px;
             height: 38px; padding: 0 20px; border: none; border-radius: 8px;
             background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 500; font-family: inherit;
-            cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2); transition: all 0.18s;
+            cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.2); transition: all 0.18s;
         }
-        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(0, 102, 204, 0.26); }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.26); }
         .btn-primary:active { transform: scale(0.98); }
         .btn-primary svg { width: 15px; height: 15px; }
         .publish-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
@@ -118,6 +125,47 @@
             font-family: inherit; cursor: pointer; transition: all 0.16s;
         }
         .btn-plain:hover { border-color: #c5cad3; background: #fafbfc; color: var(--ink); }
+
+        /* ===== 主题选择（左侧入口 + 右侧参数面板） ===== */
+        .mod-item.theme-entry .mi-ico { color: var(--accent); }
+        .theme-cur-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+        }
+        .theme-cur-row .theme-cur-label { font-size: 11.5px; color: var(--ink-subtle); }
+        .theme-cur-row .theme-cur {
+            font-size: 11.5px; color: var(--accent); background: var(--accent-soft);
+            padding: 3px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap;
+        }
+        .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .theme-card {
+            display: flex; flex-direction: column; gap: 5px; padding: 6px;
+            border: 2px solid transparent; border-radius: 10px; background: #fff;
+            font-family: inherit; text-align: left; cursor: pointer; transition: all 0.16s;
+            box-shadow: inset 0 0 0 1px var(--border-light);
+        }
+        .theme-card:hover { border-color: #b9cbe6; }
+        .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.15); }
+        .theme-swatch {
+            position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden;
+            background: linear-gradient(135deg, var(--th-dark), var(--th-main));
+        }
+        .theme-swatch::after {
+            content: ''; position: absolute; inset: auto 0 0 0; height: 30%;
+            background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.28));
+        }
+        .theme-swatch .th-accent {
+            position: absolute; left: 6px; top: 6px; z-index: 1;
+            width: 14px; height: 14px; border-radius: 50%; background: var(--th-main);
+            border: 2px solid rgba(255, 255, 255, 0.9); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        }
+        .theme-card.active .theme-swatch::before {
+            content: '✓'; position: absolute; right: 5px; top: 5px; z-index: 2;
+            width: 15px; height: 15px; border-radius: 50%; background: #fff; color: var(--th-main);
+            font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        }
+        .theme-name { font-size: 11px; font-weight: 600; color: var(--ink); line-height: 1.4; text-align: center; }
+        .theme-card.active .theme-name { color: var(--accent); }
 
         /* ===== 三栏编辑器 ===== */
         .builder { display: flex; align-items: stretch; gap: 12px; height: calc(100vh - 196px); min-height: 560px; }
@@ -146,7 +194,7 @@
         }
         .mod-item:hover { border-color: #b9c7db; background: #fafbff; }
         .mod-item.added { border-color: #cfe0f5; }
-        .mod-item.active { border-color: var(--accent); background: #f4f9ff; box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.08); }
+        .mod-item.active { border-color: var(--accent); background: #f4f9ff; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.08); }
         .mi-ico {
             width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
             display: inline-flex; align-items: center; justify-content: center;
@@ -204,7 +252,7 @@
         .sh-logo {
             width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
             display: inline-flex; align-items: center; justify-content: center;
-            background: linear-gradient(150deg, #0075e6, #0052a3); color: #fff;
+            background: linear-gradient(150deg, var(--accent-hover), var(--accent-dark)); color: #fff;
             font-size: 11px; font-weight: 700;
         }
         .sh-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -215,15 +263,15 @@
         .sh-auth { display: flex; align-items: center; flex-shrink: 0; }
         .sh-login-btn {
             display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px 0 3px;
-            border: 1px solid #d5e3f6; border-radius: 999px; background: #f4f9ff;
+            border: 1px solid rgba(var(--accent-rgb), 0.25); border-radius: 999px; background: var(--accent-soft);
             color: var(--accent); font-family: inherit; font-size: 11px; font-weight: 600;
             cursor: pointer; white-space: nowrap; transition: all 0.16s;
         }
-        .sh-login-btn:hover { border-color: var(--accent); background: #e9f3ff; }
+        .sh-login-btn:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.14); }
         .sh-ava {
             width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
             display: inline-flex; align-items: center; justify-content: center;
-            background: #dbe9fb; color: var(--accent);
+            background: var(--accent-soft); color: var(--accent);
         }
         .sh-ava svg { width: 11px; height: 11px; }
         .sh-user-wrap { position: relative; }
@@ -233,7 +281,7 @@
             font-family: inherit; cursor: pointer; transition: all 0.16s;
         }
         .sh-user:hover { border-color: #b9cbe6; background: #fafbff; }
-        .sh-user .sh-ava { background: linear-gradient(150deg, #2a8cf0, #0066cc); color: #fff; }
+        .sh-user .sh-ava { background: linear-gradient(150deg, var(--accent-hover), var(--accent-dark)); color: #fff; }
         .sh-phone { font-size: 11px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
         .sh-user-menu {
             position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; width: 132px; padding: 5px;
@@ -268,7 +316,7 @@
             border: 1.5px solid transparent; cursor: pointer; transition: border-color 0.16s, background 0.16s;
         }
         .stage-module:hover { border-color: #c9d9ee; }
-        .stage-module.selected { border-color: var(--accent); background: #f6faff; box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.08); }
+        .stage-module.selected { border-color: var(--accent); background: #f6faff; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.08); }
         .sm-tools {
             position: absolute; top: 8px; right: 8px; z-index: 3;
             display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 0.16s;
@@ -298,7 +346,7 @@
         /* 轮播预览 */
         .carousel {
             position: relative; border-radius: 10px; overflow: hidden;
-            background: #0f1b2d; transition: height 0.28s ease;
+            background: var(--t-bg-deep); transition: height 0.28s ease;
         }
         .page-stage.desktop .carousel.spec-large { height: 260px; }
         .page-stage.desktop .carousel.spec-medium { height: 190px; }
@@ -313,7 +361,7 @@
             flex: 0 0 100%; width: 100%; height: 100%;
             display: flex; align-items: center; justify-content: center; padding: 0 18px; text-align: center;
             font-size: 12.5px; color: rgba(255, 255, 255, 0.72); line-height: 1.7;
-            background: repeating-linear-gradient(45deg, #1b2a42, #1b2a42 10px, #16243a 10px, #16243a 20px);
+            background: repeating-linear-gradient(45deg, var(--t-bg) 0, var(--t-bg) 10px, var(--t-bg-deep) 10px, var(--t-bg-deep) 20px);
         }
         .car-arrow {
             position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
@@ -337,12 +385,12 @@
         .intro-card {
             position: relative; display: flex; flex-direction: column; justify-content: center;
             min-height: 210px; padding: 30px 28px; border-radius: 10px; overflow: hidden;
-            background: #16243a; color: #fff;
+            background: linear-gradient(120deg, var(--t-bg-deep) 0%, var(--t-bg) 55%, var(--accent-dark) 100%); color: #fff;
         }
         .intro-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
         .intro-card::before {
             content: ''; position: absolute; inset: 0; z-index: 1;
-            background: linear-gradient(90deg, rgba(7, 14, 28, 0.8) 0%, rgba(7, 14, 28, 0.48) 55%, rgba(7, 14, 28, 0.16) 100%);
+            background: linear-gradient(90deg, rgba(var(--t-mask-rgb), 0.8) 0%, rgba(var(--t-mask-rgb), 0.48) 55%, rgba(var(--t-mask-rgb), 0.16) 100%);
         }
         .intro-inner { position: relative; z-index: 2; max-width: 86%; }
         .intro-title { font-size: 21px; font-weight: 700; line-height: 1.45; letter-spacing: 0.3px; word-break: break-word; white-space: pre-wrap; }
@@ -354,11 +402,14 @@
         .page-stage.mobile .intro-desc { font-size: 12px; margin-top: 8px; }
 
         /* 会议议程模块预览：单列卡片，突出时间与标题 */
-        .agenda-wrap { position: relative; border-radius: 10px; overflow: hidden; padding: 16px; background: #16243a; }
+        .agenda-wrap {
+            position: relative; border-radius: 10px; overflow: hidden; padding: 16px;
+            background: linear-gradient(135deg, var(--t-bg-deep) 0%, var(--t-bg) 60%, var(--accent-dark) 100%);
+        }
         .agenda-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
         .agenda-wrap::before {
             content: ''; position: absolute; inset: 0; z-index: 1;
-            background: linear-gradient(180deg, rgba(9, 16, 30, 0.68) 0%, rgba(9, 16, 30, 0.52) 100%);
+            background: linear-gradient(180deg, rgba(var(--t-mask-rgb), 0.68) 0%, rgba(var(--t-mask-rgb), 0.52) 100%);
         }
         .agenda-grid { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
         .agenda-card {
@@ -402,11 +453,14 @@
         .page-stage.mobile .ag-name { font-size: 13px; }
 
         /* 嘉宾阵容模块预览 */
-        .guest-wrap { position: relative; border-radius: 10px; overflow: hidden; padding: 16px; background: #16243a; }
+        .guest-wrap {
+            position: relative; border-radius: 10px; overflow: hidden; padding: 16px;
+            background: linear-gradient(135deg, var(--t-bg-deep) 0%, var(--t-bg) 60%, var(--accent-dark) 100%);
+        }
         .guest-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
         .guest-wrap::before {
             content: ''; position: absolute; inset: 0; z-index: 1;
-            background: linear-gradient(180deg, rgba(9, 16, 30, 0.66) 0%, rgba(9, 16, 30, 0.5) 100%);
+            background: linear-gradient(180deg, rgba(var(--t-mask-rgb), 0.66) 0%, rgba(var(--t-mask-rgb), 0.5) 100%);
         }
         .guest-grid {
             position: relative; z-index: 2;
@@ -421,7 +475,7 @@
             width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
             display: flex; align-items: center; justify-content: center;
             color: #fff; font-size: 18px; font-weight: 600;
-            background: linear-gradient(150deg, #2a8cf0, #0066cc);
+            background: linear-gradient(150deg, var(--accent-hover), var(--accent-dark));
         }
         .guest-ava.av1 { background: linear-gradient(150deg, #2dd4bf, #0f766e); }
         .guest-ava.av2 { background: linear-gradient(150deg, #a78bfa, #6d28d9); }
@@ -434,7 +488,7 @@
             padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 500;
             line-height: 1.6; white-space: nowrap;
         }
-        .guest-type.speech { background: rgba(0, 102, 204, 0.08); color: #0066cc; }
+        .guest-type.speech { background: var(--accent-soft); color: var(--accent); }
         .guest-type.round { background: #f3e8ff; color: #7c3aed; }
         .guest-type.host { background: #ccfbf1; color: #0f766e; }
         .guest-type.vip { background: #fef3c7; color: #b45309; }
@@ -451,8 +505,8 @@
         /* 合作伙伴模块预览 */
         .partner-wrap {
             border-radius: 10px; padding: 18px 16px 20px;
-            background: linear-gradient(180deg, #f4f8fd 0%, #edf3fb 100%);
-            border: 1px solid #e4edf8;
+            background: linear-gradient(180deg, var(--t-light-a) 0%, var(--t-light-b) 100%);
+            border: 1px solid rgba(var(--accent-rgb), 0.14);
         }
         .partner-title {
             display: flex; align-items: center; justify-content: center; gap: 9px;
@@ -461,7 +515,7 @@
         }
         .partner-title::before, .partner-title::after {
             content: ''; width: 18px; height: 2px; border-radius: 2px; flex-shrink: 0;
-            background: linear-gradient(90deg, rgba(0, 102, 204, 0), rgba(0, 102, 204, 0.45));
+            background: linear-gradient(90deg, rgba(var(--accent-rgb), 0), rgba(var(--accent-rgb), 0.45));
         }
         .partner-title::after { transform: rotate(180deg); }
         .partner-grid {
@@ -488,13 +542,13 @@
         /* 主承办信息模块预览 */
         .host-wrap {
             border-radius: 10px; padding: 20px 22px 22px;
-            background-color: #fff; border: 1px solid #e8ecf2;
+            background-color: #fff; border: 1px solid rgba(var(--accent-rgb), 0.14);
             box-shadow: 0 2px 10px rgba(20, 40, 90, 0.04);
         }
         .host-cols { display: flex; flex-wrap: wrap; gap: 16px 12px; align-items: flex-start; }
         .host-col { flex: 1 1 78px; min-width: 78px; }
         .host-col.host-contact { flex: 1.5 1 132px; min-width: 132px; }
-        .host-col-title { font-size: 15px; font-weight: 700; color: #1d1d1f; line-height: 1.5; word-break: break-word; }
+        .host-col-title { font-size: 15px; font-weight: 700; color: var(--accent-dark); line-height: 1.5; word-break: break-word; }
         .host-col-body { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
         .host-line { font-size: 12px; color: #5f6673; line-height: 1.9; word-break: break-word; }
         .host-qrs { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 7px; }
@@ -542,7 +596,7 @@
             box-shadow: inset 0 0 0 1px var(--border-light);
         }
         .host-bg-opt:hover { border-color: #b9cbe6; }
-        .host-bg-opt.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.15); }
+        .host-bg-opt.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.15); }
         .host-bg-opt.active::after {
             content: '✓'; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px;
             border-radius: 50%; background: var(--accent); color: #fff;
@@ -619,7 +673,7 @@
         }
         .bg-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .bg-item:hover { border-color: #b9cbe6; }
-        .bg-item.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.15); }
+        .bg-item.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.15); }
         .bg-item.active::after {
             content: '✓'; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px;
             border-radius: 50%; background: var(--accent); color: #fff;
@@ -645,7 +699,7 @@
         .set-textarea { min-height: 92px; padding: 9px 11px; line-height: 1.7; resize: vertical; }
         .set-input::placeholder, .set-textarea::placeholder { color: #b3b7bf; }
         .set-input:hover, .set-textarea:hover { border-color: #c5cad3; }
-        .set-input:focus, .set-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .set-input:focus, .set-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12); }
 
         .img-list { display: flex; flex-direction: column; gap: 7px; }
         .img-item {
@@ -704,7 +758,7 @@
         }
         .switch input:checked + .slider { background: var(--accent); }
         .switch input:checked + .slider::before { transform: translateX(16px); }
-        .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.2); }
+        .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2); }
         .switch.sm { width: 34px; height: 19px; }
         .switch.sm .slider::before { width: 13px; height: 13px; left: 3px; top: 3px; }
         .switch.sm input:checked + .slider::before { transform: translateX(15px); }
@@ -716,7 +770,7 @@
             background: #fff; font-size: 12px; font-family: inherit; color: var(--ink);
             appearance: none; -webkit-appearance: none; cursor: pointer; outline: none; transition: all 0.16s;
         }
-        .filter-select select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12); }
+        .filter-select select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12); }
         .filter-select::after {
             content: ''; position: absolute; right: 11px; top: 50%; width: 5px; height: 5px;
             border-right: 1.5px solid #9aa0a6; border-bottom: 1.5px solid #9aa0a6;
@@ -755,7 +809,7 @@
             border: 1px solid var(--border-light); border-radius: 10px; background: #fff;
             text-align: left; font-family: inherit; cursor: pointer; transition: all 0.16s;
         }
-        .pick-item:hover { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.08); }
+        .pick-item:hover { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.08); }
         .pick-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden; background: #eef0f4; }
         .pick-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .pick-name { font-size: 12px; font-weight: 500; color: var(--ink); line-height: 1.4; }
@@ -842,7 +896,7 @@
         .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
         .func-panel .fp-title::before {
             content: ''; width: 8px; height: 8px; border-radius: 50%;
-            background: var(--accent); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.12);
         }
         .func-panel .fp-fold-btn {
             width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
@@ -946,6 +1000,17 @@
                     <p>点击模块添加到页面</p>
                 </div>
                 <div class="bp-body">
+                    <div class="mod-group-title">主题与模块</div>
+                    <button type="button" class="mod-item theme-entry" id="modItemTheme" onclick="openThemeSettings()">
+                        <span class="mi-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg>
+                        </span>
+                        <span class="mi-info">
+                            <span class="mi-top"><strong>主题选择</strong><i class="mi-state done" id="themeState">科技蓝</i></span>
+                            <em>整站主题配色，点击选择</em>
+                        </span>
+                    </button>
+
                     <div class="mod-group-title">基础模块</div>
                     <button type="button" class="mod-item" id="modItemCarousel" onclick="addModule('carousel')">
                         <span class="mi-ico">
@@ -1062,6 +1127,17 @@
                     </div>
                     <input type="file" id="bgFileInput" accept="image/*" style="display:none;" onchange="handleBgFile(this.files); this.value='';">
 
+                    <div id="settingsTheme" style="display:none;">
+                        <div class="set-block">
+                            <div class="sb-head">
+                                <span class="sb-title">主题选择</span>
+                                <span class="sb-count" id="themeCurName">科技蓝</span>
+                            </div>
+                            <div class="theme-grid" id="themeGrid"></div>
+                            <p class="sb-tip">选择一种主题，会议主页所有模块将按该主题色统一调整</p>
+                        </div>
+                    </div>
+
                     <div id="settingsCarousel" style="display:none;">
                         <div class="set-block">
                             <div class="sb-head">
@@ -1111,12 +1187,12 @@
                     <div id="settingsIntro" style="display:none;">
                         <div class="set-block">
                             <div class="sb-head">
-                                <span class="sb-title">背景图选择</span>
-                                <span class="sb-count" id="introBgName">主视觉海报</span>
+                                <span class="sb-title">背景图</span>
+                                <span class="sb-count" id="introBgName">主题默认背景</span>
                             </div>
-                            <div class="bg-grid" id="bgGrid"></div>
-                            <button type="button" class="bg-upload-btn" onclick="triggerBgUpload('intro')">＋ 上传自定义背景</button>
-                            <p class="sb-tip">支持 JPG / PNG / SVG 等格式，单张不超过 5MB</p>
+                            <button type="button" class="bg-upload-btn" style="margin-top:0;" onclick="triggerBgUpload('intro')">＋ 上传自定义背景</button>
+                            <p class="sb-tip">仅可上传自定义背景（未上传时使用当前主题背景），支持 JPG / PNG / SVG 等格式，单张不超过 5MB</p>
+                            <button type="button" class="sb-add" id="introBgReset" style="display:none;margin-top:6px;" onclick="clearCustomBg('intro')">恢复主题默认背景</button>
                         </div>
                         <div class="set-block">
                             <div class="sb-head">
@@ -1139,36 +1215,18 @@
                     <div id="settingsAgenda" style="display:none;">
                         <div class="set-block">
                             <div class="sb-head">
-                                <span class="sb-title">背景图选择</span>
-                                <span class="sb-count" id="agendaBgName">科技峰会</span>
-                            </div>
-                            <div class="bg-grid" id="agendaBgGrid"></div>
-                            <button type="button" class="bg-upload-btn" onclick="triggerBgUpload('agenda')">＋ 上传自定义背景</button>
-                            <p class="sb-tip">支持 JPG / PNG / SVG 等格式，单张不超过 5MB</p>
-                        </div>
-                        <div class="set-block">
-                            <div class="sb-head">
                                 <span class="sb-title">议程内容</span>
                             </div>
-                            <p class="sb-tip" style="margin-top:0;">请先在议程管理中添加议程</p>
+                            <p class="sb-tip" style="margin-top:0;">请先在议程管理中添加议程；模块背景跟随当前所选主题</p>
                         </div>
                     </div>
 
                     <div id="settingsGuest" style="display:none;">
                         <div class="set-block">
                             <div class="sb-head">
-                                <span class="sb-title">背景图选择</span>
-                                <span class="sb-count" id="guestBgName">嘉宾之夜</span>
-                            </div>
-                            <div class="bg-grid" id="guestBgGrid"></div>
-                            <button type="button" class="bg-upload-btn" onclick="triggerBgUpload('guest')">＋ 上传自定义背景</button>
-                            <p class="sb-tip">支持 JPG / PNG / SVG 等格式，单张不超过 5MB</p>
-                        </div>
-                        <div class="set-block">
-                            <div class="sb-head">
                                 <span class="sb-title">展示内容</span>
                             </div>
-                            <p class="sb-tip" style="margin-top:0;">展示在嘉宾管理中开启「展示到主页」的嘉宾</p>
+                            <p class="sb-tip" style="margin-top:0;">展示在嘉宾管理中开启「展示到主页」的嘉宾；模块背景跟随当前所选主题</p>
                         </div>
                     </div>
 
@@ -1343,45 +1401,50 @@
                     <li><strong>页面入口</strong>：从会议配置「会议配置向导 › 会议主页配置 › 去配置」或左侧「会议配置向导 › 会议主页配置」进入本页；也可从外层「会议功能目录 › 会议主页配置」进入。</li>
                     <li><strong>发布会议</strong>：页面右上角「发布会议」按钮用于发布当前会议主页配置；各版本均可发布，未添加任何模块时会提示先添加模块。</li>
                 </ul>
-                <h4>二、三栏编辑器布局</h4>
+                <h4>二、主题选择</h4>
                 <ul>
-                    <li><strong>左侧模块列表</strong>：展示可添加到展示页面的「海报轮播」「会议介绍」「会议议程」「嘉宾阵容」「合作伙伴」「主承办信息」六个模块，点击即可添加到页面。</li>
-                    <li><strong>中间页面展示</strong>：面板顶部提供「桌面版 / 移动版」切换：桌面版页面铺满预览区域，移动版以手机宽度（375px）居中展示。</li>
-                    <li><strong>右侧参数设置</strong>：展示当前选中模块的参数配置项；未添加或未选择模块时显示空状态提示。</li>
+                    <li><strong>入口与 6 种默认主题</strong>：左侧模块列表顶部「主题选择」入口显示当前主题名，点击后右侧参数配置区弹出 6 种预设主题——科技蓝、典雅紫、翡翠绿、活力橙、中国红、曜石黑，默认「科技蓝」；选中主题带勾选标记并显示当前主题名。</li>
+                    <li><strong>全局换色</strong>：任选一种主题后，会议主页所有模块的对应配色按该主题色实时调整，包括会议介绍背景与蒙层、议程时间与嘉宾标签、嘉宾头像与类型标签、合作伙伴标题装饰与浅色底、主承办信息栏目标题与边框、轮播空态背景、展示页顶部导航与登录按钮等；不依赖预设背景图片，切换即时生效。</li>
                 </ul>
-                <h4>三、模块添加、选中、排序与删除</h4>
+                <h4>三、三栏编辑器布局</h4>
+                <ul>
+                    <li><strong>左侧模块列表</strong>：顶部为「主题选择」入口（显示当前主题名），下方分组展示可添加到展示页面的「海报轮播」「会议介绍」「会议议程」「嘉宾阵容」「合作伙伴」「主承办信息」六个模块，点击即可添加到页面。</li>
+                    <li><strong>中间页面展示</strong>：面板顶部提供「桌面版 / 移动版」切换：桌面版页面铺满预览区域，移动版以手机宽度（375px）居中展示。</li>
+                    <li><strong>右侧参数设置</strong>：展示当前选中模块的参数配置项；点击左侧「主题选择」时弹出主题选择面板；未添加或未选择模块时显示空状态提示。</li>
+                </ul>
+                <h4>四、模块添加、选中、排序与删除</h4>
                 <ul>
                     <li><strong>添加模块</strong>：点击左侧「海报轮播」「会议介绍」「会议议程」「嘉宾阵容」「合作伙伴」或「主承办信息」，模块按添加顺序依次出现在中间页面中（页面顶部到下方排列），左侧对应模块标记为「已添加」，右侧同时展示该模块的参数配置。</li>
                     <li><strong>选中与高亮</strong>：点击页面中的任意已添加模块可选中它，选中时模块外框高亮，右侧参数设置同步切换为该模块的配置项。</li>
                     <li><strong>拖动排序</strong>：鼠标悬停或选中模块时右上角显示「拖动排序」手柄，按住手柄或模块区域上下拖动即可调整模块在页面中的展示顺序；拖动时模块半透明并实时移动到目标位置，松开后保存新顺序并提示「模块顺序已调整」，各模块已配置的参数和选中状态保持不变；拖拽取消或释放在预览区外则恢复原顺序。</li>
                     <li><strong>删除模块</strong>：鼠标悬停或选中模块时右上角显示「删除模块」按钮，点击并二次确认后将该模块从页面移除；若删除的是当前选中模块，右侧参数设置恢复为空状态，左侧模块列表恢复为「添加」可重新添加。</li>
                 </ul>
-                <h4>四、会议介绍模块</h4>
+                <h4>五、会议介绍模块</h4>
                 <ul>
-                    <li><strong>模块预览</strong>：点击左侧「会议介绍」添加到页面后，以背景图叠加标题与描述的形式展示；桌面版与移动版自动适配排版。</li>
-                    <li><strong>背景图选择</strong>：右侧「参数设置 › 背景图选择」展示预设背景图缩略图，点击切换背景图，选中项显示蓝色边框与勾选标记，页面中的模块背景实时更新；点击「＋ 上传自定义背景」可选择本地图片作为自定义背景（支持 JPG / PNG / SVG 等图片格式，单张不超过 5MB，非图片或超过大小限制时提示且不生效），上传后背景选择中新增带「自定义」标识的缩略图并自动选中，模块背景同步更新，可随时在自定义背景与预设背景之间切换。</li>
+                    <li><strong>模块预览</strong>：点击左侧「会议介绍」添加到页面后，以主题背景（或自定义背景）叠加标题与描述的形式展示；桌面版与移动版自动适配排版。</li>
+                    <li><strong>背景图</strong>：仅支持上传自定义背景，不提供预设背景图选择。未上传时使用当前主题的默认背景；点击「＋ 上传自定义背景」可选择本地图片作为自定义背景（支持 JPG / PNG / SVG 等图片格式，单张不超过 5MB，非图片或超过大小限制时提示且不生效），上传后模块背景实时更新，并可点击「恢复主题默认背景」切回主题背景。</li>
                     <li><strong>标题</strong>：单行输入框，最多 100个字符，输入时实时更新预览中的标题并展示字数统计。</li>
                     <li><strong>描述</strong>：多行输入框，最多 400 个字符，支持换行，输入时实时更新预览中的描述并展示字数统计；标题与描述均为空时预览显示占位提示。</li>
                 </ul>
-                <h4>五、会议议程模块</h4>
+                <h4>六、会议议程模块</h4>
                 <ul>
                     <li><strong>模块预览</strong>：点击左侧「会议议程」添加到页面后，以固定格式的议程卡片列表概览展示（数据根据后台配置的议程自动生成）：每张卡片包含封面缩略图、子环节数量角标、活动时间、议程名称、活动地点、嘉宾姓名标签与子环节名称（单行超出省略，悬停查看完整内容）。</li>
                     <li><strong>卡片布局</strong>：一行仅展示一张卡片（单列排列），卡片左侧为封面缩略图，右侧重点突出活动时间（主题色加粗并带时钟图标）与议程标题（加粗放大），下方依次展示地点、嘉宾与子环节信息；移动版自动收窄封面宽度与字号，议程内容为固定格式，不支持在本页编辑。</li>
-                    <li><strong>参数配置</strong>：会议议程模块仅支持配置「背景图选择」，展示 6 张预设背景图缩略图，点击切换，选中项显示蓝色边框与勾选标记；也可点击「＋ 上传自定义背景」上传本地图片作为自定义背景（支持 JPG / PNG / SVG 等格式，单张不超过 5MB），上传后以「自定义」缩略图展示并可随时与预设背景切换；卡片列表展示在背景图之上并带暗色蒙层保证可读性。</li>
+                    <li><strong>参数配置</strong>：会议议程模块不提供背景图选择，背景色跟随当前所选主题，通过主题渐变与暗色蒙层展示；卡片列表展示在主题背景之上，议程时间为当前主题色加粗并带时钟图标；议程内容为固定格式，不支持在本页编辑。</li>
                 </ul>
-                <h4>六、嘉宾阵容模块</h4>
+                <h4>七、嘉宾阵容模块</h4>
                 <ul>
                     <li><strong>模块预览</strong>：点击左侧「嘉宾阵容」添加到页面后，以嘉宾卡片网格形式展示开启「展示到主页」的嘉宾（数据参考嘉宾管理页示例）：每张卡片包含嘉宾照片（未上传照片时展示姓名首字头像）、姓名、嘉宾类型标签、职务与机构、个人简介（最多展示两行，超出省略）。</li>
                     <li><strong>展示规则</strong>：仅展示在嘉宾管理中开启「展示到主页」开关的嘉宾，未开启的嘉宾不在模块中展示。</li>
-                    <li><strong>参数配置</strong>：嘉宾阵容模块仅支持配置「背景图选择」，展示 6 张预设背景图缩略图，点击切换，选中项显示蓝色边框与勾选标记；也可点击「＋ 上传自定义背景」上传本地图片作为自定义背景（支持 JPG / PNG / SVG 等格式，单张不超过 5MB），上传后以「自定义」缩略图展示并可随时与预设背景切换；嘉宾卡片展示在背景图之上并带暗色蒙层保证可读性，桌面版宽屏下卡片多列排列，移动版单列展示。</li>
+                    <li><strong>参数配置</strong>：嘉宾阵容模块不提供背景图选择，背景色跟随当前所选主题，通过主题渐变与暗色蒙层展示，嘉宾默认头像与「演讲嘉宾」类型标签同步使用当前主题色；嘉宾卡片展示在主题背景之上，桌面版宽屏下卡片多列排列，移动版单列展示。</li>
                 </ul>
-                <h4>七、合作伙伴模块</h4>
+                <h4>八、合作伙伴模块</h4>
                 <ul>
                     <li><strong>模块预览</strong>：点击左侧「合作伙伴」添加到页面后，以浅色卡片展示模块标题与机构 logo 网格（初始内置 4 个示例机构 logo，仅展示 logo 图片、不展示机构名称）；桌面版多列排列，移动版两列展示，暂无 logo 时显示空状态提示。</li>
                     <li><strong>标题修改</strong>：右侧「参数设置 › 模块标题」支持修改标题文字（最多 20 个字符），默认标题为「合作伙伴」，输入时实时更新预览中的标题并展示字数统计。</li>
                     <li><strong>机构 logo</strong>：右侧「机构 logo」列表展示已上传的 logo（序号、logo 缩略图、展示顺序），不展示机构名称；点击「＋ 上传机构 logo」选择本地图片上传（支持 JPG / PNG / SVG 等图片格式，单张不超过 2MB，最多 12 个，可一次选择多张），上传后实时更新预览；点击列表项右侧「×」可删除对应 logo，预览实时更新。</li>
                 </ul>
-                <h4>八、主承办信息模块</h4>
+                <h4>九、主承办信息模块</h4>
                 <ul>
                     <li><strong>模块预览</strong>：点击左侧「主承办信息」添加到页面后，以白色卡片分列展示各栏目（默认含主办单位、承办单位、合作单位与联系我们）：每列展示栏目标题及内容（每行一条），联系信息列下方展示二维码及名称（默认 3 个示例二维码：线上展会、展商参会、官方微信）；桌面版多列排列，移动版两列展示。</li>
                     <li><strong>主承办信息栏目</strong>：右侧「主承办信息」列表展示各栏目（拖动手柄、栏目名称、编辑、删除按钮），点击「新增」或栏目名称 / 编辑按钮打开编辑弹窗，可修改标题（最多 20 字）与内容（多行文本，每行一条，最多 300 字），保存后预览实时更新；点击删除并二次确认后移除该栏目。</li>
@@ -1389,7 +1452,7 @@
                     <li><strong>二维码</strong>：右侧「二维码」列表展示已添加的二维码（名称、编辑、删除按钮），点击「新增」或编辑按钮打开弹窗，可修改二维码名称（最多 20 字）并可上传替换二维码图片（支持 JPG / PNG / SVG 等图片格式，单张不超过 2MB，不上传则使用默认示例二维码）；删除并二次确认后移除，预览实时更新。</li>
                     <li><strong>背景</strong>：右侧「背景」展示当前背景缩略图，点击「修改」展开背景选择（默认白色背景与 6 张预设背景图），也可点击「＋ 上传自定义背景」上传本地图片作为自定义背景（支持 JPG / PNG / SVG 等格式，单张不超过 5MB），上传后以「自定义」缩略图展示并自动选中，选择后模块背景实时更新且可随时与默认、预设背景切换。</li>
                 </ul>
-                <h4>九、展示页顶部导航与登录</h4>
+                <h4>十、展示页顶部导航与登录</h4>
                 <ul>
                     <li><strong>顶部导航</strong>：展示页预览顶部左侧仅保留 logo，右侧导航只有「首页」与「报名」两个入口；点击「报名」跳转到 guest 目录下的统一报名页面（用户端 H5 页面）。</li>
                     <li><strong>登录状态</strong>：未登录时顶部右侧展示「登录」按钮（含默认头像）；已登录时展示头像与脱敏手机号（如 138****8888），点击头像或手机号可展开「退出登录」。</li>
@@ -1414,7 +1477,7 @@
                     <li><strong>轮播图片</strong>：展示当前轮播图片列表（序号、缩略图、名称），点击图片右侧「×」可删除该图片；点击「＋ 添加轮播图片」打开图片选择弹窗，选择预设海报添加，已添加的图片会显示「已添加」且不可重复选择。</li>
                     <li><strong>轮播图规格</strong>：提供「大 / 中 / 小」三档，选中后页面中的轮播展示高度实时变化（桌面版与移动版分别适配对应高度）。</li>
                     <li><strong>自动轮播</strong>：开关控制是否自动切换；开启后可设置轮播间隔（3 秒 / 5 秒 / 8 秒），关闭后仅支持手动切换。</li>
-                    <li><strong>原型说明</strong>：页面配置仅保存在当前页面内，刷新后恢复初始状态；展示页导航与登录、统一报名页面已按上述说明实现，主题等配置将在后续版本中继续完善。</li>
+                    <li><strong>原型说明</strong>：页面配置仅保存在当前页面内，刷新后恢复初始状态；6 种主题选择、展示页导航与登录、统一报名页面已按上述说明实现。</li>
                 </ul>
             </div>
         </div>
@@ -1615,6 +1678,57 @@
         };
         var previewDevice = 'desktop'; // desktop | mobile
 
+        /* ── 6 种默认主题：选一种后按主题色统一调整所有模块 ── */
+        var THEMES = [
+            { id: 'blue',   name: '科技蓝', accent: '#0066cc', hover: '#0071e3', dark: '#0047b3', rgb: '0, 102, 204',   bg: '#122b4a', bgDeep: '#0b1c33', mask: '7, 20, 40',  lightA: '#eef5fd', lightB: '#e3effc' },
+            { id: 'purple', name: '典雅紫', accent: '#7c3aed', hover: '#8b5cf6', dark: '#5b21b6', rgb: '124, 58, 237', bg: '#2b1d4d', bgDeep: '#1b1233', mask: '26, 14, 48', lightA: '#f5f0ff', lightB: '#ece2ff' },
+            { id: 'teal',   name: '翡翠绿', accent: '#0d9488', hover: '#14b8a6', dark: '#0f766e', rgb: '13, 148, 136', bg: '#0e3b36', bgDeep: '#082622', mask: '6, 32, 28',  lightA: '#eafaf7', lightB: '#d3f2ec' },
+            { id: 'orange', name: '活力橙', accent: '#ea580c', hover: '#f97316', dark: '#c2410c', rgb: '234, 88, 12',  bg: '#4a2612', bgDeep: '#33190b', mask: '40, 18, 8',  lightA: '#fff4eb', lightB: '#ffe6d5' },
+            { id: 'red',    name: '中国红', accent: '#dc2626', hover: '#ef4444', dark: '#b91c1c', rgb: '220, 38, 38',  bg: '#4a1419', bgDeep: '#330c10', mask: '40, 10, 14', lightA: '#fff0f0', lightB: '#ffe0e0' },
+            { id: 'slate',  name: '曜石黑', accent: '#334155', hover: '#475569', dark: '#1e293b', rgb: '51, 65, 85',   bg: '#1e293b', bgDeep: '#0f172a', mask: '12, 18, 32', lightA: '#f1f5f9', lightB: '#e2e8f0' }
+        ];
+        var activeTheme = 'blue';
+        var themePanelOpen = false; // 右侧参数面板当前是否展示主题选择
+        function findTheme(id) {
+            for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
+            return THEMES[0];
+        }
+        function renderThemeBar() {
+            $('themeGrid').innerHTML = THEMES.map(function (t) {
+                return '<button type="button" class="theme-card' + (t.id === activeTheme ? ' active' : '') + '" data-theme="' + t.id + '"'
+                    + ' style="--th-main:' + t.accent + ';--th-dark:' + t.dark + '" onclick="setTheme(\'' + t.id + '\')">'
+                    +   '<span class="theme-swatch"><span class="th-accent"></span></span>'
+                    +   '<span class="theme-name">' + t.name + '</span>'
+                    + '</button>';
+            }).join('');
+            $('themeCurName').textContent = findTheme(activeTheme).name;
+            $('themeState').textContent = findTheme(activeTheme).name;
+        }
+        function setTheme(id) {
+            var t = findTheme(id);
+            activeTheme = t.id;
+            var root = document.documentElement.style;
+            root.setProperty('--accent', t.accent);
+            root.setProperty('--accent-hover', t.hover);
+            root.setProperty('--accent-dark', t.dark);
+            root.setProperty('--accent-rgb', t.rgb);
+            root.setProperty('--accent-soft', 'rgba(' + t.rgb + ', 0.08)');
+            root.setProperty('--t-bg', t.bg);
+            root.setProperty('--t-bg-deep', t.bgDeep);
+            root.setProperty('--t-mask-rgb', t.mask);
+            root.setProperty('--t-light-a', t.lightA);
+            root.setProperty('--t-light-b', t.lightB);
+            renderThemeBar();
+            renderCanvas();
+            showToast('已切换为「' + t.name + '」主题，各模块配色已同步更新');
+        }
+        function openThemeSettings() {
+            themePanelOpen = true;
+            selectedModule = null;
+            syncModuleItem();
+            syncSettings();
+        }
+
         /* ── 页面状态 ── */
         var MODULE_NAMES = { carousel: '海报轮播', intro: '会议介绍', agenda: '会议议程', guest: '嘉宾阵容', partner: '合作伙伴', hostinfo: '主承办信息' };
         var pageState = {
@@ -1628,20 +1742,15 @@
             },
             intro: {
                 added: false,
-                bg: 'p1',
                 customBg: '',
                 title: '2026 未来科技峰会',
                 desc: '汇聚全球科技创新力量，共探人工智能、数字产业与未来商业的无限可能。'
             },
             agenda: {
-                added: false,
-                bg: 'p2',
-                customBg: ''
+                added: false
             },
             guest: {
-                added: false,
-                bg: 'p3',
-                customBg: ''
+                added: false
             },
             partner: {
                 added: false,
@@ -1764,9 +1873,12 @@
                 state.classList.toggle('done', st.added);
                 state.classList.toggle('todo', !st.added);
             });
+            var themeItem = $('modItemTheme');
+            if (themeItem) themeItem.classList.toggle('active', themePanelOpen);
         }
         function addModule(type) {
             if (!MODULE_NAMES[type]) return;
+            themePanelOpen = false;
             var st = pageState[type];
             var isNew = !st.added;
             if (isNew) {
@@ -1781,6 +1893,7 @@
         }
         function selectModule(type) {
             if (!MODULE_NAMES[type] || !pageState[type].added) return;
+            themePanelOpen = false;
             selectedModule = type;
             syncModuleItem();
             renderCanvas();
@@ -1799,6 +1912,7 @@
         }
         function removeModule(type) {
             if (!MODULE_NAMES[type]) return;
+            themePanelOpen = false;
             var st = pageState[type];
             if (!st.added) return;
             if (!confirm('确定从页面中删除「' + MODULE_NAMES[type] + '」模块吗？')) return;
@@ -1857,7 +1971,7 @@
         }
         function introModuleHtml() {
             var info = pageState.intro;
-            var bg = bgSrc(info);
+            var bgImg = info.customBg ? '<img class="intro-bg" src="' + esc(info.customBg) + '" alt="">' : '';
             var inner;
             if (info.title && info.desc) {
                 inner = '<div class="intro-title">' + esc(info.title) + '</div><p class="intro-desc">' + esc(info.desc) + '</p>';
@@ -1872,14 +1986,12 @@
             return '<div class="stage-module' + selected + '" id="stageIntro" data-module="intro" draggable="true" onclick="selectModule(\'intro\')">'
                 + moduleToolsHtml('intro')
                 + '<div class="intro-card">'
-                +   '<img class="intro-bg" src="' + esc(bg) + '" alt="">'
+                +   bgImg
                 +   '<div class="intro-inner">' + inner + '</div>'
                 + '</div>'
                 + '</div>';
         }
         function agendaModuleHtml() {
-            var st = pageState.agenda;
-            var bg = bgSrc(st);
             var cards = AGENDA_DATA.map(function (a) {
                 var guestsHtml = a.guests.length
                     ? a.guests.map(function (n) { return '<span class="ag-chip">' + esc(n) + '</span>'; }).join('')
@@ -1905,14 +2017,11 @@
             return '<div class="stage-module' + selected + '" id="stageAgenda" data-module="agenda" draggable="true" onclick="selectModule(\'agenda\')">'
                 + moduleToolsHtml('agenda')
                 + '<div class="agenda-wrap">'
-                +   '<img class="agenda-bg" src="' + esc(bg) + '" alt="">'
                 +   '<div class="agenda-grid">' + cards + '</div>'
                 + '</div>'
                 + '</div>';
         }
         function guestModuleHtml() {
-            var st = pageState.guest;
-            var bg = bgSrc(st);
             var cards = GUEST_SHOWCASE.map(function (g, i) {
                 var avatar = g.photo
                     ? '<div class="guest-ava"><img src="' + esc(g.photo) + '" alt="' + esc(g.name) + ' 照片"></div>'
@@ -1933,7 +2042,6 @@
             return '<div class="stage-module' + selected + '" id="stageGuest" data-module="guest" draggable="true" onclick="selectModule(\'guest\')">'
                 + moduleToolsHtml('guest')
                 + '<div class="guest-wrap">'
-                +   '<img class="guest-bg" src="' + esc(bg) + '" alt="">'
                 +   '<div class="guest-grid">' + cards + '</div>'
                 + '</div>'
                 + '</div>';
@@ -2133,6 +2241,16 @@
 
         /* ── 右侧参数设置 ── */
         function syncSettings() {
+            if (themePanelOpen) {
+                $('settingsEmpty').style.display = 'none';
+                ['settingsCarousel', 'settingsIntro', 'settingsAgenda', 'settingsGuest', 'settingsPartner', 'settingsHostinfo'].forEach(function (id) {
+                    $(id).style.display = 'none';
+                });
+                $('settingsTheme').style.display = 'block';
+                $('settingsSub').textContent = '主题选择';
+                return;
+            }
+            $('settingsTheme').style.display = 'none';
             var show = !!selectedModule && !!pageState[selectedModule] && pageState[selectedModule].added;
             $('settingsEmpty').style.display = show ? 'none' : 'flex';
             $('settingsCarousel').style.display = (show && selectedModule === 'carousel') ? 'block' : 'none';
@@ -2164,61 +2282,19 @@
                 syncHostSettings();
             }
         }
-        function bgGridHtml(state, handlerName) {
-            var html = PRESETS.map(function (p) {
-                return '<button type="button" class="bg-item' + (state.bg === p.id ? ' active' : '') + '" data-bg="' + p.id + '" title="' + esc(p.name) + '" onclick="' + handlerName + '(\'' + p.id + '\')">'
-                    + '<img src="' + esc(p.src) + '" alt="' + esc(p.name) + '"></button>';
-            }).join('');
-            if (state.customBg) {
-                html += '<button type="button" class="bg-item' + (state.bg === 'custom' ? ' active' : '') + '" data-bg="custom" title="自定义背景" onclick="' + handlerName + '(\'custom\')">'
-                    + '<img src="' + esc(state.customBg) + '" alt="自定义背景"><span class="bg-tag">自定义</span></button>';
-            }
-            return html;
-        }
-        function syncBgGrid(gridId, nameId, state, handlerName) {
-            $(nameId).textContent = bgName(state);
-            $(gridId).innerHTML = bgGridHtml(state, handlerName);
-        }
-        function syncAgendaSettings() {
-            syncBgGrid('agendaBgGrid', 'agendaBgName', pageState.agenda, 'setAgendaBg');
-        }
-        function setAgendaBg(id) {
-            var st = pageState.agenda;
-            if (id === 'custom') { if (!st.customBg) return; }
-            else if (!findPreset(id)) return;
-            st.bg = id;
-            syncAgendaSettings();
-            renderCanvas();
-        }
-        function syncGuestSettings() {
-            syncBgGrid('guestBgGrid', 'guestBgName', pageState.guest, 'setGuestBg');
-        }
-        function setGuestBg(id) {
-            var st = pageState.guest;
-            if (id === 'custom') { if (!st.customBg) return; }
-            else if (!findPreset(id)) return;
-            st.bg = id;
-            syncGuestSettings();
-            renderCanvas();
-        }
+        function syncAgendaSettings() {}
+        function syncGuestSettings() {}
         function syncIntroSettings() {
             var info = pageState.intro;
-            syncBgGrid('bgGrid', 'introBgName', info, 'setIntroBg');
+            $('introBgName').textContent = info.customBg ? '自定义背景' : '主题默认背景';
+            $('introBgReset').style.display = info.customBg ? 'inline-block' : 'none';
             $('introTitleInput').value = info.title;
             $('introDescInput').value = info.desc;
             $('introTitleCount').textContent = info.title.length + ' / 100';
             $('introDescCount').textContent = info.desc.length + ' / 400';
         }
-        function setIntroBg(id) {
-            var info = pageState.intro;
-            if (id === 'custom') { if (!info.customBg) return; }
-            else if (!findPreset(id)) return;
-            info.bg = id;
-            syncBgGrid('bgGrid', 'introBgName', info, 'setIntroBg');
-            renderCanvas();
-        }
 
-        /* ── 上传自定义背景图片（会议介绍 / 会议议程 / 嘉宾阵容 / 主承办信息） ── */
+        /* ── 上传自定义背景图片（会议介绍 / 主承办信息） ── */
         var bgUploadTarget = null;
         function triggerBgUpload(type) {
             if (!pageState[type]) return;
@@ -2227,9 +2303,15 @@
         }
         function refreshBgTarget(type) {
             if (type === 'intro') syncIntroSettings();
-            else if (type === 'agenda') syncAgendaSettings();
-            else if (type === 'guest') syncGuestSettings();
             else if (type === 'hostinfo') syncHostBg();
+        }
+        function clearCustomBg(type) {
+            if (!pageState[type]) return;
+            pageState[type].customBg = '';
+            if (type === 'intro' || pageState[type].bg === 'custom') pageState[type].bg = '';
+            refreshBgTarget(type);
+            renderCanvas();
+            showToast('已恢复主题默认背景');
         }
         function handleBgFile(files) {
             var file = files && files[0];
@@ -2248,7 +2330,8 @@
                 var st = pageState[type];
                 if (!st) return;
                 st.customBg = e.target.result;
-                st.bg = 'custom';
+                if (type === 'intro') st.bg = '';
+                else st.bg = 'custom';
                 refreshBgTarget(type);
                 renderCanvas();
                 showToast('自定义背景已上传');
@@ -2701,6 +2784,7 @@
         stageCanvasEl.addEventListener('dragover', onCanvasDragOver);
         stageCanvasEl.addEventListener('drop', onCanvasDrop);
         document.addEventListener('dragend', onCanvasDragEnd);
+        renderThemeBar();
         syncModuleItem();
         renderCanvas();
         syncSettings();
