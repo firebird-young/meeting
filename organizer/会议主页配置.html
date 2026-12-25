@@ -576,32 +576,6 @@
             font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1.5; cursor: pointer; transition: color 0.16s;
         }
         .sb-add:hover { color: #0055ad; }
-        .host-bg-row { display: flex; align-items: center; gap: 12px; }
-        .host-bg-thumb {
-            width: 88px; height: 50px; border-radius: 8px; border: 1px solid var(--border-light);
-            background: #fff; overflow: hidden; flex-shrink: 0;
-        }
-        .host-bg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .host-edit-pill {
-            height: 32px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--accent);
-            background: #fff; color: var(--accent); font-family: inherit; font-size: 12.5px; font-weight: 500;
-            cursor: pointer; transition: all 0.16s;
-        }
-        .host-edit-pill:hover { background: var(--accent-soft); }
-        .host-bg-picker { margin-top: 10px; }
-        .host-bg-opt {
-            position: relative; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent;
-            border-radius: 8px; background: #fff; color: var(--ink-muted);
-            font-family: inherit; font-size: 11.5px; cursor: pointer; transition: all 0.16s;
-            box-shadow: inset 0 0 0 1px var(--border-light);
-        }
-        .host-bg-opt:hover { border-color: #b9cbe6; }
-        .host-bg-opt.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.15); }
-        .host-bg-opt.active::after {
-            content: '✓'; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px;
-            border-radius: 50%; background: var(--accent); color: #fff;
-            font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-        }
         .host-list { display: flex; flex-direction: column; }
         .host-row {
             display: flex; align-items: center; gap: 8px; min-height: 44px;
@@ -1254,21 +1228,6 @@
                     <div id="settingsHostinfo" style="display:none;">
                         <div class="set-block">
                             <div class="sb-head">
-                                <span class="sb-title">背景</span>
-                            </div>
-                            <div class="host-bg-row">
-                                <div class="host-bg-thumb" id="hostBgThumb"></div>
-                                <button type="button" class="host-edit-pill" onclick="toggleHostBgPicker()">修改</button>
-                            </div>
-                            <div class="host-bg-picker" id="hostBgPicker" style="display:none;">
-                                <div class="bg-grid" id="hostBgGrid"></div>
-                                <button type="button" class="bg-upload-btn" onclick="triggerBgUpload('hostinfo')">＋ 上传自定义背景</button>
-                                <p class="sb-tip">默认为白色背景，也可选择预设背景图或上传自定义背景图片（支持 JPG / PNG / SVG 等格式，单张不超过 5MB），内容将展示在背景图之上</p>
-                            </div>
-                        </div>
-
-                        <div class="set-block">
-                            <div class="sb-head">
                                 <span class="sb-title">主承办信息</span>
                                 <button type="button" class="sb-add" onclick="openHostGroupEdit(-1)">新增</button>
                             </div>
@@ -1450,7 +1409,6 @@
                     <li><strong>主承办信息栏目</strong>：右侧「主承办信息」列表展示各栏目（拖动手柄、栏目名称、编辑、删除按钮），点击「新增」或栏目名称 / 编辑按钮打开编辑弹窗，可修改标题（最多 20 字）与内容（多行文本，每行一条，最多 300 字），保存后预览实时更新；点击删除并二次确认后移除该栏目。</li>
                     <li><strong>联系信息</strong>：右侧「联系信息」通过「显示」复选框控制联系信息列（含标题、内容与二维码）是否展示；标题（最多 20 字）与内容（多行文本，最多 200 字，每行一条）修改时实时更新预览。</li>
                     <li><strong>二维码</strong>：右侧「二维码」列表展示已添加的二维码（名称、编辑、删除按钮），点击「新增」或编辑按钮打开弹窗，可修改二维码名称（最多 20 字）并可上传替换二维码图片（支持 JPG / PNG / SVG 等图片格式，单张不超过 2MB，不上传则使用默认示例二维码）；删除并二次确认后移除，预览实时更新。</li>
-                    <li><strong>背景</strong>：右侧「背景」展示当前背景缩略图，点击「修改」展开背景选择（默认白色背景与 6 张预设背景图），也可点击「＋ 上传自定义背景」上传本地图片作为自定义背景（支持 JPG / PNG / SVG 等格式，单张不超过 5MB），上传后以「自定义」缩略图展示并自动选中，选择后模块背景实时更新且可随时与默认、预设背景切换。</li>
                 </ul>
                 <h4>十、展示页顶部导航与登录</h4>
                 <ul>
@@ -1759,8 +1717,6 @@
             },
             hostinfo: {
                 added: false,
-                bg: '',
-                customBg: '',
                 groups: HOST_DEFAULT_GROUPS.map(function (g) { return { title: g.title, content: g.content }; }),
                 contact: { show: true, title: '联系我们', content: '中国XXX展会办公室\n电话：XXX-XXXXXXXX' },
                 qrcodes: HOST_DEFAULT_QRS.map(function (q) { return { name: q.name, src: q.src }; })
@@ -1770,25 +1726,6 @@
         var moduleOrder = []; // 已添加到页面的模块顺序
         var selectedModule = null;
         var autoTimer = null;
-
-        function findPreset(id) {
-            for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i];
-            return null;
-        }
-        /* ── 背景图解析：支持预设背景与自定义上传背景 ── */
-        function isCustomBg(state) {
-            return !!(state && state.bg === 'custom' && state.customBg);
-        }
-        function bgSrc(state) {
-            if (isCustomBg(state)) return state.customBg;
-            var preset = findPreset(state && state.bg);
-            return preset ? preset.src : PRESETS[0].src;
-        }
-        function bgName(state) {
-            if (isCustomBg(state)) return '自定义背景';
-            var preset = findPreset(state && state.bg);
-            return preset ? preset.name : PRESETS[0].name;
-        }
 
         /* ── 会议议程固定内容（参考议程管理示例数据）── */
         var AGENDA_DATA = [
@@ -2071,11 +2008,6 @@
         }
         function hostinfoModuleHtml() {
             var st = pageState.hostinfo;
-            var bg = st.bg ? bgSrc(st) : '';
-            var wrapStyle = '';
-            if (bg) {
-                wrapStyle = ' style="background-image:linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), url(\'' + esc(bg) + '\'); background-size:cover; background-position:center;"';
-            }
             function linesHtml(text) {
                 var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length; });
                 if (!lines.length) return '';
@@ -2106,7 +2038,7 @@
             var selected = selectedModule === 'hostinfo' ? ' selected' : '';
             return '<div class="stage-module' + selected + '" id="stageHostinfo" data-module="hostinfo" draggable="true" onclick="selectModule(\'hostinfo\')">'
                 + moduleToolsHtml('hostinfo')
-                + '<div class="host-wrap"' + wrapStyle + '>' + inner + '</div>'
+                + '<div class="host-wrap">' + inner + '</div>'
                 + '</div>';
         }
         function renderCanvas() {
@@ -2294,7 +2226,7 @@
             $('introDescCount').textContent = info.desc.length + ' / 400';
         }
 
-        /* ── 上传自定义背景图片（会议介绍 / 主承办信息） ── */
+        /* ── 上传自定义背景图片（会议介绍） ── */
         var bgUploadTarget = null;
         function triggerBgUpload(type) {
             if (!pageState[type]) return;
@@ -2303,12 +2235,11 @@
         }
         function refreshBgTarget(type) {
             if (type === 'intro') syncIntroSettings();
-            else if (type === 'hostinfo') syncHostBg();
         }
         function clearCustomBg(type) {
             if (!pageState[type]) return;
             pageState[type].customBg = '';
-            if (type === 'intro' || pageState[type].bg === 'custom') pageState[type].bg = '';
+            if (type === 'intro') pageState[type].bg = '';
             refreshBgTarget(type);
             renderCanvas();
             showToast('已恢复主题默认背景');
@@ -2331,7 +2262,6 @@
                 if (!st) return;
                 st.customBg = e.target.result;
                 if (type === 'intro') st.bg = '';
-                else st.bg = 'custom';
                 refreshBgTarget(type);
                 renderCanvas();
                 showToast('自定义背景已上传');
@@ -2527,44 +2457,12 @@
 
         function syncHostSettings() {
             var st = pageState.hostinfo;
-            $('hostBgPicker').style.display = 'none';
-            syncHostBg();
             $('hostContactShow').checked = st.contact.show;
             $('hostContactTitle').value = st.contact.title;
             $('hostContactContent').value = st.contact.content;
             $('hostContactFields').style.display = st.contact.show ? 'block' : 'none';
             renderHostGroupList();
             renderHostQrList();
-        }
-        function syncHostBg() {
-            var st = pageState.hostinfo;
-            var thumb = st.bg ? bgSrc(st) : '';
-            $('hostBgThumb').innerHTML = thumb ? '<img src="' + esc(thumb) + '" alt="背景预览">' : '';
-            var html = '<button type="button" class="host-bg-opt' + (!st.bg ? ' active' : '') + '" onclick="setHostBg(\'\')">默认</button>'
-                + PRESETS.map(function (p) {
-                    return '<button type="button" class="bg-item' + (st.bg === p.id ? ' active' : '') + '" title="' + esc(p.name) + '" onclick="setHostBg(\'' + p.id + '\')">'
-                        + '<img src="' + esc(p.src) + '" alt="' + esc(p.name) + '"></button>';
-                }).join('');
-            if (st.customBg) {
-                html += '<button type="button" class="bg-item' + (st.bg === 'custom' ? ' active' : '') + '" data-bg="custom" title="自定义背景" onclick="setHostBg(\'custom\')">'
-                    + '<img src="' + esc(st.customBg) + '" alt="自定义背景"><span class="bg-tag">自定义</span></button>';
-            }
-            $('hostBgGrid').innerHTML = html;
-        }
-        function toggleHostBgPicker() {
-            var box = $('hostBgPicker');
-            var open = box.style.display === 'none';
-            if (open) syncHostBg();
-            box.style.display = open ? 'block' : 'none';
-        }
-        function setHostBg(id) {
-            if (id === 'custom') { if (!pageState.hostinfo.customBg) return; }
-            else if (id !== '' && !findPreset(id)) return;
-            pageState.hostinfo.bg = id;
-            syncHostBg();
-            $('hostBgPicker').style.display = 'none';
-            renderCanvas();
-            showToast(id ? '已更换模块背景' : '已恢复默认白色背景');
         }
         function setHostContactShow() {
             pageState.hostinfo.contact.show = $('hostContactShow').checked;
