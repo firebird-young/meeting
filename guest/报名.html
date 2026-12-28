@@ -359,6 +359,7 @@
         .status-ico svg { width: 24px; height: 24px; }
         .status-ico.pending { background: #fff4e5; color: #c47a12; }
         .status-ico.ok { background: #e6f6ee; color: var(--success); }
+        .status-ico.rejected { background: #fdecec; color: var(--danger); }
         .status-title { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.5; }
         .status-desc { margin-top: 5px; max-width: 300px; font-size: 12px; color: var(--ink-3); line-height: 1.7; }
         .status-pill {
@@ -368,6 +369,12 @@
         .status-pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
         .status-pill.pending { background: #fff4e5; color: var(--warn); }
         .status-pill.approved { background: #e6f6ee; color: #17865a; }
+        .status-pill.rejected { background: #fdecec; color: var(--danger); }
+        .reject-box { margin: 12px 16px 0; padding: 14px 16px; border: 1px solid #f5d2d4; border-radius: 12px; background: #fff7f7; }
+        .reject-box-title { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--danger); }
+        .reject-box-title svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .reject-box p { margin-top: 8px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.7; word-break: break-word; }
+        .reject-box time { display: block; margin-top: 8px; font-size: 11px; color: var(--ink-3); }
         .info-list { display: flex; flex-direction: column; }
         .info-row {
             display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
@@ -403,6 +410,10 @@
             white-space: nowrap; transition: background 0.16s;
         }
         .demo-btn:hover { background: var(--accent-dark); }
+        .demo-btn.danger { background: var(--danger); }
+        .demo-btn.danger:hover { background: #cf353a; }
+        .demo-btn.ghost { background: #fff; color: var(--ink-muted); border: 1px solid #dfe3ea; }
+        .demo-btn.ghost:hover { background: #fafbfc; color: var(--ink); }
 
         /* ===== 轻提示 ===== */
         .toast {
@@ -895,7 +906,7 @@
 
     var state = {
         count: 1,
-        status: 'form',     // form | pending | approved
+        status: 'form',     // form | pending | approved | rejected
         record: null,
         people: [{}]        // 每位参会人填写的信息（按索引 0..count-1）
     };
@@ -1219,7 +1230,7 @@
         document.querySelectorAll('#steps .step').forEach(function (el) {
             var n = Number(el.getAttribute('data-step'));
             el.classList.remove('active', 'done');
-            if (state.status === 'form') {
+            if (state.status === 'form' || state.status === 'rejected') {
                 if (n === 1) el.classList.add('active');
             } else if (state.status === 'pending') {
                 if (n === 1) el.classList.add('done');
@@ -1280,8 +1291,28 @@
                 + infoHtml
                 + '<div class="demo-box">'
                 +   '<span class="demo-tag">原型演示</span>'
-                +   '<p>主办方在报名管理审核通过后，本页将展示入场二维码</p>'
+                +   '<p>主办方在报名管理审核后，本页将展示审核结果（通过显示入场二维码，驳回显示原因并可重新报名）</p>'
+                +   '<button type="button" class="demo-btn ghost" onclick="mockReject()">模拟审核失败</button>'
                 +   '<button type="button" class="demo-btn" onclick="mockApprove()">模拟审核通过</button>'
+                + '</div>';
+        } else if (state.status === 'rejected') {
+            $('resultView').innerHTML =
+                '<div class="card status-card">'
+                +   '<div class="status-ico rejected"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div>'
+                +   '<h2 class="status-title">审核未通过</h2>'
+                +   '<p class="status-desc">本次报名未通过主办方审核，请查看下方驳回原因，修改后可重新报名。</p>'
+                +   '<span class="status-pill rejected"><i></i>已驳回</span>'
+                + '</div>'
+                + '<div class="reject-box">'
+                +   '<div class="reject-box-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>驳回原因</div>'
+                +   '<p>' + esc(r.rejectReason || '报名信息不符合要求，请核对后重新提交。') + '</p>'
+                +   (r.reviewTime ? '<time>驳回时间：' + esc(r.reviewTime) + '</time>' : '')
+                + '</div>'
+                + infoHtml
+                + '<div class="demo-box">'
+                +   '<span class="demo-tag">原型演示</span>'
+                +   '<p>驳回的报名可重新填写并提交审核</p>'
+                +   '<button type="button" class="demo-btn" onclick="restartSignup()">重新报名</button>'
                 + '</div>';
         } else {
             $('resultView').innerHTML =
@@ -1309,6 +1340,32 @@
         renderResult();
         updateSteps();
         showToast('审核已通过（原型演示）');
+    }
+    function mockReject() {
+        if (!state.record || state.status !== 'pending') return;
+        state.status = 'rejected';
+        state.record.status = 'rejected';
+        state.record.rejectReason = '报名信息不完整，请补充所属公司与职位后重新提交。';
+        state.record.reviewTime = fmtNow();
+        renderResult();
+        updateSteps();
+        showToast('审核未通过（原型演示），可查看驳回原因并重新报名');
+    }
+    function restartSignup() {
+        if (state.status !== 'rejected') return;
+        state.status = 'form';
+        state.record = null;
+        state.count = 1;
+        state.people = [{}];
+        clearErrors();
+        $('agree').checked = false;
+        syncCount();
+        renderFields();
+        $('resultView').style.display = 'none';
+        $('formView').style.display = 'block';
+        updateSteps();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+        showToast('请重新填写报名信息');
     }
 
     /* ── 入场二维码绘制（原型示意二维码） ── */
@@ -1470,7 +1527,7 @@
                 <li><strong>人数选择</strong>：选择报名人数后动态生成对应份数的参会人表单，切换人数时保留已填写内容。</li>
                 <li><strong>表单字段</strong>：姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍；逐人校验必填项。</li>
                 <li><strong>手工签名</strong>：由主办方「报名设置 › 手工签名」开关控制（默认开启）。开启时每位参会人卡片末尾均含「手工签名」（必填），点击签名框弹出手写画板，支持鼠标 / 触摸手写、重写、重新签名，签名图保存到当前参会人并在结果页逐位展示；关闭时不展示签名项、提交不校验。切换人数或重渲染时已签内容保留。</li>
-                <li><strong>提交结果</strong>：提交后进入「待审核」状态，按参会人逐位展示报名信息（含各自的手工签名），不展示报名编号；「模拟审核通过」后进入「已通过」状态并展示入场二维码。</li>
+                <li><strong>提交结果</strong>：提交后进入「待审核」状态，按参会人逐位展示报名信息（含各自的手工签名），不展示报名编号；结果页提供「模拟审核通过」与「模拟审核失败」两个演示按钮：「模拟审核通过」后进入「已通过」状态并展示入场二维码；「模拟审核失败」后进入「已驳回」状态，展示驳回原因卡片与驳回时间，并提供「重新报名」按钮，点击后清空本次信息回到报名表单可重新填写提交。</li>
                 <li><strong>分享给其他人</strong>：在「待审核」与「已通过」结果页均提供「分享给其他人」按钮，点击弹出分享面板，可选择微信好友、朋友圈或复制链接；分享内容仅为会议邀请，不含个人报名资料与入场二维码；点击取消、关闭按钮、遮罩或按 Esc 关闭。</li>
             </ul>
             <h4>三、说明</h4>
