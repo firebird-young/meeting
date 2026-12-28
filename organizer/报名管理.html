@@ -832,6 +832,13 @@
                             <option value="out">未签到</option>
                         </select>
                     </div>
+                    <div class="filter-select">
+                        <select id="wayFilter" aria-label="按签到方式筛选" onchange="applyFilter()">
+                            <option value="">全部签到方式</option>
+                            <option value="self">本人</option>
+                            <option value="system">系统</option>
+                        </select>
+                    </div>
                     <button type="button" class="btn-export" onclick="exportPdf()" title="根据当前查询条件导出 PDF，含手工签名图片">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9.5 14.5L12 17l2.5-2.5"/></svg>
                         导出 PDF
@@ -1176,8 +1183,8 @@
                     <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号完整展示）、推荐人（推荐人手机号完整展示，无推荐人时显示「—」）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
                     <li><strong>后台代签</strong>：仅「未签到」报名可勾选，表头复选框支持全选当前筛选出的未签到记录；选中后顶部出现操作条，点击「后台帮忙签到」即可批量代签，代签后签到状态变为「已签到」、签到方式记为「系统」并记录签到时间；本人扫码签到的记录签到方式记为「本人」。</li>
                     <li><strong>状态页签</strong>：顶部页签按「全部 / 待审核 / 已通过 / 已驳回」筛选，页签数字实时统计各状态数量；审核操作后数量与状态同步更新。</li>
-                    <li><strong>搜索与筛选</strong>：支持按报名人及所有参会人姓名、公司名称、职位、行业或手机号搜索，并按签到状态（已签到 / 未签到）筛选，可与状态页签组合生效；无匹配时展示空状态提示。</li>
-                    <li><strong>导出 PDF</strong>：点击工具栏「导出 PDF」按当前查询条件（状态页签、签到状态、搜索关键词）生成报名人员信息表，包含联系方式、签到与审核信息、逐位参会人明细及手工签名图片；通过浏览器打印窗口「另存为 PDF」保存，无匹配记录时给出提示。</li>
+                    <li><strong>搜索与筛选</strong>：支持按报名人及所有参会人姓名、公司名称、职位、行业或手机号搜索，并按签到状态（已签到 / 未签到）与签到方式（本人 / 系统）筛选，可与状态页签组合生效；签到方式仅对已签到记录有效，无匹配时展示空状态提示。</li>
+                    <li><strong>导出 PDF</strong>：点击工具栏「导出 PDF」按当前查询条件（状态页签、签到状态、签到方式、搜索关键词）生成报名人员信息表，包含联系方式、签到与审核信息、逐位参会人明细及手工签名图片；通过浏览器打印窗口「另存为 PDF」保存，无匹配记录时给出提示。</li>
                     <li><strong>设置摘要</strong>：标题下方展示当前生效的报名设置摘要（多人报名规则、启用字段数、手工签名开关），保存报名设置后同步更新。</li>
                 </ul>
                 <h4>三、报名审核</h4>
@@ -1672,10 +1679,15 @@
         function getFilteredList() {
             var kw = val('searchInput').toLowerCase();
             var enter = $('enterFilter').value;
+            var way = $('wayFilter').value;
             return REGS.filter(function (r) {
                 if (activeStatus && r.status !== activeStatus) return false;
                 if (enter === 'in' && !r.checkedIn) return false;
                 if (enter === 'out' && r.checkedIn) return false;
+                if (way) {
+                    var rWay = r.checkedIn ? (r.checkInWay === '系统' ? 'system' : 'self') : '';
+                    if (rWay !== way) return false;
+                }
                 if (kw) {
                     var pText = peopleOf(r).map(function (p) {
                         return [p.name, p.company, p.position, p.industry].filter(Boolean).join(' ');
@@ -2105,6 +2117,7 @@
             var conds = [];
             conds.push('审核状态：' + (activeStatus ? statusText(activeStatus) : '全部'));
             conds.push('签到状态：' + ($('enterFilter').value === 'in' ? '已签到' : $('enterFilter').value === 'out' ? '未签到' : '全部'));
+            conds.push('签到方式：' + ($('wayFilter').value === 'self' ? '本人' : $('wayFilter').value === 'system' ? '系统' : '全部'));
             if (val('searchInput')) conds.push('关键词：' + val('searchInput'));
 
             var html = '<div class="pr-head">'
