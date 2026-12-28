@@ -94,6 +94,13 @@
         .status-pill.approved, .enter-pill.in { color: #1a7f4b; background: #e8f8ef; }
         .status-pill.rejected { color: #c23b3b; background: #fdecec; }
         .enter-pill.out { color: var(--ink-subtle); background: #f0f1f4; }
+        .way-pill {
+            display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+            font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1.7;
+        }
+        .way-pill.self { background: #eaf3ff; color: var(--accent); }
+        .way-pill.system { background: #f3eaff; color: #7c3aed; }
+        .way-none { color: #b3b7bf; }
         .link-btn {
             background: none; border: none; padding: 0; font-family: inherit;
             font-size: 13px; color: var(--accent); cursor: pointer;
@@ -280,6 +287,11 @@
                 <option value="in">已签到</option>
                 <option value="out">未签到</option>
             </select>
+            <select id="wayFilter" aria-label="按签到方式筛选">
+                <option value="">全部签到方式</option>
+                <option value="self">本人</option>
+                <option value="system">系统</option>
+            </select>
             <button type="button" class="btn" onclick="resetFilter()">重置</button>
         </div>
 
@@ -295,6 +307,7 @@
                             <th>报名人数</th>
                             <th>手工签名</th>
                             <th>签到状态</th>
+                            <th>签到方式</th>
                             <th>签到时间</th>
                             <th>提交时间</th>
                             <th>审核状态</th>
@@ -354,16 +367,16 @@
                 <h4>三、查询筛选</h4>
                 <ul>
                     <li><strong>状态页签</strong>：全部 / 待审核 / 已通过 / 已驳回，页签数字为当前筛选结果下的数量。</li>
-                    <li><strong>组合筛选</strong>：支持按报名人、公司、手机号搜索，按会议、主办方、签到状态过滤；重置恢复全部条件。</li>
+                    <li><strong>组合筛选</strong>：支持按报名人、公司、手机号搜索，按会议、主办方、签到状态、签到方式（本人 / 系统）过滤；签到方式仅对已签到记录有效，可与状态页签组合生效；重置恢复全部条件。</li>
                 </ul>
                 <h4>四、报名列表</h4>
                 <ul>
-                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 单位（职位 · 公司）、脱敏手机号、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态、签到时间、提交时间、审核状态与操作。</li>
+                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 单位（职位 · 公司）、脱敏手机号、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态、签到方式（本人 / 系统，未签到显示「—」）、签到时间、提交时间、审核状态与操作。</li>
                     <li><strong>只读视图</strong>：平台侧不提供通过 / 驳回操作，仅可查看详情；审核操作仍由主办方在主办方端完成。</li>
                 </ul>
                 <h4>五、报名详情</h4>
                 <ul>
-                    <li><strong>详情内容</strong>：展示联系方式、报名人数、签到状态与时间、提交时间、审核状态与时间，并按「选几人填几人」逐位展示参会人信息（姓名、年龄、公司、职位、行业、公司介绍、个人介绍）；驳回记录同时展示驳回原因。</li>
+                    <li><strong>详情内容</strong>：展示联系方式、报名人数、签到状态、签到方式、签到时间、提交时间、审核状态与时间，并按「选几人填几人」逐位展示参会人信息（姓名、年龄、公司、职位、行业、公司介绍、个人介绍）；驳回记录同时展示驳回原因。</li>
                     <li><strong>关闭</strong>：点 ×、底部「关闭」、浮层外部或 Esc 关闭。</li>
                 </ul>
                 <h4>六、原型说明</h4>
@@ -417,7 +430,7 @@
             {
                 id: 'r3', name: '王建国', company: '恒泰金融服务有限公司', meeting: '艺海科创交流会', organizer: '艺海科技',
                 position: '运营经理', industry: '金融', phone: '13688223301', email: 'wangjg@hengtai-fin.cn',
-                count: 2, checkedIn: true, checkInTime: '2026-12-18 09:12', time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
+                count: 2, checkedIn: true, checkInWay: '本人', checkInTime: '2026-12-18 09:12', time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
                 values: [
                     { k: '姓名', v: '王建国' }, { k: '年龄', v: '41' }, { k: '所属公司', v: '恒泰金融服务有限公司' },
                     { k: '职位', v: '运营经理' }, { k: '行业', v: '金融' },
@@ -472,7 +485,7 @@
             {
                 id: 'r7', name: '孙丽娜', company: '云帆会展服务有限公司', meeting: '艺海国际商贸会议', organizer: '艺海科技',
                 position: '项目经理', industry: '会展服务', phone: '13177889900', email: 'sunln@yunfan-expo.cn',
-                count: 4, checkedIn: true, checkInTime: '2026-12-18 09:26', time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
+                count: 4, checkedIn: true, checkInWay: '系统', checkInTime: '2026-12-18 09:26', time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
                 values: [
                     { k: '姓名', v: '孙丽娜' }, { k: '年龄', v: '38' }, { k: '所属公司', v: '云帆会展服务有限公司' },
                     { k: '职位', v: '项目经理' }, { k: '行业', v: '会展服务' },
@@ -600,12 +613,17 @@
             var meeting = document.getElementById('meetingFilter').value;
             var org = document.getElementById('orgFilter').value;
             var enter = document.getElementById('enterFilter').value;
+            var way = document.getElementById('wayFilter').value;
             return REGS.filter(function (r) {
                 if (activeStatus && r.status !== activeStatus) return false;
                 if (meeting && r.meeting !== meeting) return false;
                 if (org && r.organizer !== org) return false;
                 if (enter === 'in' && !r.checkedIn) return false;
                 if (enter === 'out' && r.checkedIn) return false;
+                if (way) {
+                    var rWay = r.checkedIn ? (r.checkInWay === '系统' ? 'system' : 'self') : '';
+                    if (rWay !== way) return false;
+                }
                 if (kw) {
                     var pText = peopleOf(r).map(function (p) {
                         return [p.name, p.company, p.position, p.industry].filter(Boolean).join(' ');
@@ -637,12 +655,21 @@
             document.getElementById('tabRejected').textContent = rejected;
         }
 
+        function wayCellHtml(r) {
+            if (!r.checkedIn) return '<span class="way-none">—</span>';
+            var sys = r.checkInWay === '系统';
+            return '<span class="way-pill ' + (sys ? 'system' : 'self') + '">' + (sys ? '系统' : '本人') + '</span>';
+        }
+        function wayText(r) {
+            if (!r.checkedIn) return '—';
+            return r.checkInWay === '系统' ? '系统（后台代签）' : '本人（扫码核验）';
+        }
         function renderList() {
             renderCounts();
             var rows = getFiltered();
             var html = '';
             if (!rows.length) {
-                html = '<tr class="empty-row"><td colspan="11">暂无符合条件的报名记录，请调整筛选条件</td></tr>';
+                html = '<tr class="empty-row"><td colspan="12">暂无符合条件的报名记录，请调整筛选条件</td></tr>';
             } else {
                 rows.forEach(function (r) {
                     var sub = [r.position, r.company].filter(Boolean).join(' · ');
@@ -656,6 +683,7 @@
                         + '<td>' + r.count + ' 人</td>'
                         + '<td>' + sigCellHtml(r) + '</td>'
                         + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
+                        + '<td>' + wayCellHtml(r) + '</td>'
                         + '<td><span class="rt-time">' + (r.checkedIn && r.checkInTime ? esc(r.checkInTime) : '—') + '</span></td>'
                         + '<td><span class="rt-time">' + esc(r.time) + '</span></td>'
                         + '<td><span class="status-pill ' + r.status + '">' + statusText(r.status) + '</span></td>'
@@ -680,6 +708,7 @@
             document.getElementById('meetingFilter').value = '';
             document.getElementById('orgFilter').value = '';
             document.getElementById('enterFilter').value = '';
+            document.getElementById('wayFilter').value = '';
             var tabs = document.querySelectorAll('.tab');
             for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
             tabs[0].classList.add('active');
@@ -698,6 +727,7 @@
                 { k: '邮箱', v: r.email },
                 { k: '报名人数', v: r.count + ' 人' },
                 { k: '签到状态', v: r.checkedIn ? '已签到' : '未签到' },
+                { k: '签到方式', v: wayText(r) },
                 { k: '签到时间', v: r.checkedIn && r.checkInTime ? r.checkInTime : '—' },
                 { k: '提交时间', v: r.time }
             ];
@@ -753,7 +783,7 @@
         }
 
         document.getElementById('searchInput').addEventListener('input', renderList);
-        ['meetingFilter', 'orgFilter', 'enterFilter'].forEach(function (id) {
+        ['meetingFilter', 'orgFilter', 'enterFilter', 'wayFilter'].forEach(function (id) {
             document.getElementById(id).addEventListener('change', renderList);
         });
         document.getElementById('detailModal').addEventListener('click', function (e) {
