@@ -674,7 +674,7 @@
                 <ul>
                     <li><strong>姓名</strong>：必填，2-20 个字符。</li>
                     <li><strong>性别</strong>：必选，男 / 女。</li>
-                    <li><strong>手机号</strong>：选填，填写时校验 11 位手机号格式，列表中脱敏展示。</li>
+                    <li><strong>手机号</strong>：选填，填写时校验 11 位手机号格式，列表中完整展示。</li>
                     <li><strong>备注</strong>：选填，最多 100 字，实时显示字数统计。</li>
                 </ul>
                 <h4>四、步骤二：工作分组安排</h4>
@@ -751,10 +751,6 @@
             if (!e.target.closest('#userMenu')) closeUserMenu();
         });
 
-        function maskPhone(p) {
-            if (!p) return '';
-            return p.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
-        }
         /* ── 工作人员示例数据 ── */
         var STAFF = [
             { id: 's1', name: '王芳', gender: '女', phone: '13600001111', remark: '负责主会议入口签到与证件核验' },
@@ -787,7 +783,7 @@
                 var s = item.s;
                 var i = item.i;
                 var phoneHtml = s.phone
-                    ? '<span title="' + esc(s.phone) + '">' + esc(maskPhone(s.phone)) + '</span>'
+                    ? '<span>' + esc(s.phone) + '</span>'
                     : '<span class="cell-muted">未填写</span>';
                 var genderHtml = s.gender
                     ? '<span class="gender-tag ' + (s.gender === '男' ? 'male' : 'female') + '">' + esc(s.gender) + '</span>'
