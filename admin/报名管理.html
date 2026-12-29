@@ -86,6 +86,7 @@
         .rt-sub { margin-top: 3px; font-size: 12px; color: var(--ink-subtle); }
         .rt-org { font-size: 12px; color: var(--ink-subtle); }
         .rt-time { color: var(--ink-muted); font-size: 12.5px; }
+        .rt-phone { font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
         .status-pill, .enter-pill {
             display: inline-block; padding: 3px 11px; border-radius: var(--radius-pill);
             font-size: 12px; font-weight: 600;
@@ -304,6 +305,7 @@
                             <th>所属主办方</th>
                             <th>报名人 / 所属公司</th>
                             <th>联系方式</th>
+                            <th>推荐人</th>
                             <th>报名人数</th>
                             <th>手工签名</th>
                             <th>签到状态</th>
@@ -367,16 +369,16 @@
                 <h4>三、查询筛选</h4>
                 <ul>
                     <li><strong>状态页签</strong>：全部 / 待审核 / 已通过 / 已驳回，页签数字为当前筛选结果下的数量。</li>
-                    <li><strong>组合筛选</strong>：支持按报名人、公司、手机号搜索，按会议、主办方、签到状态、签到方式（本人 / 系统）过滤；签到方式仅对已签到记录有效，可与状态页签组合生效；重置恢复全部条件。</li>
+                    <li><strong>组合筛选</strong>：支持按报名人、公司、手机号、推荐人搜索，按会议、主办方、签到状态、签到方式（本人 / 系统）过滤；签到方式仅对已签到记录有效，可与状态页签组合生效；重置恢复全部条件。</li>
                 </ul>
                 <h4>四、报名列表</h4>
                 <ul>
-                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 所属公司（展示姓名与所属公司，不显示职位；多人报名时下方附参会人姓名）、脱敏手机号、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态、签到方式（本人 / 系统，未签到显示「—」）、签到时间、提交时间、审核状态与操作。</li>
+                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 所属公司（展示姓名与所属公司，不显示职位；多人报名时下方附参会人姓名）、明文手机号、推荐人（推荐人手机号，无则显示「—」）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态、签到方式（本人 / 系统，未签到显示「—」）、签到时间、提交时间、审核状态与操作。</li>
                     <li><strong>只读视图</strong>：平台侧不提供通过 / 驳回操作，仅可查看详情；审核操作仍由主办方在主办方端完成。</li>
                 </ul>
                 <h4>五、报名详情</h4>
                 <ul>
-                    <li><strong>详情内容</strong>：展示联系方式、报名人数、签到状态、签到方式、签到时间、提交时间、审核状态与时间，并按「选几人填几人」逐位展示参会人信息（姓名、年龄、公司、职位、行业、公司介绍、个人介绍）；驳回记录同时展示驳回原因。</li>
+                    <li><strong>详情内容</strong>：展示联系方式、推荐人、报名人数、签到状态、签到方式、签到时间、提交时间、审核状态与时间，并按「选几人填几人」逐位展示参会人信息（姓名、年龄、公司、职位、行业、公司介绍、个人介绍）；驳回记录同时展示驳回原因。</li>
                     <li><strong>关闭</strong>：点 ×、底部「关闭」、浮层外部或 Esc 关闭。</li>
                 </ul>
                 <h4>六、原型说明</h4>
@@ -398,7 +400,7 @@
         var REGS = [
             {
                 id: 'r1', name: '陈志远', company: '星河智能科技有限公司', meeting: '艺海国际商贸会议', organizer: '艺海科技',
-                position: '市场总监', industry: '互联网/科技', phone: '13812342210', email: 'chenzy@xinghe-tech.cn',
+                position: '市场总监', industry: '互联网/科技', phone: '13812342210', email: 'chenzy@xinghe-tech.cn', referrer: '13688223301',
                 count: 3, checkedIn: false, time: '2026-12-16 09:42', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '陈志远' }, { k: '年龄', v: '36' }, { k: '所属公司', v: '星河智能科技有限公司' },
@@ -414,7 +416,7 @@
             },
             {
                 id: 'r2', name: '林雅琪', company: '安和医疗科技有限公司', meeting: '第三节艺海数字资产研讨会', organizer: '艺海科技',
-                position: '产品经理', industry: '医疗健康', phone: '13956787765', email: 'linyq@anhe-med.cn',
+                position: '产品经理', industry: '医疗健康', phone: '13956787765', email: 'linyq@anhe-med.cn', referrer: '',
                 count: 2, checkedIn: false, time: '2026-12-16 09:15', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '林雅琪' }, { k: '年龄', v: '29' }, { k: '所属公司', v: '安和医疗科技有限公司' },
@@ -429,7 +431,7 @@
             },
             {
                 id: 'r3', name: '王建国', company: '恒泰金融服务有限公司', meeting: '艺海科创交流会', organizer: '艺海科技',
-                position: '运营经理', industry: '金融', phone: '13688223301', email: 'wangjg@hengtai-fin.cn',
+                position: '运营经理', industry: '金融', phone: '13688223301', email: 'wangjg@hengtai-fin.cn', referrer: '13812342210',
                 count: 2, checkedIn: true, checkInWay: '本人', checkInTime: '2026-12-18 09:12', time: '2026-12-15 16:08', status: 'approved', reviewTime: '2026-12-15 16:20', rejectReason: '',
                 values: [
                     { k: '姓名', v: '王建国' }, { k: '年龄', v: '41' }, { k: '所属公司', v: '恒泰金融服务有限公司' },
@@ -444,7 +446,7 @@
             },
             {
                 id: 'r4', name: '赵子涵', company: '自由职业', meeting: '富青会展合作伙伴大会', organizer: '富青会展',
-                position: '独立设计师', industry: '文化传媒', phone: '13799001128', email: 'zhaozh@design.me',
+                position: '独立设计师', industry: '文化传媒', phone: '13799001128', email: 'zhaozh@design.me', referrer: '13177889900',
                 count: 1, checkedIn: false, time: '2026-12-16 08:50', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '赵子涵' }, { k: '年龄', v: '27' }, { k: '所属公司', v: '自由职业' },
@@ -455,7 +457,7 @@
             },
             {
                 id: 'r5', name: '刘思雨', company: '博远教育集团', meeting: '云会数字科技峰会', organizer: '云会科技',
-                position: '培训主管', industry: '教育', phone: '13566120084', email: 'liusy@boyuan-edu.cn',
+                position: '培训主管', industry: '教育', phone: '13566120084', email: 'liusy@boyuan-edu.cn', referrer: '',
                 count: 5, checkedIn: false, time: '2026-12-15 14:30', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '刘思雨' }, { k: '年龄', v: '33' }, { k: '所属公司', v: '博远教育集团' },
@@ -473,7 +475,7 @@
             },
             {
                 id: 'r6', name: '周文博', company: '', meeting: '博联行业交流会', organizer: '博联会议服务',
-                position: '', industry: '制造业', phone: '13012345678', email: '',
+                position: '', industry: '制造业', phone: '13012345678', email: '', referrer: '',
                 count: 1, checkedIn: false, time: '2026-12-14 19:26', status: 'rejected', reviewTime: '2026-12-15 10:02',
                 rejectReason: '报名信息不完整，请补充所属公司与职位后重新提交。',
                 values: [
@@ -484,7 +486,7 @@
             },
             {
                 id: 'r7', name: '孙丽娜', company: '云帆会展服务有限公司', meeting: '艺海国际商贸会议', organizer: '艺海科技',
-                position: '项目经理', industry: '会展服务', phone: '13177889900', email: 'sunln@yunfan-expo.cn',
+                position: '项目经理', industry: '会展服务', phone: '13177889900', email: 'sunln@yunfan-expo.cn', referrer: '',
                 count: 4, checkedIn: true, checkInWay: '系统', checkInTime: '2026-12-18 09:26', time: '2026-12-14 11:12', status: 'approved', reviewTime: '2026-12-14 11:45', rejectReason: '',
                 values: [
                     { k: '姓名', v: '孙丽娜' }, { k: '年龄', v: '38' }, { k: '所属公司', v: '云帆会展服务有限公司' },
@@ -501,7 +503,7 @@
             },
             {
                 id: 'r8', name: '吴晓彤', company: '浙东师范大学', meeting: '富青会展合作伙伴大会', organizer: '富青会展',
-                position: '会展专业学生', industry: '教育', phone: '15822114477', email: 'wuxiaotong@zdnu.edu.cn',
+                position: '会展专业学生', industry: '教育', phone: '15822114477', email: 'wuxiaotong@zdnu.edu.cn', referrer: '13566120084',
                 count: 1, checkedIn: false, time: '2026-12-13 15:40', status: 'pending', reviewTime: '', rejectReason: '',
                 values: [
                     { k: '姓名', v: '吴晓彤' }, { k: '年龄', v: '21' }, { k: '所属公司', v: '浙东师范大学' },
@@ -520,7 +522,6 @@
                 return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
             });
         }
-        function maskPhone(p) { return String(p).replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2'); }
         function statusText(s) { return s === 'approved' ? '已通过' : (s === 'rejected' ? '已驳回' : '待审核'); }
 
         function findReg(id) {
@@ -628,7 +629,7 @@
                     var pText = peopleOf(r).map(function (p) {
                         return [p.name, p.company, p.position, p.industry].filter(Boolean).join(' ');
                     }).join(' ');
-                    var hay = (r.name + ' ' + r.company + ' ' + r.phone + ' ' + pText).toLowerCase();
+                    var hay = (r.name + ' ' + r.company + ' ' + r.phone + ' ' + (r.referrer || '') + ' ' + pText).toLowerCase();
                     if (hay.indexOf(kw) === -1) return false;
                 }
                 return true;
@@ -669,7 +670,7 @@
             var rows = getFiltered();
             var html = '';
             if (!rows.length) {
-                html = '<tr class="empty-row"><td colspan="12">暂无符合条件的报名记录，请调整筛选条件</td></tr>';
+                html = '<tr class="empty-row"><td colspan="13">暂无符合条件的报名记录，请调整筛选条件</td></tr>';
             } else {
                 rows.forEach(function (r) {
                     var sub = r.company || '';
@@ -679,7 +680,8 @@
                         + '<td>' + esc(r.meeting) + '</td>'
                         + '<td><span class="rt-org">' + esc(r.organizer) + '</span></td>'
                         + '<td><div class="rt-main">' + esc(r.name) + '</div>' + (sub ? '<div class="rt-sub">' + esc(sub) + '</div>' : '') + namesLine + '</td>'
-                        + '<td>' + esc(maskPhone(r.phone)) + '</td>'
+                        + '<td>' + esc(r.phone) + '</td>'
+                        + '<td>' + (r.referrer ? '<div class="rt-phone">' + esc(r.referrer) + '</div>' : '<span class="rt-time">—</span>') + '</td>'
                         + '<td>' + r.count + ' 人</td>'
                         + '<td>' + sigCellHtml(r) + '</td>'
                         + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
@@ -723,8 +725,9 @@
             var people = peopleOf(r);
             var items = [
                 { k: '报名人（联系人）', v: r.name },
-                { k: '手机号', v: maskPhone(r.phone) },
+                { k: '手机号', v: r.phone },
                 { k: '邮箱', v: r.email },
+                { k: '推荐人', v: r.referrer || '—', muted: !r.referrer },
                 { k: '报名人数', v: r.count + ' 人' },
                 { k: '签到状态', v: r.checkedIn ? '已签到' : '未签到' },
                 { k: '签到方式', v: wayText(r) },
