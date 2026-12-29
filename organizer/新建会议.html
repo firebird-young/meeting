@@ -174,7 +174,7 @@
 
         /* ===== 封面海报上传 ===== */
         .upload-box {
-            position: relative; width: 100%; max-width: 460px; aspect-ratio: 16 / 9;
+            position: relative; width: 100%; max-width: 460px; aspect-ratio: 2 / 1;
             border: 1.5px dashed #c8d2e0; border-radius: 12px; background: #fbfcfe;
             overflow: hidden; transition: border-color 0.18s, background 0.18s;
         }
@@ -442,7 +442,7 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
                             </span>
                             <div class="up-title">点击上传封面海报</div>
-                            <div class="up-sub">支持 JPG / PNG / WebP 格式，建议尺寸 16:9（1200×675）<br>也可将图片拖拽到此处，单张不超过 5MB</div>
+                            <div class="up-sub">支持 JPG / PNG / WebP 格式，图片尺寸须为 2:1（如 1200×600）<br>也可将图片拖拽到此处，单张不超过 5MB；不符比例请裁剪后上传</div>
                         </div>
                         <div class="upload-preview" id="uploadPreview">
                             <img id="posterImg" alt="封面海报预览">
@@ -487,7 +487,8 @@
                     <li><strong>活动名称</strong>：必填，2-50 个字符，输入时实时显示字数统计。</li>
                     <li><strong>活动时间</strong>：必填开始时间与结束时间，结束时间必须晚于开始时间。</li>
                     <li><strong>行业</strong>：必选，下拉单选，包含互联网/科技、金融、医疗健康、教育、制造业、文化传媒、会展服务、政府/公共事业、其他。</li>
-                    <li><strong>封面海报</strong>：必填，支持点击上传或拖拽图片到上传区域；仅支持 JPG / PNG / WebP，单张不超过 5MB；上传后显示 16:9 预览，可更换或移除。</li>
+                    <li><strong>封面海报</strong>：必填，支持点击上传或拖拽图片到上传区域；仅支持 JPG / PNG / WebP，单张不超过 5MB；<strong>图片尺寸须为 2:1（如 1200×600）</strong>，非 2:1 图片上传时拦截提示；上传后显示 2:1 预览，可更换或移除。</li>
+                    <li><strong>前端裁剪提示</strong>：实际前端需在上传前提供图片裁剪功能，支持将任意比例图片按 2:1 裁剪后再上传（本原型仅做比例校验与提示）。</li>
                 </ul>
                 <h4>三、提交与取消</h4>
                 <ul>
@@ -562,6 +563,20 @@
         var MAX_POSTER_SIZE = 5 * 1024 * 1024;
         var posterObjectUrl = null;
 
+        function checkPosterRatio(file, cb) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () {
+                var ratio = img.naturalWidth / img.naturalHeight;
+                URL.revokeObjectURL(url);
+                cb(Math.abs(ratio - 2) <= 0.02);
+            };
+            img.onerror = function () {
+                URL.revokeObjectURL(url);
+                cb(false);
+            };
+            img.src = url;
+        }
         function handlePoster(input) {
             var file = input.files && input.files[0];
             if (!file) return;
@@ -575,12 +590,19 @@
                 input.value = '';
                 return;
             }
-            clearErr('fieldPoster');
-            if (posterObjectUrl) URL.revokeObjectURL(posterObjectUrl);
-            posterObjectUrl = URL.createObjectURL(file);
-            $('posterImg').src = posterObjectUrl;
-            $('uploadEmpty').style.display = 'none';
-            $('uploadPreview').classList.add('show');
+            checkPosterRatio(file, function (ok) {
+                if (!ok) {
+                    setErr('fieldPoster', '封面海报尺寸须为 2:1（如 1200×600），请裁剪后再上传');
+                    input.value = '';
+                    return;
+                }
+                clearErr('fieldPoster');
+                if (posterObjectUrl) URL.revokeObjectURL(posterObjectUrl);
+                posterObjectUrl = URL.createObjectURL(file);
+                $('posterImg').src = posterObjectUrl;
+                $('uploadEmpty').style.display = 'none';
+                $('uploadPreview').classList.add('show');
+            });
         }
 
         function removePoster() {
