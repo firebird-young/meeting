@@ -791,14 +791,13 @@
             { k: '报名人（联系人）', v: a.name },
             { k: '手机号', v: a.phone },
             { k: '报名人数', v: a.count + ' 人' },
-            { k: '报名编号', v: a.code },
             { k: '提交时间', v: a.submitTime },
             { k: '审核通过时间', v: a.reviewTime || '—', muted: !a.reviewTime },
             { k: '签到状态', html: '<span class="check-badge ' + (isIn ? 'on' : 'off') + '">' + (isIn ? ICON.check : ICON.clock) + (isIn ? '已签到' : '未签到') + '</span>' },
             { k: '签到时间', v: isIn ? (a.verifyTime || '—') : '尚未签到', muted: !isIn }
         ];
         var peopleHtml = '<div class="people-sec">'
-            + '<div class="people-sec-head"><h4>参会人信息</h4><span>共 ' + people.length + ' 位 · 选几人填几人</span></div>'
+            + '<div class="people-sec-head"><h4>参会人信息</h4><span>共 ' + people.length + ' 位 </span></div>'
             + people.map(function (p, idx) {
                 var fields = [
                     { k: '姓名', v: p.name },
