@@ -238,17 +238,6 @@
         .scan-head-main { min-width: 0; }
         .scan-head-main strong { display: block; font-size: 17px; font-weight: 600; line-height: 1.4; }
         .scan-head-main span { display: block; margin-top: 3px; font-size: 11px; color: rgba(255, 255, 255, 0.58); line-height: 1.5; }
-        .scan-pick {
-            margin-top: 9px; display: flex; align-items: center; gap: 7px;
-        }
-        .scan-pick label { flex-shrink: 0; font-size: 11.5px; color: rgba(255, 255, 255, 0.72); }
-        .scan-pick select {
-            flex: 1; min-width: 0; max-width: 260px; height: 32px; padding: 0 10px;
-            border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 12.5px; font-family: inherit;
-            outline: none; cursor: pointer; appearance: none; -webkit-appearance: none;
-        }
-        .scan-pick select option { color: var(--ink); background: #fff; }
         .scan-close {
             width: 30px; height: 30px; flex-shrink: 0; border: none; border-radius: 50%;
             background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.82);
@@ -477,11 +466,7 @@
         <div class="scan-head">
             <div class="scan-head-main">
                 <strong id="scanTitle">扫码核验</strong>
-                <span>选择要核验的会议，扫描参会者入场二维码</span>
-                <div class="scan-pick">
-                    <label for="scanMeetingSelect">核验会议</label>
-                    <select id="scanMeetingSelect" onchange="onScanMeetingChange()" aria-label="选择核验会议"></select>
-                </div>
+                <span>扫描参会者入场二维码，即可自动识别并完成核验</span>
             </div>
             <button type="button" class="scan-close" onclick="closeScanner()" aria-label="关闭扫码">×</button>
         </div>
@@ -636,29 +621,9 @@
         renderMeetings();
     }
 
-    /* ── 扫码核验层 ── */
-    function renderScanMeetingOptions() {
-        var html = '';
-        for (var i = 0; i < MEETINGS.length; i++) {
-            html += '<option value="' + esc(MEETINGS[i].id) + '">' + esc(MEETINGS[i].name) + '</option>';
-        }
-        $('scanMeetingSelect').innerHTML = html;
-    }
-
-    function onScanMeetingChange() {
-        state.scanMeetingId = $('scanMeetingSelect').value;
-        state.scanBusy = false;
-        state.scanToken++;
-        clearTimeout(scanTimer);
-        $('scanResultMask').classList.remove('show');
-        resetViewfinder();
-        renderScanDemos();
-    }
-
+    /* ── 扫码核验层（默认核验首个会议，无需手动选择） ── */
     function openScanner() {
-        renderScanMeetingOptions();
         state.scanMeetingId = MEETINGS.length ? MEETINGS[0].id : null;
-        $('scanMeetingSelect').value = state.scanMeetingId || '';
         state.scanBusy = false;
         state.scanToken++;
         $('scanResultMask').classList.remove('show');
@@ -871,7 +836,7 @@
             </ul>
             <h4>四、扫码核验</h4>
             <ul>
-                <li><strong>扫码入口</strong>：点击底部居中扫码图标打开核验浮层，可选择会议后模拟扫码，支持核验成功 / 重复核验等结果提示。</li>
+                <li><strong>扫码入口</strong>：点击底部居中扫码图标打开核验浮层（默认核验第一场会议，无需选择会议），点击下方二维码模拟扫码，支持核验成功 / 重复核验等结果提示。</li>
                 <li><strong>数据联动</strong>：核验结果通过 localStorage（<code>xxhy_h5_verify_v1</code>）与「报名核验记录」页共享。</li>
             </ul>
         </div>
