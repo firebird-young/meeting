@@ -302,7 +302,7 @@
                         <tr>
                             <th>会议名称</th>
                             <th>所属主办方</th>
-                            <th>报名人 / 单位</th>
+                            <th>报名人 / 所属公司</th>
                             <th>联系方式</th>
                             <th>报名人数</th>
                             <th>手工签名</th>
@@ -371,7 +371,7 @@
                 </ul>
                 <h4>四、报名列表</h4>
                 <ul>
-                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 单位（职位 · 公司）、脱敏手机号、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态、签到方式（本人 / 系统，未签到显示「—」）、签到时间、提交时间、审核状态与操作。</li>
+                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 所属公司（展示姓名与所属公司，不显示职位；多人报名时下方附参会人姓名）、脱敏手机号、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态、签到方式（本人 / 系统，未签到显示「—」）、签到时间、提交时间、审核状态与操作。</li>
                     <li><strong>只读视图</strong>：平台侧不提供通过 / 驳回操作，仅可查看详情；审核操作仍由主办方在主办方端完成。</li>
                 </ul>
                 <h4>五、报名详情</h4>
@@ -672,7 +672,7 @@
                 html = '<tr class="empty-row"><td colspan="12">暂无符合条件的报名记录，请调整筛选条件</td></tr>';
             } else {
                 rows.forEach(function (r) {
-                    var sub = [r.position, r.company].filter(Boolean).join(' · ');
+                    var sub = r.company || '';
                     var ppl = peopleOf(r);
                     var namesLine = ppl.length > 1 ? '<div class="rt-names">参会人：' + esc(ppl.map(function (p) { return p.name; }).join('、')) + '</div>' : '';
                     html += '<tr>'

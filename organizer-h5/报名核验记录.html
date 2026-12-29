@@ -611,9 +611,6 @@
         $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
     }
 
-    function maskPhone(p) {
-        return p && p.length === 11 ? p.slice(0, 3) + '****' + p.slice(7) : (p || '');
-    }
     function getMeeting(id) {
         for (var i = 0; i < MEETINGS.length; i++) if (MEETINGS[i].id === id) return MEETINGS[i];
         return null;
@@ -708,7 +705,7 @@
     }
 
     function cardHtml(a) {
-        var sub = [a.position, a.company].filter(Boolean).join(' · ');
+        var sub = a.company || '';
         var isIn = !!a.verified;
         var people = peopleOf(a);
         var namesLine = people.length > 1
@@ -724,7 +721,7 @@
             +   '<span class="check-badge ' + (isIn ? 'on' : 'off') + '">' + (isIn ? ICON.check : ICON.clock) + (isIn ? '已签到' : '未签到') + '</span>'
             + '</div>'
             + '<div class="rg-info">'
-            +   '<div class="rg-cell"><em>联系方式</em><span>' + esc(maskPhone(a.phone)) + '</span></div>'
+            +   '<div class="rg-cell"><em>联系方式</em><span>' + esc(a.phone) + '</span></div>'
             +   '<div class="rg-cell"><em>提交时间</em><span>' + esc(a.submitTime) + '</span></div>'
             + '</div>'
             + '<div class="rg-check ' + (isIn ? 'on' : 'off') + '">'
@@ -875,7 +872,7 @@
             <h4>二、统计与列表</h4>
             <ul>
                 <li><strong>汇总统计</strong>：报名人数（含随行）、已核验人数、核验率。</li>
-                <li><strong>多人报名</strong>：一条报名可含多位参会人，卡片显示姓名预览，搜索覆盖所有参会人姓名、公司、职位与行业。</li>
+                <li><strong>列表卡片</strong>：展示报名人姓名与所属公司（不显示职位），多人报名时下方附参会人姓名预览；搜索覆盖所有参会人姓名、公司、职位与行业。</li>
                 <li><strong>查看详情</strong>：逐位展示每位参会人的完整信息与核验状态。</li>
             </ul>
             <h4>三、说明</h4>

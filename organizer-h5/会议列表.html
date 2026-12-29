@@ -763,13 +763,12 @@
             + '<p class="res-desc">' + esc(res.desc) + '</p>';
 
         if (att) {
-            var sub = (att.company || '个人') + (att.position ? ' · ' + att.position : '');
+            var sub = att.company || '个人';
             html += '<div class="res-person">'
                 + '<span class="res-ava">' + esc(att.name.charAt(0)) + '</span>'
                 + '<div class="res-p-main"><strong>' + esc(att.name) + '<em>' + att.count + ' 人</em></strong><small>' + esc(sub) + '</small></div>'
                 + '</div>'
                 + '<div class="res-rows">'
-                + resRow('报名编号', att.code)
                 + resRow('参会人数', att.count + ' 人')
                 + resRow('核验会议', meeting ? meeting.name : '');
             if (res.key === 'success' || res.key === 'repeat') {

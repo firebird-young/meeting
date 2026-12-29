@@ -197,6 +197,16 @@
         .ft-row:last-child { border-bottom: none; }
         .ft-row:hover { background: #fafbff; }
         .ft-row.off .ft-name-text, .ft-row.off .type-pill { opacity: 0.45; }
+        .ft-row.locked { background: #f8fafc; }
+        .ft-row.locked:hover { background: #f8fafc; }
+        .ft-row.locked .ft-name-text { display: inline-flex; align-items: center; gap: 6px; }
+        .ft-lock-tag {
+            display: inline-block; padding: 1px 6px; border-radius: 5px;
+            background: #eaf1fb; color: var(--accent); font-size: 10.5px; font-weight: 500; white-space: nowrap;
+        }
+        .ft-locked-tip { font-size: 11.5px; color: var(--ink-subtle); text-align: right; white-space: nowrap; cursor: default; }
+        .ft-row.locked .switch.sm { opacity: 0.7; cursor: not-allowed; }
+        .ft-row.locked .switch.sm input { cursor: not-allowed; }
         .ft-switch { display: flex; justify-content: center; }
         .ft-name-text { font-size: 13.5px; font-weight: 500; color: var(--ink); }
         .type-pill {
@@ -865,7 +875,7 @@
                             <thead>
                                 <tr>
                                     <th class="check-col"><input type="checkbox" class="row-check" id="checkAll" onchange="toggleCheckAll(this.checked)" aria-label="全选未签到报名"></th>
-                                    <th>报名人 / 单位</th>
+                                    <th>报名人 / 所属公司</th>
                                     <th>联系方式</th>
                                     <th>推荐人</th>
                                     <th>报名人数</th>
@@ -1180,7 +1190,7 @@
                 </ul>
                 <h4>二、报名列表与筛选</h4>
                 <ul>
-                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 单位（报名人姓名，以及职位与所属公司）、联系方式（手机号完整展示）、推荐人（推荐人手机号完整展示，无推荐人时显示「—」）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
+                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 所属公司（展示姓名与所属公司，不显示职位；多人报名时下方附参会人姓名）、联系方式（手机号完整展示）、推荐人（推荐人手机号完整展示，无推荐人时显示「—」）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
                     <li><strong>后台代签</strong>：仅「未签到」报名可勾选，表头复选框支持全选当前筛选出的未签到记录；选中后顶部出现操作条，点击「后台帮忙签到」即可批量代签，代签后签到状态变为「已签到」、签到方式记为「系统」并记录签到时间；本人扫码签到的记录签到方式记为「本人」。</li>
                     <li><strong>状态页签</strong>：顶部页签按「全部 / 待审核 / 已通过 / 已驳回」筛选，页签数字实时统计各状态数量；审核操作后数量与状态同步更新。</li>
                     <li><strong>搜索与筛选</strong>：支持按报名人及所有参会人姓名、公司名称、职位、行业或手机号搜索，并按签到状态（已签到 / 未签到）与签到方式（本人 / 系统）筛选，可与状态页签组合生效；签到方式仅对已签到记录有效，无匹配时展示空状态提示。</li>
@@ -1199,7 +1209,7 @@
                 <ul>
                     <li><strong>入口</strong>：点击页面标题右侧「报名设置」按钮打开设置弹窗，点击取消、关闭按钮、遮罩或按 Esc 关闭且不保存本次修改。</li>
                     <li><strong>报名方式设置</strong>：所有报名人统一填写报名表单，不区分报名主体；「一次性报名多人」开关开启后可设置「单次最多可报名人数」（2-100 整数）。</li>
-                    <li><strong>报名信息字段</strong>：默认包含姓名（必填）、年龄、所属公司、职位、行业（下拉选择）、公司介绍、个人介绍；可切换启用 / 必填、编辑、删除，或点击「＋ 添加字段」新增字段（名称 2-20 字且不重名，类型支持单行文本、多行文本、数字、手机号、下拉选择，选下拉时可填写选项）。</li>
+                    <li><strong>报名信息字段</strong>：默认依次为姓名、所属公司、年龄、职位、行业（下拉选择）、公司介绍、个人介绍；其中<strong>「姓名」为系统必填字段，固定启用且不可编辑、停用、取消必填或删除</strong>，<strong>「所属公司」为第二项，不可编辑、不可删除，但可切换启用 / 不启用（也可设为必填）</strong>；其余字段可切换启用 / 必填、编辑、删除，或点击「＋ 添加字段」新增字段（名称 2-20 字且不重名，类型支持单行文本、多行文本、数字、手机号、下拉选择，选下拉时可填写选项）。</li>
                     <li><strong>手工签名</strong>：开关项，默认开启；开启后参会端报名表单中每位参会人均需手写签名用于参会确认，关闭后不展示签名项。开关状态通过 localStorage（<code>xxhy_signup_signature</code>）与参会端「报名」页共享。</li>
                     <li><strong>报名须知</strong>：以按钮形式提供入口，显示「默认配置」或最近更新时间；点击打开报名须知富文本编辑弹窗，支持字号、加粗、斜体、下划线、列表、对齐与清除格式，可保存或恢复默认；内容保存在当前浏览器本地（<code>xxhy_signup_notice_v1</code>），点击取消、关闭按钮、遮罩或按 Esc 关闭且不保存本次修改。</li>
                     <li><strong>签到方式</strong>：位于报名字段下方，为预留板块；当前仅启用「被扫签到」（参会者出示二维码由现场工作人员扫码核验），并标注后续将扩展更多签到方式，供开发对接参考，本板块仅展示、暂不可配置。</li>
@@ -1265,9 +1275,9 @@
         /* ── 默认数据 ── */
         function defaultFields() {
             return [
-                { id: 'f1', name: '姓名', type: '单行文本', enabled: true, required: true, options: [] },
+                { id: 'f1', name: '姓名', type: '单行文本', enabled: true, required: true, locked: true, noDelete: true, options: [] },
+                { id: 'f3', name: '所属公司', type: '单行文本', enabled: true, required: false, noDelete: true, options: [] },
                 { id: 'f2', name: '年龄', type: '数字', enabled: true, required: false, options: [] },
-                { id: 'f3', name: '所属公司', type: '单行文本', enabled: true, required: false, options: [] },
                 { id: 'f4', name: '职位', type: '单行文本', enabled: true, required: false, options: [] },
                 { id: 'f5', name: '行业', type: '下拉选择', enabled: true, required: false, options: ['互联网/科技', '金融', '医疗健康', '教育', '制造业', '文化传媒', '会展服务', '其他'] },
                 { id: 'f6', name: '公司介绍', type: '多行文本', enabled: true, required: false, options: [] },
@@ -1276,7 +1286,7 @@
         }
         function cloneFields(list) {
             return list.map(function (f) {
-                return { id: f.id, name: f.name, type: f.type, enabled: f.enabled, required: f.required, options: (f.options || []).slice() };
+                return { id: f.id, name: f.name, type: f.type, enabled: f.enabled, required: f.required, locked: !!f.locked, noDelete: !!f.noDelete, options: (f.options || []).slice() };
             });
         }
         var FIELDS = defaultFields();          // 已保存的报名信息字段
@@ -1502,25 +1512,50 @@
                 return;
             }
             box.innerHTML = DRAFT_FIELDS.map(function (f, i) {
-                return '<div class="ft-row' + (f.enabled ? '' : ' off') + '">'
-                    + '<span class="ft-name-text" title="' + esc(f.name) + '">' + esc(f.name) + '</span>'
-                    + '<span class="ft-type"><span class="type-pill">' + esc(f.type) + '</span></span>'
-                    + '<span class="ft-switch"><label class="switch sm" title="启用/停用该字段">'
+                var locked = isLockedField(f);
+                var noDelete = !locked && isNoDeleteField(f);
+                var nameHtml = '<span class="ft-name-text" title="' + esc(f.name) + '">' + esc(f.name)
+                    + (locked ? '<span class="ft-lock-tag"></span>' : '')
+                    + (noDelete ? '<span class="ft-lock-tag"></span>' : '') + '</span>';
+                var enableHtml = locked
+                    ? '<span class="ft-switch"><label class="switch sm" title="姓名为系统必填字段，不可停用">'
+                        + '<input type="checkbox" checked disabled><span class="slider"></span></label></span>'
+                    : '<span class="ft-switch"><label class="switch sm" title="启用/停用该字段">'
                         + '<input type="checkbox" ' + (f.enabled ? 'checked' : '') + ' onchange="toggleFieldEnabled(' + i + ', this.checked)">'
-                        + '<span class="slider"></span></label></span>'
-                    + '<span class="ft-switch"><label class="switch sm" title="设为必填/选填">'
+                        + '<span class="slider"></span></label></span>';
+                var requiredHtml = locked
+                    ? '<span class="ft-switch"><label class="switch sm" title="姓名为系统必填字段，不可取消必填">'
+                        + '<input type="checkbox" checked disabled><span class="slider"></span></label></span>'
+                    : '<span class="ft-switch"><label class="switch sm" title="设为必填/选填">'
                         + '<input type="checkbox" ' + (f.required ? 'checked' : '') + ' onchange="toggleFieldRequired(' + i + ', this.checked)">'
-                        + '<span class="slider"></span></label></span>'
-                    + '<span class="ft-ops">'
-                        + '<button type="button" class="op-btn edit" onclick="openFieldModal(' + i + ')">编辑</button>'
-                        + '<button type="button" class="op-btn del" onclick="removeField(' + i + ')">删除</button>'
-                    + '</span>'
+                        + '<span class="slider"></span></label></span>';
+                var opsHtml = locked
+                    ? '<span class="ft-ops"><span class="ft-locked-tip" title="姓名为系统必填字段，不可编辑或删除"></span></span>'
+                    : (noDelete
+                        ? '<span class="ft-ops"><span class="ft-locked-tip" title="所属公司不可编辑、不可删除，可选择启用或不启用"></span></span>'
+                        : '<span class="ft-ops">'
+                            + '<button type="button" class="op-btn edit" onclick="openFieldModal(' + i + ')">编辑</button>'
+                            + '<button type="button" class="op-btn del" onclick="removeField(' + i + ')">删除</button>'
+                        + '</span>');
+                return '<div class="ft-row' + (f.enabled ? '' : ' off') + (locked ? ' locked' : '') + '">'
+                    + nameHtml
+                    + '<span class="ft-type"><span class="type-pill">' + esc(f.type) + '</span></span>'
+                    + enableHtml
+                    + requiredHtml
+                    + opsHtml
                 + '</div>';
             }).join('');
+        }
+        function isLockedField(f) {
+            return !!(f && (f.locked || (f.id === 'f1' && f.name === '姓名')));
+        }
+        function isNoDeleteField(f) {
+            return !!(f && (f.noDelete || (f.id === 'f3' && f.name === '所属公司')));
         }
         function toggleFieldEnabled(index, checked) {
             var f = DRAFT_FIELDS[index];
             if (!f) return;
+            if (isLockedField(f)) { showToast('姓名为系统必填字段，不可停用'); renderFields(); return; }
             f.enabled = checked;
             if (!checked) f.required = false;
             renderFields();
@@ -1528,6 +1563,7 @@
         function toggleFieldRequired(index, checked) {
             var f = DRAFT_FIELDS[index];
             if (!f) return;
+            if (isLockedField(f)) { showToast('姓名为系统必填字段，不可取消必填'); renderFields(); return; }
             f.required = checked;
             if (checked) f.enabled = true;
             renderFields();
@@ -1535,6 +1571,8 @@
         function removeField(index) {
             var f = DRAFT_FIELDS[index];
             if (!f) return;
+            if (isLockedField(f)) { showToast('姓名为系统必填字段，不可删除'); return; }
+            if (isNoDeleteField(f)) { showToast('所属公司为必留字段，不可删除（可选择启用或不启用）'); return; }
             if (!confirm('确定删除报名字段「' + f.name + '」吗？')) return;
             DRAFT_FIELDS.splice(index, 1);
             renderFields();
@@ -1549,6 +1587,8 @@
             clearFormErrors('fieldForm');
             if (index >= 0) {
                 var f = DRAFT_FIELDS[index];
+                if (isLockedField(f)) { showToast('姓名为系统必填字段，不可编辑'); return; }
+                if (isNoDeleteField(f)) { showToast('所属公司为固定字段，不可编辑'); return; }
                 $('fieldModalTitle').textContent = '编辑报名字段';
                 $('fieldNameInput').value = f.name;
                 $('fieldTypeSelect').value = f.type || '';
@@ -1761,7 +1801,7 @@
             $('regEmpty').style.display = list.length ? 'none' : 'block';
             if (!list.length) { body.innerHTML = ''; syncCheckInBar(list); return; }
             body.innerHTML = list.map(function (r) {
-                var sub = [r.position, r.company].filter(Boolean).join(' · ');
+                var sub = r.company || '';
                 var ppl = peopleOf(r);
                 var namesLine = ppl.length > 1 ? '<div class="rt-names">参会人：' + esc(ppl.map(function (p) { return p.name; }).join('、')) + '</div>' : '';
                 var cb = r.checkedIn

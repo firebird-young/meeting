@@ -379,9 +379,6 @@
         if (window.history.length > 1 && document.referrer) history.back();
         else location.href = '会议列表.html';
     }
-    function maskPhone(p) {
-        return p && p.length === 11 ? p.slice(0, 3) + '****' + p.slice(7) : (p || '');
-    }
 
     /* ── 电话拨打 ── */
     var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
@@ -433,7 +430,7 @@
                     + '<span class="member-ava">' + esc(s.name.charAt(0)) + '</span>'
                     + '<div class="member-main">'
                     +   '<div class="member-name"><span>' + esc(s.name) + '</span>' + (s.gender ? '<span class="member-gender">' + esc(s.gender) + '</span>' : '') + '</div>'
-                    +   '<div class="member-phone">' + esc(maskPhone(phone) || '未填写手机号') + '</div>'
+                    +   '<div class="member-phone">' + esc(phone || '未填写手机号') + '</div>'
                     + '</div>'
                     + '<button type="button" class="call-btn" onclick="openCallSheet(\'' + esc(s.name) + '\', \'' + esc(phone) + '\')" aria-label="拨打 ' + esc(s.name) + ' 电话">' + ICON_PHONE + '<span>拨打</span></button>'
                     + '</div>';
@@ -476,7 +473,7 @@
             <h4>二、展示内容</h4>
             <ul>
                 <li><strong>工作分组</strong>：展示组名、人数及工作内容。</li>
-                <li><strong>成员信息</strong>：展示姓名、性别与脱敏手机号。</li>
+                <li><strong>成员信息</strong>：展示姓名、性别与明文手机号。</li>
                 <li><strong>呼叫</strong>：点击成员「拨打」弹出拨号确认，调用 <code>tel:</code> 拨号。</li>
             </ul>
             <h4>三、说明</h4>
