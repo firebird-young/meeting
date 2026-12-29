@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的 - 会议管理平台</title>
+    <link rel="stylesheet" href="../asset/admin-sidebar.css">
+    <link rel="stylesheet" href="../asset/func-panel.css">
+    <style>
+        :root {
+            --accent: #0066cc;
+            --accent-dark: #0047b3;
+            --accent-soft: rgba(0, 102, 204, 0.08);
+            --ink: #1d1d1f;
+            --ink-2: #666;
+            --ink-3: #999;
+            --line: #f0f0f0;
+            --page-bg: #f5f5f5;
+            --danger: #e5484d;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        button { font-family: inherit; }
+
+        /* ===== 舞台说明（仅宽屏预览用，真机宽度隐藏） ===== */
+        .main { padding: 16px 24px 48px; }
+        .stage-tip {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .stage-tip .st-label { font-size: 13px; color: #86868b; }
+        .stage-tip .st-badge {
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: #fff; border: 1px solid #cfe0f5; border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        /* ===== 手机页面容器（无外框，平铺预览） ===== */
+        .app-container {
+            width: 100%; max-width: 430px; margin: 0 auto;
+            background: var(--page-bg); border-radius: 18px;
+            box-shadow: 0 10px 34px rgba(30, 60, 120, 0.14);
+        }
+        @media (max-width: 540px) {
+            .main { padding: 0; }
+            .stage-tip { display: none; }
+            .app-container { border-radius: 0; box-shadow: none; }
+            .page-top, .status-bar { border-radius: 0; }
+        }
+
+        /* ===== 顶部状态栏（时间/日期/信号/WiFi/电量） ===== */
+        .page-top {
+            position: sticky; top: 0; z-index: 80;
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 2px 10px rgba(20, 40, 90, 0.08);
+        }
+        .status-bar {
+            height: 44px; background: #fff; color: var(--ink);
+            border-radius: 18px 18px 0 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px;
+        }
+        .status-bar .sb-left { display: flex; align-items: baseline; gap: 8px; }
+        .status-bar .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+        .status-bar .sb-date { font-size: 12px; color: var(--ink-2); }
+        .status-bar .sb-right { display: flex; align-items: center; gap: 7px; }
+        .status-bar .sb-signal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+        .status-bar .sb-signal i { width: 3px; border-radius: 1px; background: currentColor; }
+        .status-bar .sb-signal i:nth-child(1) { height: 4px; }
+        .status-bar .sb-signal i:nth-child(2) { height: 6px; }
+        .status-bar .sb-signal i:nth-child(3) { height: 8px; }
+        .status-bar .sb-signal i:nth-child(4) { height: 11px; }
+        .status-bar .sb-wifi { width: 15px; height: 11px; position: relative; display: inline-block; }
+        .status-bar .sb-wifi::before {
+            content: ''; position: absolute; left: 50%; bottom: 0;
+            transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+        }
+        .status-bar .sb-wifi::after {
+            content: ''; position: absolute; left: 50%; bottom: 2px;
+            transform: translateX(-50%);
+            width: 14px; height: 14px; box-sizing: border-box;
+            border-top: 2px solid currentColor; border-radius: 50%;
+        }
+        .status-bar .sb-batt {
+            width: 25px; height: 12px; border: 1.4px solid currentColor;
+            border-radius: 3px; padding: 1.5px; box-sizing: border-box; position: relative;
+        }
+        .status-bar .sb-batt::after {
+            content: ''; position: absolute; right: -3.5px; top: 50%;
+            transform: translateY(-50%);
+            width: 2px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0;
+        }
+        .status-bar .sb-batt i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1px; }
+
+        /* ===== 顶部标题栏 ===== */
+        .top-nav {
+            position: relative; height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex; align-items: center; padding: 0 12px;
+        }
+        .top-nav .nav-placeholder { width: 32px; height: 32px; flex-shrink: 0; }
+        .top-nav .top-nav-title {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 17px; font-weight: 600; color: #fff; white-space: nowrap; pointer-events: none;
+        }
+        /* ===== 内容区 ===== */
+        .page-body { padding: 12px 16px 96px; }
+
+        /* ===== 用户信息卡 ===== */
+        .user-card {
+            display: flex; align-items: center; gap: 12px;
+            padding: 18px 16px; border-radius: 14px; background: #fff;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+        .user-avatar {
+            width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff; font-size: 21px; font-weight: 600;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .user-info { min-width: 0; }
+        .user-info strong { display: block; font-size: 17px; font-weight: 600; color: var(--ink); }
+        .user-info span { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+        .user-role {
+            margin-top: 8px; display: inline-block; padding: 2px 9px; border-radius: 999px;
+            background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 500;
+        }
+
+        /* ===== 数据统计卡片 ===== */
+        .stat-card {
+            margin-top: 12px; padding: 16px 12px; border-radius: 14px; background: #fff;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+        .stat-head {
+            display: flex; align-items: center; gap: 7px;
+            padding: 0 4px 12px; border-bottom: 1px solid #f2f3f5;
+            font-size: 14px; font-weight: 600; color: var(--ink);
+        }
+        .stat-head svg { width: 16px; height: 16px; color: var(--accent); }
+        .stat-grid { display: flex; margin-top: 4px; padding: 12px 0 2px; }
+        .hs-item { flex: 1; text-align: center; }
+        .hs-item + .hs-item { border-left: 1px solid #eef0f4; }
+        .hs-item strong { display: block; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--accent); letter-spacing: 0.3px; }
+        .hs-item span { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-2); }
+
+        /* ===== 操作区 ===== */
+        .action-card {
+            margin-top: 12px; border-radius: 14px; background: #fff; overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+        .logout-btn {
+            width: 100%; height: 52px; border: none; background: transparent;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-size: 15px; font-weight: 500; color: var(--danger);
+            cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        .logout-btn svg { width: 17px; height: 17px; }
+        .logout-btn:active { background: #faf1f1; }
+
+        .page-foot { margin: 16px 0 0; text-align: center; font-size: 11px; color: #b3b7bf; line-height: 1.7; }
+
+        /* ===== 底部固定导航栏（首页 / 扫码 / 我的） ===== */
+        .bottom-bar {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 75;
+            display: flex; justify-content: center; pointer-events: none;
+        }
+        .bottom-bar-inner {
+            pointer-events: auto; width: 100%; max-width: 430px;
+            height: calc(62px + env(safe-area-inset-bottom));
+            padding: 0 8px env(safe-area-inset-bottom);
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
+            background: #fff; border-top: 1px solid #eef0f4;
+            box-shadow: 0 -4px 18px rgba(20, 40, 90, 0.08);
+        }
+        .tab-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+            height: 100%; border: none; background: transparent; color: var(--ink-3);
+            font-family: inherit; font-size: 11px; font-weight: 500; text-decoration: none;
+            cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        .tab-item svg { width: 22px; height: 22px; }
+        .tab-item.active { color: var(--accent); }
+        .tab-item:active { opacity: 0.7; }
+        .tab-scan .scan-circle {
+            width: 44px; height: 44px; margin-top: -16px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent); color: #fff; border: 3px solid #fff;
+            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.3);
+        }
+        .tab-scan .scan-circle svg { width: 21px; height: 21px; }
+        .tab-scan .tab-text { margin-top: 1px; }
+        @media (min-width: 541px) {
+            .bottom-bar { bottom: 10px; }
+            .bottom-bar-inner { border-radius: 16px; border-top: none; box-shadow: 0 8px 24px rgba(20, 40, 90, 0.16); }
+        }
+
+        /* ===== 微信小程序样式覆盖 ===== */
+        .status-bar { padding: 0 16px; }
+        .page-top { box-shadow: none; border-bottom: 1px solid #ededed; }
+        .top-nav { background: #fff; border-bottom: 1px solid #ededed; padding: 0 12px; }
+        .top-nav .top-nav-title { color: var(--ink) !important; }
+        .nav-capsule {
+            position: absolute; right: 10px; top: 9px; width: 78px; height: 32px; padding: 0;
+            display: flex; align-items: center; border: 1px solid #e5e5e5; border-radius: 16px;
+            background: rgba(255,255,255,.92); color: #333; overflow: hidden; font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-capsule .cap-more { flex: 1; text-align: center; font-size: 17px; line-height: 1; letter-spacing: 1px; }
+        .nav-capsule .cap-o { width: 43%; display: flex; align-items: center; justify-content: center; border-left: 1px solid #e5e5e5; }
+        .nav-capsule .cap-o i { width: 14px; height: 14px; border: 2px solid #333; border-radius: 50%; position: relative; }
+        .nav-capsule .cap-o i::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #333; border-radius: 50%; }
+        .bottom-bar-inner { border-radius: 0; box-shadow: 0 -2px 10px rgba(0,0,0,.06); }
+        @media (min-width: 541px) { .bottom-bar-inner { border-radius: 16px; box-shadow: 0 8px 24px rgba(20,40,90,.16); } }
+
+        /* ===== 退出登录确认弹窗 ===== */
+        .logout-mask {
+            position: fixed; inset: 0; z-index: 180; background: rgba(0,0,0,.42);
+            display: none; align-items: flex-end; justify-content: center;
+        }
+        .logout-mask.show { display: flex; }
+        .logout-sheet {
+            width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0;
+            overflow: hidden; padding: 20px 16px calc(14px + env(safe-area-inset-bottom));
+            box-shadow: 0 -8px 30px rgba(0,0,0,.16);
+        }
+        .ls-title { text-align: center; font-size: 16px; font-weight: 600; color: var(--ink); }
+        .ls-desc { margin-top: 6px; text-align: center; font-size: 12px; color: var(--ink-3); }
+        .ls-btn {
+            width: 100%; height: 48px; margin-top: 12px; border: none; border-radius: 10px;
+            font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ls-btn.danger { background: var(--danger); color: #fff; }
+        .ls-btn.cancel { background: #f5f6f8; color: var(--ink-2); font-weight: 500; }
+        .ls-btn:active { opacity: 0.85; }
+        @media (min-width: 541px) { .logout-mask { padding-bottom: 10px; } .logout-sheet { border-radius: 18px; } }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed; top: 26px; left: 50%; z-index: 200;
+            transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 40px); padding: 10px 16px;
+            background: rgba(29, 29, 31, 0.94); color: #fff; font-size: 12.5px; line-height: 1.5;
+            border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast .t-ico {
+            width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+            background: #34c759; color: #fff; font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <!-- 舞台说明：宽屏预览身份用，真机宽度自动隐藏 -->
+    <div class="stage-tip">
+        <span class="st-label">我的（主办方小程序）</span>
+        <span class="st-badge">主办方小程序</span>
+    </div>
+
+    <div class="app-container">
+
+        <!-- 顶部：状态栏 + 标题栏 -->
+        <header class="page-top">
+            <div class="status-bar">
+                <span class="sb-left">
+                    <span class="sb-time" id="sbTime">9:41</span>
+                    <span class="sb-date" id="sbDate">12月21日 星期一</span>
+                </span>
+                <span class="sb-right">
+                    <span class="sb-signal"><i></i><i></i><i></i><i></i></span>
+                    <span class="sb-wifi"></span>
+                    <span class="sb-batt"><i></i></span>
+                </span>
+            </div>
+            <div class="top-nav">
+                <span class="nav-placeholder"></span>
+                <div class="top-nav-title">我的</div>
+                <button type="button" class="nav-capsule" onclick="showToast('微信小程序胶囊菜单（原型占位）')" aria-label="小程序菜单">
+                    <span class="cap-more">···</span>
+                    <span class="cap-o"><i></i></span>
+                </button>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <!-- 用户信息卡 -->
+            <section class="user-card">
+                <span class="user-avatar">艺</span>
+                <div class="user-info">
+                    <strong>艺海科技</strong>
+                    <span>138****8888</span>
+                    <span class="user-role">主办方管理员</span>
+                </div>
+            </section>
+
+            <!-- 数据统计卡片（由会议列表页移入） -->
+            <section class="stat-card" aria-label="数据统计">
+                <div class="stat-head">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+                    <span>数据统计</span>
+                </div>
+                <div class="stat-grid">
+                    <div class="hs-item"><strong id="sumCount">3</strong><span>会议数量</span></div>
+                    <div class="hs-item"><strong id="sumSignup">31</strong><span>累计报名（人）</span></div>
+                    <div class="hs-item"><strong id="sumChecked">6</strong><span>已核验（人）</span></div>
+                </div>
+            </section>
+
+            <!-- 退出登录 -->
+            <section class="action-card">
+                <button type="button" class="logout-btn" onclick="openLogoutSheet()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+                    <span>退出登录</span>
+                </button>
+            </section>
+
+            <p class="page-foot">主办方：艺海科技 · xxx会务云<br>原型演示：数据均为示例数据</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- 底部固定导航栏 -->
+<div class="bottom-bar">
+    <div class="bottom-bar-inner">
+        <button type="button" class="tab-item" onclick="goHome()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            <span>首页</span>
+        </button>
+        <button type="button" class="tab-item tab-scan" onclick="goScan()" aria-label="扫码核验">
+            <span class="scan-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg></span>
+            <span class="tab-text">扫码</span>
+        </button>
+        <button type="button" class="tab-item active" aria-current="page" onclick="goMine()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg>
+            <span>我的</span>
+        </button>
+    </div>
+</div>
+
+<!-- 退出登录确认弹窗 -->
+<div class="logout-mask" id="logoutMask" onclick="if (event.target === this) closeLogoutSheet()">
+    <div class="logout-sheet" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+        <div class="ls-title" id="logoutTitle">确认退出登录？</div>
+        <div class="ls-desc">退出后需重新登录才能进入主办方小程序</div>
+        <button type="button" class="ls-btn danger" onclick="logoutMiniProgram()">退出登录</button>
+        <button type="button" class="ls-btn cancel" onclick="closeLogoutSheet()">取消</button>
+    </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="t-ico">✓</span><span id="toastText"></span>
+</div>
+
+<script src="h5-data.js"></script>
+<script>
+    var toastTimer = null;
+    function $(id) { return document.getElementById(id); }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function showToast(msg) {
+        $('toastText').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+    }
+    function refreshStatusBar() {
+        var now = new Date();
+        var week = ['日', '一', '二', '三', '四', '五', '六'];
+        $('sbTime').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        $('sbDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week[now.getDay()];
+    }
+
+    /* ── 底部导航 ── */
+    function goHome() { location.href = '会议列表.html'; }
+    function goScan() { location.href = '会议列表.html?openScan=1'; }
+    function goMine() { location.href = '我的.html'; }
+
+    /* ── 数据统计（与会议列表页口径一致） ── */
+    function meetingStats(id) {
+        var list = ATTENDEES[id] || [];
+        var signup = 0, verified = 0;
+        for (var i = 0; i < list.length; i++) {
+            signup += list[i].count;
+            if (list[i].verified) verified += list[i].count;
+        }
+        return { signup: signup, verified: verified };
+    }
+    function renderSummary() {
+        var signup = 0, verified = 0;
+        for (var i = 0; i < MEETINGS.length; i++) {
+            var st = meetingStats(MEETINGS[i].id);
+            signup += st.signup;
+            verified += st.verified;
+        }
+        $('sumCount').textContent = MEETINGS.length;
+        $('sumSignup').textContent = signup;
+        $('sumChecked').textContent = verified;
+    }
+
+    /* ── 退出登录 ── */
+    function openLogoutSheet() { $('logoutMask').classList.add('show'); }
+    function closeLogoutSheet() { $('logoutMask').classList.remove('show'); }
+    function logoutMiniProgram() {
+        closeLogoutSheet();
+        showToast('已退出登录');
+        setTimeout(function () { location.href = '登录.html'; }, 300);
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && $('logoutMask').classList.contains('show')) closeLogoutSheet();
+    });
+
+    refreshStatusBar();
+    renderSummary();
+</script>
+<script src="../asset/admin-sidebar.js"></script>
+<script src="../asset/func-panel.js"></script>
+<aside class="func-panel">
+    <div class="fp-inner">
+        <div class="fp-header">
+            <span class="fp-title">功能说明</span>
+            <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+        </div>
+        <div class="fp-body">
+            <h4>一、页面定位</h4>
+            <ul>
+                <li><strong>我的</strong>：主办方小程序个人中心，承载从会议列表页移入的数据统计卡片与退出登录入口。</li>
+            </ul>
+            <h4>二、数据统计卡片</h4>
+            <ul>
+                <li><strong>统计口径</strong>：汇总会议数量、累计报名人数（含随行）、已核验人数，与会议卡片统计口径一致。</li>
+                <li><strong>数据来源</strong>：读取 <code>h5-data.js</code> 示例数据，核验状态通过 localStorage（<code>xxhy_h5_verify_v1</code>）与扫码核验联动。</li>
+            </ul>
+            <h4>三、底部导航栏</h4>
+            <ul>
+                <li><strong>三项导航</strong>：首页、居中扫码图标、我的；「首页」回到会议列表，「扫码」跳转会议列表并直接打开核验浮层，「我的」停留本页。</li>
+            </ul>
+            <h4>四、退出登录</h4>
+            <ul>
+                <li><strong>二次确认</strong>：点击「退出登录」弹出确认浮层，确认后提示「已退出登录」并返回主办方登录页。</li>
+            </ul>
+        </div>
+    </div>
+    <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+</aside>
+</body>
+</html>

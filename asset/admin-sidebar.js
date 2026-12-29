@@ -48,7 +48,8 @@
                 { name: '报名签到记录', href: '../organizer-h5/报名核验记录.html' },
                 { name: '工作人员', href: '../organizer-h5/工作人员.html' },
                 { name: '会议现场', href: '../organizer-h5/会议现场.html' },
-                { name: '会议现场（版本2）', href: '../organizer-h5/会议现场-版本2.html' }
+                { name: '会议现场（版本2）', href: '../organizer-h5/会议现场-版本2.html' },
+                { name: '我的', href: '../organizer-h5/我的.html' }
             ]
         },
         {

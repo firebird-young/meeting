@@ -117,9 +117,9 @@
             font-size: 17px; font-weight: 600; color: #fff; white-space: nowrap; pointer-events: none;
         }
         /* ===== 内容区 ===== */
-        .page-body { padding-bottom: 108px; }
+        .page-body { padding-bottom: 96px; }
 
-        /* ===== 品牌头部 + 统计 ===== */
+        /* ===== 品牌头部 ===== */
         .list-hero {
             position: relative; overflow: hidden;
             padding: 18px 20px 38px;
@@ -153,17 +153,6 @@
             position: relative; z-index: 1; margin-top: 4px;
             font-size: 12px; color: rgba(255, 255, 255, 0.8); line-height: 1.6;
         }
-        .hero-stats {
-            position: relative; z-index: 1; display: flex;
-            margin-top: 15px; padding: 11px 4px; border-radius: 12px;
-            background: rgba(255, 255, 255, 0.12);
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-        }
-        .hs-item { flex: 1; text-align: center; }
-        .hs-item + .hs-item { border-left: 1px solid rgba(255, 255, 255, 0.16); }
-        .hs-item strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: 0.3px; }
-        .hs-item span { display: block; margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.78); }
-
         /* ===== 会议卡片列表 ===== */
         .meeting-list {
             position: relative; z-index: 2;
@@ -207,34 +196,40 @@
 
         .page-foot { margin: 14px 16px 0; text-align: center; font-size: 11px; color: #b3b7bf; line-height: 1.7; }
 
-        /* ===== 底部固定扫码栏 ===== */
+        /* ===== 底部固定导航栏（首页 / 扫码 / 我的） ===== */
         .bottom-bar {
             position: fixed; left: 0; right: 0; bottom: 0; z-index: 75;
             display: flex; justify-content: center; pointer-events: none;
         }
         .bottom-bar-inner {
             pointer-events: auto; width: 100%; max-width: 430px;
-            padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-            background: #fff; border-top: 1px solid #eef0f4; border-radius: 16px 16px 0 0;
-            box-shadow: 0 -6px 20px rgba(20, 40, 90, 0.1);
+            height: calc(62px + env(safe-area-inset-bottom));
+            padding: 0 8px env(safe-area-inset-bottom);
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
+            background: #fff; border-top: 1px solid #eef0f4;
+            box-shadow: 0 -4px 18px rgba(20, 40, 90, 0.08);
         }
-        .scan-btn {
-            width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            height: 46px; border: none; border-radius: 999px;
+        .tab-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+            height: 100%; border: none; background: transparent; color: var(--ink-3);
+            font-family: inherit; font-size: 11px; font-weight: 500; text-decoration: none;
+            cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        .tab-item svg { width: 22px; height: 22px; }
+        .tab-item.active { color: var(--accent); }
+        .tab-item:active { opacity: 0.7; }
+        .tab-scan .scan-circle {
+            width: 44px; height: 44px; margin-top: -16px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
             background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-            color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 0.4px; cursor: pointer;
-            box-shadow: 0 8px 18px rgba(0, 102, 204, 0.26); transition: transform 0.12s, box-shadow 0.16s;
-            -webkit-tap-highlight-color: transparent;
+            color: #fff; border: 3px solid #fff;
+            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.32);
         }
-        .scan-btn svg { width: 19px; height: 19px; }
-        .scan-btn:hover { box-shadow: 0 10px 22px rgba(0, 102, 204, 0.32); }
-        .scan-btn:active { transform: scale(0.98); }
+        .tab-scan .scan-circle svg { width: 21px; height: 21px; }
+        .tab-scan .tab-text { margin-top: 1px; }
         @media (min-width: 541px) {
             .bottom-bar { bottom: 10px; }
             .bottom-bar-inner { border-radius: 16px; border-top: none; box-shadow: 0 8px 24px rgba(20, 40, 90, 0.16); }
-        }
-        @media (min-width: 1024px) {
-            body.has-sidenav .bottom-bar { left: 232px; }
         }
 
         /* ===== 轻提示 ===== */
@@ -433,12 +428,8 @@
         .hero-brand .logo-box { background: var(--accent-soft) !important; color: var(--accent) !important; box-shadow: none !important; }
         .list-hero h1 { color: var(--ink) !important; font-size: 20px !important; margin-top: 12px !important; }
         .hero-sub { color: var(--ink-2) !important; }
-        .hero-stats { background: var(--accent-soft) !important; box-shadow: none !important; }
-        .hs-item + .hs-item { border-left: 1px solid rgba(0,102,204,.12) !important; }
-        .hs-item strong { color: var(--accent) !important; }
-        .hs-item span { color: var(--ink-2) !important; }
         .meeting-list { margin: 12px 16px 0 !important; }
-        .scan-btn { background: var(--accent) !important; box-shadow: none !important; border-radius: 10px !important; }
+        .tab-scan .scan-circle { background: var(--accent) !important; box-shadow: none !important; }
         .bottom-bar-inner { border-radius: 0; box-shadow: 0 -2px 10px rgba(0,0,0,.06); }
         @media (min-width: 541px) { .bottom-bar-inner { border-radius: 16px; box-shadow: 0 8px 24px rgba(20,40,90,.16); } }
         .res-btn.primary { background: var(--accent) !important; box-shadow: none !important; }
@@ -454,31 +445,6 @@
         }
         .org-bar .org-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .org-bar .org-label { font-size: 11px; color: var(--ink-3); }
-        .org-bar .org-caret { color: var(--ink-3); font-size: 14px; }
-        .org-sheet-mask {
-            position: fixed; inset: 0; z-index: 180; background: rgba(0,0,0,.42);
-            display: none; align-items: flex-end; justify-content: center;
-        }
-        .org-sheet-mask.show { display: flex; }
-        .org-sheet {
-            width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0;
-            overflow: hidden; padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
-            box-shadow: 0 -8px 30px rgba(0,0,0,.16);
-        }
-        .os-head { display: flex; align-items: center; gap: 10px; padding: 14px 10px 12px; border-bottom: 1px solid var(--line); }
-        .os-avatar {
-            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-            background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center;
-            font-size: 15px; font-weight: 600;
-        }
-        .os-info { display: flex; flex-direction: column; gap: 2px; }
-        .os-info strong { font-size: 14px; color: var(--ink); }
-        .os-info span { font-size: 11.5px; color: var(--ink-3); }
-        .os-item { width: 100%; height: 48px; border: none; background: transparent; font-size: 15px; font-family: inherit; color: var(--ink); cursor: pointer; border-radius: 10px; }
-        .os-item.danger { color: #e5484d; }
-        .os-item.cancel { margin-top: 4px; color: var(--ink-2); background: #f5f6f8; }
-        .os-item:active { background: #f2f3f5; }
-        @media (min-width: 541px) { .org-sheet-mask { padding-bottom: 10px; } .org-sheet { border-radius: 18px; } }
     </style>
 </head>
 <body>
@@ -513,46 +479,47 @@
                     <span class="cap-o"><i></i></span>
                 </button>
             </div>
-            <button type="button" class="org-bar" onclick="openOrgSheet()" aria-label="当前主办方：艺海科技">
+            <div class="org-bar" aria-label="当前主办方：艺海科技">
                 <span class="org-avatar">艺</span>
                 <span class="org-label">当前主办方</span>
                 <span class="org-name">艺海科技</span>
-                <span class="org-caret">›</span>
-            </button>
+            </div>
         </header>
 
         <div class="page-body">
-            <!-- 品牌头部 + 汇总统计 -->
+            <!-- 品牌头部 -->
             <section class="list-hero">
                 <div class="hero-brand">
                     <span class="logo-box">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
                     </span>
-                    <span>xxx会展云 · 主办方中心</span>
-                </div>
-                <h1>会议列表</h1>
-                <div class="hero-stats">
-                    <div class="hs-item"><strong id="sumCount">3</strong><span>会议数量</span></div>
-                    <div class="hs-item"><strong id="sumSignup">31</strong><span>累计报名（人）</span></div>
-                    <div class="hs-item"><strong id="sumChecked">6</strong><span>已核验（人）</span></div>
+                    <span>xxx会务云 · 主办方中心</span>
                 </div>
             </section>
 
             <!-- 会议卡片列表（由脚本渲染） -->
             <section class="meeting-list" id="meetingList" aria-label="会议列表"></section>
 
-            <p class="page-foot">主办方：艺海科技 · xxx会展云<br>原型演示：会议与参会者二维码均为示例数据</p>
+            <p class="page-foot">主办方：艺海科技 · xxx会务云<br>原型演示：会议与参会者二维码均为示例数据</p>
         </div>
 
     </div>
 </div>
 
-<!-- 底部固定扫码入口 -->
+<!-- 底部固定导航栏 -->
 <div class="bottom-bar">
     <div class="bottom-bar-inner">
-        <button type="button" class="scan-btn" id="scanBtn" onclick="openScanner()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg>
-            <span>扫码核验</span>
+        <button type="button" class="tab-item active" aria-current="page" onclick="goHome()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            <span>首页</span>
+        </button>
+        <button type="button" class="tab-item tab-scan" id="scanBtn" onclick="openScanner()" aria-label="扫码核验">
+            <span class="scan-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg></span>
+            <span class="tab-text">扫码</span>
+        </button>
+        <button type="button" class="tab-item" onclick="goMine()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg>
+            <span>我的</span>
         </button>
     </div>
 </div>
@@ -597,18 +564,6 @@
     </div>
 </div>
 
-<!-- 主办方信息与退出登录弹窗 -->
-<div class="org-sheet-mask" id="orgSheetMask" onclick="if (event.target === this) closeOrgSheet()">
-    <div class="org-sheet" role="dialog" aria-modal="true" aria-labelledby="orgSheetName">
-        <div class="os-head">
-            <span class="os-avatar">艺</span>
-            <div class="os-info"><strong id="orgSheetName">艺海科技</strong><span>138****8888</span></div>
-        </div>
-        <button type="button" class="os-item danger" onclick="logoutMiniProgram()">退出登录</button>
-        <button type="button" class="os-item cancel" onclick="closeOrgSheet()">取消</button>
-    </div>
-</div>
-
 <!-- 轻提示 -->
 <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="t-ico">✓</span><span id="toastText"></span>
@@ -638,14 +593,9 @@
         toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
     }
 
-    /* ── 主办方信息与退出登录 ── */
-    function openOrgSheet() { $('orgSheetMask').classList.add('show'); }
-    function closeOrgSheet() { $('orgSheetMask').classList.remove('show'); }
-    function logoutMiniProgram() {
-        closeOrgSheet();
-        showToast('已退出登录');
-        setTimeout(function () { location.href = '登录.html'; }, 300);
-    }
+    /* ── 底部导航 ── */
+    function goHome() { location.href = '会议列表.html'; }
+    function goMine() { location.href = '我的.html'; }
 
     /* ── 状态栏时间 / 日期 ── */
     function refreshStatusBar() {
@@ -702,18 +652,6 @@
         return { signup: signup, verified: verified, rate: signup ? Math.round(verified / signup * 100) : 0 };
     }
 
-    function renderSummary() {
-        var signup = 0, verified = 0;
-        for (var i = 0; i < MEETINGS.length; i++) {
-            var st = meetingStats(MEETINGS[i].id);
-            signup += st.signup;
-            verified += st.verified;
-        }
-        $('sumCount').textContent = MEETINGS.length;
-        $('sumSignup').textContent = signup;
-        $('sumChecked').textContent = verified;
-    }
-
     /* ── 会议卡片列表 ── */
     function renderMeetings() {
         var html = '';
@@ -748,7 +686,6 @@
     }
 
     function refreshAll() {
-        renderSummary();
         renderMeetings();
     }
 
@@ -952,8 +889,7 @@
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
-        if ($('orgSheetMask').classList.contains('show')) closeOrgSheet();
-        else if ($('scanResultMask').classList.contains('show')) continueScan();
+        if ($('scanResultMask').classList.contains('show')) continueScan();
         else if ($('scanMask').classList.contains('show')) closeScanner();
     });
 
@@ -962,6 +898,7 @@
     var storedRecs = h5RestoreStored();
     state.records = storedRecs !== null ? storedRecs.slice() : SEED_RECORDS.slice();
     refreshAll();
+    if (/[?&]openScan=1/.test(location.search)) openScanner();
 </script>
 <script src="../asset/admin-sidebar.js"></script>
 <script src="../asset/func-panel.js"></script>
@@ -974,17 +911,20 @@
         <div class="fp-body">
             <h4>一、页面定位</h4>
             <ul>
-                <li><strong>主办方小程序首页</strong>：展示当前主办方名下已发布会议，顶部主办方栏可退出登录。</li>
-                <li><strong>数据概览</strong>：汇总会议数量、报名人数（含随行）、已核验人数。</li>
+                <li><strong>主办方小程序首页</strong>：展示当前主办方名下已发布会议；顶部主办方栏仅展示当前主办方信息，数据统计与账号操作统一放在「我的」页。</li>
             </ul>
-            <h4>二、会议卡片</h4>
+            <h4>二、底部导航栏</h4>
+            <ul>
+                <li><strong>三项导航</strong>：首页、居中扫码图标、我的；「首页」停留本页，「我的」进入「我的.html」，居中扫码图标打开核验浮层。</li>
+            </ul>
+            <h4>三、会议卡片</h4>
             <ul>
                 <li><strong>卡片信息</strong>：封面、会议名称、时间、发布时间、报名/已核验人数与核验率进度条。</li>
                 <li><strong>四个操作</strong>：会议详情、核验记录、工作人员、会议现场，分别进入对应页面并携带当前会议参数。</li>
             </ul>
-            <h4>三、扫码核验</h4>
+            <h4>四、扫码核验</h4>
             <ul>
-                <li><strong>底部固定入口</strong>：点击「扫码核验」打开核验浮层，可选择会议后模拟扫码，支持核验成功 / 重复核验等结果提示。</li>
+                <li><strong>扫码入口</strong>：点击底部居中扫码图标打开核验浮层，可选择会议后模拟扫码，支持核验成功 / 重复核验等结果提示。</li>
                 <li><strong>数据联动</strong>：核验结果通过 localStorage（<code>xxhy_h5_verify_v1</code>）与「报名核验记录」页共享。</li>
             </ul>
         </div>
