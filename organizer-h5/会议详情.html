@@ -562,7 +562,6 @@
         if (!a) return;
         var subs = a.subs || [];
         var gs = a.guests || [];
-        var singleDay = fmtDT(a.start).slice(0, 10) === fmtDT(a.end).slice(0, 10);
 
         var timelineHtml = subs.length ? subs.map(function (s, i) {
             var sg = (s.guests || []).map(function (gid, gi) {
@@ -632,8 +631,6 @@
             +       '<div class="dm-text"><em>活动时间</em><strong>' + esc(fmtRange(a.start, a.end)) + '</strong></div></div>'
             +   '<div class="dm-row"><span class="dm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>'
             +       '<div class="dm-text"><em>活动地点</em><strong>' + esc(a.place || '地点待定') + '</strong></div></div>'
-            +   '<div class="dm-row"><span class="dm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>'
-            +       '<div class="dm-text"><em>议程安排</em><strong>' + subs.length + ' 个子环节' + (singleDay && a.start ? ' · ' + fmtDT(a.start).slice(0, 10) : '') + '</strong></div></div>'
             + '</div>'
             + '<div class="card">'
             +   '<div class="card-head"><span class="card-title">议程环节介绍</span></div>'
