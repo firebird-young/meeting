@@ -139,20 +139,6 @@
         .dg-item.full { grid-column: 1 / -1; }
         .dg-item .muted { color: var(--ink-subtle); }
         .rt-names { margin-top: 3px; font-size: 11.5px; color: var(--accent); line-height: 1.5; }
-        /* 手工签名列 */
-        .sig-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-        .sig-thumb {
-            width: 58px; height: 28px; object-fit: contain; cursor: pointer;
-            background: #fff; border: 1px solid var(--border-light, #e8eaee); border-radius: 4px; padding: 1px;
-            transition: border-color .15s, box-shadow .15s;
-        }
-        .sig-thumb:hover { border-color: var(--accent); box-shadow: 0 1px 6px rgba(37, 99, 235, .16); }
-        .sig-more {
-            display: inline-flex; align-items: center; justify-content: center;
-            height: 28px; padding: 0 6px; border-radius: 4px; background: #f3f4f6;
-            font-size: 11px; color: var(--ink-subtle); white-space: nowrap;
-        }
-        .sig-none { color: #b3b7bf; font-size: 12.5px; }
         .sig-preview-wrap {
             display: flex; align-items: center; justify-content: center; min-height: 150px;
             background: #fafbfc; border: 1px dashed var(--border-light, #e8eaee); border-radius: 8px; padding: 14px;
@@ -184,6 +170,12 @@
         .pg-item em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-subtle); margin-bottom: 2px; }
         .pg-val { font-size: 12.5px; color: var(--ink); line-height: 1.6; word-break: break-word; white-space: pre-wrap; }
         .pg-val.muted { color: #b3b7bf; }
+        .pg-sig-img {
+            display: block; max-width: 180px; width: 100%; height: 56px; object-fit: contain;
+            background: #fff; border: 1px solid var(--border-light, #e8eaee); border-radius: 6px; padding: 2px;
+            cursor: pointer; transition: border-color .15s, box-shadow .15s;
+        }
+        .pg-sig-img:hover { border-color: var(--accent); box-shadow: 0 1px 6px rgba(37, 99, 235, .16); }
         .reject-box {
             margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #fdecec;
             font-size: 13px; color: #a02f2f; line-height: 1.7;
@@ -307,7 +299,6 @@
                             <th>联系方式</th>
                             <th>推荐人</th>
                             <th>报名人数</th>
-                            <th>手工签名</th>
                             <th>签到状态</th>
                             <th>签到方式</th>
                             <th>签到时间</th>
@@ -373,12 +364,12 @@
                 </ul>
                 <h4>四、报名列表</h4>
                 <ul>
-                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 所属公司（展示姓名与所属公司，不显示职位；多人报名时下方附参会人姓名）、明文手机号、推荐人（推荐人手机号，无则显示「—」）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态、签到方式（本人 / 系统，未签到显示「—」）、签到时间、提交时间、审核状态与操作。</li>
+                    <li><strong>列字段</strong>：会议名称、所属主办方、报名人 / 所属公司（展示姓名与所属公司，不显示职位；多人报名时下方附参会人姓名）、明文手机号、推荐人（推荐人手机号，无则显示「—」）、报名人数、签到状态、签到方式（本人 / 系统，未签到显示「—」）、签到时间、提交时间、审核状态与操作。</li>
                     <li><strong>只读视图</strong>：平台侧不提供通过 / 驳回操作，仅可查看详情；审核操作仍由主办方在主办方端完成。</li>
                 </ul>
                 <h4>五、报名详情</h4>
                 <ul>
-                    <li><strong>详情内容</strong>：展示联系方式、推荐人、报名人数、签到状态、签到方式、签到时间、提交时间、审核状态与时间，并按「选几人填几人」逐位展示参会人信息（姓名、年龄、公司、职位、行业、公司介绍、个人介绍）；驳回记录同时展示驳回原因。</li>
+                    <li><strong>详情内容</strong>：展示联系方式、推荐人、报名人数、签到状态、签到方式、签到时间、提交时间、审核状态与时间，并按「选几人填几人」逐位展示参会人信息（姓名、年龄、公司、职位、行业、公司介绍、个人介绍及手工签名；签名图片点击可查看大图，未签名显示「未签名」）；驳回记录同时展示驳回原因。</li>
                     <li><strong>关闭</strong>：点 ×、底部「关闭」、浮层外部或 Esc 关闭。</li>
                 </ul>
                 <h4>六、原型说明</h4>
@@ -562,28 +553,11 @@
                 });
             });
         }
-        function sigCellHtml(r) {
-            var signed = peopleOf(r).filter(function (p) { return p && p.signature; });
-            if (!signed.length) return '<span class="sig-none">—</span>';
-            var max = 3;
-            var html = '<div class="sig-cell">';
-            signed.slice(0, max).forEach(function (p, i) {
-                html += '<img class="sig-thumb" src="' + p.signature + '" alt="' + esc(p.name) + ' 的手工签名" '
-                    + 'title="' + esc(p.name) + ' 的手工签名（点击查看大图）" '
-                    + 'onclick="openSigPreview(\'' + r.id + '\',' + i + ')">';
-            });
-            if (signed.length > max) {
-                html += '<span class="sig-more" style="cursor:pointer" title="查看其余 ' + (signed.length - max) + ' 份签名" '
-                    + 'onclick="openSigPreview(\'' + r.id + '\',' + max + ')">+' + (signed.length - max) + '</span>';
-            }
-            return html + '</div>';
-        }
-        function openSigPreview(id, idx) {
+        function openSigPreviewByPerson(id, pidx) {
             var r = findReg(id);
             if (!r) return;
-            var signed = peopleOf(r).filter(function (p) { return p && p.signature; });
-            var p = signed[idx];
-            if (!p) return;
+            var p = peopleOf(r)[pidx];
+            if (!p || !p.signature) return;
             document.getElementById('sigPreviewImg').src = p.signature;
             document.getElementById('sigPreviewImg').alt = p.name + ' 的手工签名';
             document.getElementById('sigPreviewName').innerHTML = '参会人：<strong>' + esc(p.name) + '</strong> 的手工签名';
@@ -683,7 +657,6 @@
                         + '<td>' + esc(r.phone) + '</td>'
                         + '<td>' + (r.referrer ? '<div class="rt-phone">' + esc(r.referrer) + '</div>' : '<span class="rt-time">—</span>') + '</td>'
                         + '<td>' + r.count + ' 人</td>'
-                        + '<td>' + sigCellHtml(r) + '</td>'
                         + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
                         + '<td>' + wayCellHtml(r) + '</td>'
                         + '<td><span class="rt-time">' + (r.checkedIn && r.checkInTime ? esc(r.checkInTime) : '—') + '</span></td>'
@@ -744,7 +717,11 @@
                         { k: '职位', v: p.position },
                         { k: '行业', v: p.industry },
                         { k: '公司介绍', v: p.companyIntro, full: true },
-                        { k: '个人介绍', v: p.selfIntro, full: true }
+                        { k: '个人介绍', v: p.selfIntro, full: true },
+                        { k: '手工签名', full: true, html: p.signature
+                            ? '<img class="pg-sig-img" src="' + p.signature + '" alt="' + esc(p.name) + ' 的手工签名" '
+                                + 'title="点击查看大图" onclick="openSigPreviewByPerson(\'' + r.id + '\',' + idx + ')">'
+                            : '<span class="muted">未签名</span>' }
                     ];
                     return '<div class="person-block">'
                         + '<div class="person-block-head">'
@@ -754,8 +731,9 @@
                         + '</div>'
                         + '<div class="person-grid">'
                         +   fields.map(function (f) {
+                                var valHtml = f.html || esc(f.v || '未填写');
                                 return '<div class="pg-item' + (f.full ? ' full' : '') + '"><em>' + esc(f.k) + '</em>'
-                                    + '<div class="pg-val' + (f.v ? '' : ' muted') + '">' + esc(f.v || '未填写') + '</div></div>';
+                                    + '<div class="pg-val' + ((f.v || f.html) ? '' : ' muted') + '">' + valHtml + '</div></div>';
                             }).join('')
                         + '</div>'
                         + '</div>';

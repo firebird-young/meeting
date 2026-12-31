@@ -513,20 +513,6 @@
         .dg-item span { display: block; font-size: 13.5px; color: var(--ink); line-height: 1.7; word-break: break-word; white-space: pre-wrap; }
         .dg-item span.muted { color: #b3b7bf; }
         .rt-names { margin-top: 3px; font-size: 11.5px; color: var(--accent); line-height: 1.5; }
-        /* 手工签名列 */
-        .sig-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-        .sig-thumb {
-            width: 58px; height: 28px; object-fit: contain; cursor: pointer;
-            background: #fff; border: 1px solid var(--border-light); border-radius: 4px; padding: 1px;
-            transition: border-color .15s, box-shadow .15s;
-        }
-        .sig-thumb:hover { border-color: var(--accent); box-shadow: 0 1px 6px rgba(37, 99, 235, .16); }
-        .sig-more {
-            display: inline-flex; align-items: center; justify-content: center;
-            height: 28px; padding: 0 6px; border-radius: 4px; background: #f3f4f6;
-            font-size: 11px; color: var(--ink-subtle); white-space: nowrap;
-        }
-        .sig-none { color: #b3b7bf; font-size: 12.5px; }
         .sig-preview-wrap {
             display: flex; align-items: center; justify-content: center; min-height: 150px;
             background: #fafbfc; border: 1px dashed var(--border-light); border-radius: 8px; padding: 14px;
@@ -558,6 +544,12 @@
         .pg-item em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-subtle); margin-bottom: 2px; }
         .pg-val { font-size: 12.5px; color: var(--ink); line-height: 1.6; word-break: break-word; white-space: pre-wrap; }
         .pg-val.muted { color: #b3b7bf; }
+        .pg-sig-img {
+            display: block; max-width: 180px; width: 100%; height: 56px; object-fit: contain;
+            background: #fff; border: 1px solid var(--border-light); border-radius: 6px; padding: 2px;
+            cursor: pointer; transition: border-color .15s, box-shadow .15s;
+        }
+        .pg-sig-img:hover { border-color: var(--accent); box-shadow: 0 1px 6px rgba(37, 99, 235, .16); }
         .reject-box {
             margin-top: 14px; padding: 11px 13px; border-radius: 10px;
             background: #fef2f2; border: 1px solid #fbd5d7;
@@ -879,7 +871,6 @@
                                     <th>联系方式</th>
                                     <th>推荐人</th>
                                     <th>报名人数</th>
-                                    <th>手工签名</th>
                                     <th>签到状态</th>
                                     <th>签到方式</th>
                                     <th>签到时间</th>
@@ -1190,7 +1181,7 @@
                 </ul>
                 <h4>二、报名列表与筛选</h4>
                 <ul>
-                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 所属公司（展示姓名与所属公司，不显示职位；多人报名时下方附参会人姓名）、联系方式（手机号完整展示）、推荐人（推荐人手机号完整展示，无推荐人时显示「—」）、报名人数、手工签名（展示已签名参会人的签名图片缩略图，最多展示 3 张、超出以 +N 表示，点击可查看大图，未签名显示「—」）、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
+                    <li><strong>默认展示</strong>：进入页面默认展示当前报名记录列表，列信息包括多选复选框、报名人 / 所属公司（展示姓名与所属公司，不显示职位；多人报名时下方附参会人姓名）、联系方式（手机号完整展示）、推荐人（推荐人手机号完整展示，无推荐人时显示「—」）、报名人数、签到状态（已签到 / 未签到）、签到方式（本人 / 系统）、签到时间、提交时间、审核状态及操作；所有报名统一展示，不区分报名主体。</li>
                     <li><strong>后台代签</strong>：仅「未签到」报名可勾选，表头复选框支持全选当前筛选出的未签到记录；选中后顶部出现操作条，点击「后台帮忙签到」即可批量代签，代签后签到状态变为「已签到」、签到方式记为「系统」并记录签到时间；本人扫码签到的记录签到方式记为「本人」。</li>
                     <li><strong>状态页签</strong>：顶部页签按「全部 / 待审核 / 已通过 / 已驳回」筛选，页签数字实时统计各状态数量；审核操作后数量与状态同步更新。</li>
                     <li><strong>搜索与筛选</strong>：支持按报名人及所有参会人姓名、公司名称、职位、行业或手机号搜索，并按签到状态（已签到 / 未签到）与签到方式（本人 / 系统）筛选，可与状态页签组合生效；签到方式仅对已签到记录有效，无匹配时展示空状态提示。</li>
@@ -1199,7 +1190,7 @@
                 </ul>
                 <h4>三、报名审核</h4>
                 <ul>
-                    <li><strong>查看详情</strong>：点击「详情」查看联系方式、报名人数、签到与审核记录，并按「选几人填几人」逐位展示每位参会人的完整表单信息（姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍）。</li>
+                    <li><strong>查看详情</strong>：点击「详情」查看联系方式、报名人数、签到与审核记录，并按「选几人填几人」逐位展示每位参会人的完整表单信息（姓名、年龄、所属公司、职位、行业、公司介绍、个人介绍及手工签名；签名图片点击可查看大图，未签名显示「未签名」）。</li>
                     <li><strong>通过</strong>：待审核的报名可在列表操作列或详情弹窗中点击「通过」，状态变为「已通过」并记录审核时间。</li>
                     <li><strong>驳回</strong>：点击「驳回」弹出驳回原因弹窗，驳回原因必填（最多 100 字），确认后状态变为「已驳回」，驳回原因展示在详情中。</li>
                     <li><strong>签到状态与方式</strong>：列表与详情展示报名人的签到情况（已签到 / 未签到）、签到方式（本人扫码核验 / 系统后台代签）及签到时间（未签到时显示「—」），未签到记录可勾选后由后台帮忙签到。</li>
@@ -1456,28 +1447,11 @@
                 });
             });
         }
-        function sigCellHtml(r) {
-            var signed = peopleOf(r).filter(function (p) { return p && p.signature; });
-            if (!signed.length) return '<span class="sig-none">—</span>';
-            var max = 3;
-            var html = '<div class="sig-cell">';
-            signed.slice(0, max).forEach(function (p, i) {
-                html += '<img class="sig-thumb" src="' + p.signature + '" alt="' + esc(p.name) + ' 的手工签名" '
-                    + 'title="' + esc(p.name) + ' 的手工签名（点击查看大图）" '
-                    + 'onclick="openSigPreview(\'' + r.id + '\',' + i + ')">';
-            });
-            if (signed.length > max) {
-                html += '<span class="sig-more" style="cursor:pointer" title="查看其余 ' + (signed.length - max) + ' 份签名" '
-                    + 'onclick="openSigPreview(\'' + r.id + '\',' + max + ')">+' + (signed.length - max) + '</span>';
-            }
-            return html + '</div>';
-        }
-        function openSigPreview(id, idx) {
+        function openSigPreviewByPerson(id, pidx) {
             var r = findReg(id);
             if (!r) return;
-            var signed = peopleOf(r).filter(function (p) { return p && p.signature; });
-            var p = signed[idx];
-            if (!p) return;
+            var p = peopleOf(r)[pidx];
+            if (!p || !p.signature) return;
             $('sigPreviewImg').src = p.signature;
             $('sigPreviewImg').alt = p.name + ' 的手工签名';
             $('sigPreviewName').innerHTML = '参会人：<strong>' + esc(p.name) + '</strong> 的手工签名';
@@ -1820,7 +1794,6 @@
                     + '<td><div class="rt-phone">' + esc(r.phone) + '</div></td>'
                     + '<td>' + (r.referrer ? '<div class="rt-phone">' + esc(r.referrer) + '</div>' : '<span class="rt-time">—</span>') + '</td>'
                     + '<td>' + r.count + ' 人</td>'
-                    + '<td>' + sigCellHtml(r) + '</td>'
                     + '<td><span class="enter-pill ' + (r.checkedIn ? 'in' : 'out') + '">' + (r.checkedIn ? '已签到' : '未签到') + '</span></td>'
                     + '<td>' + wayHtml(r) + '</td>'
                     + '<td>' + (r.checkedIn && r.checkInTime ? '<span class="rt-time">' + esc(r.checkInTime) + '</span>' : '<span class="rt-time">—</span>') + '</td>'
@@ -1867,7 +1840,11 @@
                         { k: '职位', v: p.position },
                         { k: '行业', v: p.industry },
                         { k: '公司介绍', v: p.companyIntro, full: true },
-                        { k: '个人介绍', v: p.selfIntro, full: true }
+                        { k: '个人介绍', v: p.selfIntro, full: true },
+                        { k: '手工签名', full: true, html: p.signature
+                            ? '<img class="pg-sig-img" src="' + p.signature + '" alt="' + esc(p.name) + ' 的手工签名" '
+                                + 'title="点击查看大图" onclick="openSigPreviewByPerson(\'' + r.id + '\',' + idx + ')">'
+                            : '<span class="muted">未签名</span>' }
                     ];
                     return '<div class="person-block">'
                         + '<div class="person-block-head">'
@@ -1877,8 +1854,9 @@
                         + '</div>'
                         + '<div class="person-grid">'
                         +   fields.map(function (f) {
+                                var valHtml = f.html || esc(f.v || '未填写');
                                 return '<div class="pg-item' + (f.full ? ' full' : '') + '"><em>' + esc(f.k) + '</em>'
-                                    + '<div class="pg-val' + (f.v ? '' : ' muted') + '">' + esc(f.v || '未填写') + '</div></div>';
+                                    + '<div class="pg-val' + ((f.v || f.html) ? '' : ' muted') + '">' + valHtml + '</div></div>';
                             }).join('')
                         + '</div>'
                         + '</div>';
